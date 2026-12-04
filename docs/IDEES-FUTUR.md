@@ -140,6 +140,13 @@ Améliorations notées :
 
 Pas sur Forever pour l'instant : événements du monde (`C_EventScheduler.CanShowEvents` = false), saison JcJ (0 s). Principe retenu : un bloc peut attendre dans l'addon et n'apparaître que le jour où Blizzard active sa fonction (comme les blocs qui ne s'enregistrent que si le jeu a leurs fonctions).
 
+### Plusieurs blocs Objectif et objectif de rang PvP (4 décembre 2026, Sonnet 5.5, rien codé)
+Origine : un message Reddit (pas adressé à Tessera) d'un joueur qui veut une barre d'XP vers le niveau 60, une barre d'or vers un objectif (1250 po) et une barre de rang PvP. Braincell1980 : « ce serait pas mal qu'on puisse le faire (ainsi que plusieurs blocs objectif) ». Idées, rien de décidé.
+- **Déjà possible** : le bloc Objectif (`goal`, `Blocks/ModulesProgress.lua`) a les types Or, Niveau (progression par niveaux, pas par XP brute), Objet et Monnaie.
+- **Plusieurs objectifs** : aujourd'hui une seule clé `goal`. Modèle existant : les espaces `spacer:<n>` (`Core/Core.lua`) et les boutons « Ajouter un bloc lanceur / DataBroker ». Il faudrait « Ajouter un objectif » avec un nom par objectif (liste, recherche, aide). Taille moyenne ; contrôle des anciens profils (skill `tessera-gate2`).
+- **Rang PvP** : aucun accès au rang dans le code (le bloc Honneur lit l'honneur comme une monnaie). On ignore si Forever expose un rang. Faire d'abord une sonde en jeu ; à défaut, tester le type Monnaie avec l'honneur.
+- **À surveiller** : une seule demande ; comparer avec le chantier des options avant de le placer en tête.
+
 ### Bloc « Session » pour ceux qui jouent peu (24 octobre 2026)
 
 Idée de Braincell1980 : WoW Forever va attirer beaucoup de joueurs de 35 ans et plus, avec peu de temps de jeu. Nom neutre (« Session » ou « Soirée de jeu »), pas « gamer dad ».
@@ -153,6 +160,14 @@ Idée de Braincell1980 : WoW Forever va attirer beaucoup de joueurs de 35 ans et
 - Idées de blocs Retail : spécialisation et spé de butin, configuration de talents, or du bataillon, bloc voyage (téléportations, jouets pierre de foyer) : testables sans Midnight. Grande Chambre forte, clé et cote M+, écus de saison, renom, gouffres, concentration de métier : dépendent de la saison, peut-être pas testables sans Midnight.
 - Logement (housing) : maison, décorations, quartier.
 - 29/10 : Braincell1980 a acheté Midnight : les blocs de saison (clé et cote M+, Grande Chambre forte, écus, renom, gouffres, concentration) et le logement deviennent testables par lui. Plan d'une première version Retail : blocs actuels, blocs Forever cachés, puis spécialisation, or du bataillon, voyage, puis blocs de saison et logement. Toujours après Forever, la 1.1 et l'accessibilité.
+
+## Fenêtre d'options à trier (4 décembre 2026, Sonnet 5.5, rien codé)
+Décision de Braincell1980 : **avant la manette et avant le reste, rationaliser les options** : un nouveau joueur peut se sentir noyé, et tout doit rester à peu de clics. Maquette (rien de codé) : https://claude.ai/artifact/NBVf9eKnr2L2m5j2Eh7pKP
+- **Liste de gauche groupée** : MES BLOCS (Blocs, Placement, Dispositions), ALLURE (Style, Groupes et bords), RÉGLAGES (Général, Infobulles, Accessibilité), PARTAGE (Profils, Extensions), AIDE (Aide, À propos). Bouton « Déplacer les blocs » en haut, toujours visible. Ni page d'accueil ni mode Simple / Complet (ils ajoutent des clics).
+- **Page d'un bloc : 4 onglets** Contenu, Style, Cadre, Comportement (l'onglet Apparence, trop long, est coupé en deux ; « Seuils et barre » rejoint les alertes).
+- **Doublons à régler** : la forme des séparateurs et la ligne entre blocs fusionnés apparaissent deux fois (page d'un bloc, encadrés Style et Séparateurs) ; deux boutons d'import. Hypothèses prises sans réponse : Lanceurs et DataBroker fusionnés en « Extensions », séparateurs réunis dans un encadré Séparateurs.
+- **Coûts** : recherche, « Montre-moi », aide et traductions à adapter ; le journal des changements doit lister les nouveaux emplacements. Aucun réglage enregistré ne change.
+- **Manette (analyse du 1/12)** : prise en compte seulement dans les confirmations, la galerie des styles et les nouveautés ; rien dans la fenêtre d'options, les listes au survol, le placement. Aucune note d'essai avec une vraie manette : faire d'abord l'essai de 10 minutes (« Gamepad UI (Alpha) »). Une seule fenêtre « Clavier et manette » dans Accessibilité, pas deux.
 
 ## Placement et affichage
 

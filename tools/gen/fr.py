@@ -14,7 +14,7 @@ FR = {
 "TT_SESSION_TIME":"Durée de la session","TT_XP_SESSION":"Gagnée cette session","TT_XP_HOUR":"Par heure","TT_XP_TO_LEVEL":"Niveau suivant dans","TT_TOP_ADDONS":"Plus gourmands en mémoire","TT_BACKPACK":"Sac à dos","TT_BAG":"Sac %d",
 "HINT_BAGS":"Clic : ouvrir les sacs","HINT_CHARACTER":"Clic : fiche du personnage","HINT_MAP":"Clic : carte du monde",
 "HINT_CALENDAR":"Clic : calendrier","HINT_FRIENDS":"Clic : liste d'amis","HINT_GUILD":"Clic : guilde",
-"OPTIONS_TITLE":"Tessera","TAB_BLOCK":"Blocs et groupes","TAB_GENERAL":"Placement et général","TAB_PROFILES":"Profils et partage",
+"OPTIONS_TITLE":"Tessera","TAB_BLOCK":"Blocs et groupes","TAB_PROFILES":"Profils et partage",
 "ENABLED":"Activé","SHOW_LABEL":"Afficher l'étiquette","SHOW_ICON":"Afficher l'icône","SHOW_TOOLTIP":"Infobulle au survol",
 "COLORIZE":"Couleur selon le seuil","HIDE_COMBAT":"Masquer en combat","HIDE_INSTANCE":"Masquer en instance",
 "WIDTH":"Largeur minimale","HEIGHT":"Hauteur minimale","AUTO_WIDTH":"Ajuster la largeur au texte",

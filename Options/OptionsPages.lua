@@ -14,14 +14,52 @@ local SortKey = Tools.SortKey
 
 
 ---------------------------------------------------------------------------
--- "General" tab
+-- "General", "Placement", "Tooltips" and "Layouts" tabs
 ---------------------------------------------------------------------------
+local function NewPage(page)
+    page = ScrollArea(page, 16)
+    return page, NewFlow(page), ns.PROFILE_DEFAULTS
+end
+
 -- Builds the "General" tab: global settings shared by all blocks
 -- (defaults: what Reset puts back, the values of a new profile, Core.lua PROFILE_DEFAULTS)
 local function BuildGeneralPage(page)
-    page = ScrollArea(page, 16)
-    local F = NewFlow(page)
-    local D = ns.PROFILE_DEFAULTS
+    local F
+    page, F = NewPage(page)
+
+    -- account-wide (saved for the whole account, not per profile); applied after a reload of the interface
+    local language = F.Box(L.SECTION_LANGUAGE, { reset = true })
+    local languages = { { key = "auto", name = L.LANGUAGE_AUTO } }
+    for _, entry in ipairs(ns.LANGUAGES) do languages[#languages + 1] = entry end
+    language.Add(CreateDropdown(page, L.LANGUAGE, languages,
+        function() return ns.GetLanguageChoice() or "auto" end,
+        function(v) ns:SetLanguageChoice(v ~= "auto" and v or nil) end, nil, nil, L.TIP_LANGUAGE),
+        { default = "auto" })
+
+    local minimap = F.Box(L.SECTION_MINIMAP, { reset = true })
+    minimap.Add(CreateCheck(page, L.SHOW_MINIMAP_BUTTON,
+        function() return not ns.sv.hideMinimapButton end,
+        function(v) ns:SetMinimapButtonShown(v) end, nil, L.TIP_MINIMAP_BUTTON), { default = true })
+
+
+    local chat = F.Box(L.SECTION_CHAT, { reset = true })
+    chat.Add(CreateCheck(page, L.QUIET,
+        function() return ns.sv.quiet end,
+        function(v) ns.sv.quiet = v or nil end, nil, L.TIP_QUIET), { default = false })
+
+
+    local streamer = F.Box(L.SECTION_STREAMER)
+    streamer.Add(CreateCheck(page, L.STREAMER_MODE,
+        function() return ns:IsStreamer() end,
+        function(v) ns:SetStreamerMode(v) end, nil, L.TIP_STREAMER_MODE))
+    streamer.Add(CreateNote(page, L.STREAMER_NOTE))
+
+end
+
+-- "Placement" page (2.1): moving the blocks, combat, the screen edges, in front of or behind Blizzard's frames
+local function BuildPlacePage(page)
+    local F, D
+    page, F, D = NewPage(page)
 
     local move = F.Box(L.SECTION_MOVE, { reset = true })
     move.Add(CreateCheck(page, L.LOCKED,
@@ -52,7 +90,38 @@ local function BuildGeneralPage(page)
     move.Add(CreateButton(page, L.RECOVER_BUTTON, function() ns:RecoverBlocksCommand() end,
         nil, nil, L.TIP_RECOVER), { half = true })
 
-    -- tooltips of the blocks
+
+    local combat = F.Box(L.SECTION_COMBAT, { reset = true })
+    combat.Add(CreateCheck(page, L.LOCK_IN_COMBAT,
+        function() return ns.db.lockInCombat end,
+        function(v) ns.db.lockInCombat = v; ns:RefreshLockState() end, nil, L.LOCK_IN_COMBAT_TIP),
+        { default = D.lockInCombat })
+    combat.Add(CreateNote(page, L.COMBAT_HINT))
+
+
+    -- screen edges
+    local edges = F.Box(L.SECTION_EDGES, { reset = true })
+    edges.Add(CreateDropdown(page, L.EDGE_SNAP, {
+            { key = "ask", name = L.EDGE_SNAP_ASK },
+            { key = "always", name = L.EDGE_SNAP_ALWAYS },
+            { key = "never", name = L.EDGE_SNAP_NEVER },
+        },
+        function() return ns.db.edgeSnap or "ask" end,
+        function(v) ns.db.edgeSnap = v end, nil, nil, L.TIP_EDGE_SNAP), { default = ns.PROFILE_DEFAULTS.edgeSnap })
+
+    -- Blizzard's frames: all blocks in front of them or behind them (Layers.lua)
+    local layer = F.Box(L.SECTION_LAYER)
+    layer.Add(CreateButton(page, L.LAYER_ALL_FRONT, function() ns:SetLayer("front") end,
+        nil, nil, L.TIP_LAYER_ALL_FRONT), { half = true })
+    layer.Add(CreateButton(page, L.LAYER_ALL_BEHIND, function() ns:SetLayer("behind") end,
+        nil, nil, L.TIP_LAYER_ALL_BEHIND), { half = true })
+end
+
+-- "Tooltips" page (2.1): what the tooltips of the blocks show and when
+local function BuildTipsPage(page)
+    local F, D
+    page, F, D = NewPage(page)
+
     local tooltips = F.Box(L.SECTION_TOOLTIPS, { reset = true })
     tooltips.Add(CreateCheck(page, L.TOOLTIP_HINTS,
         function() return ns.db.tooltipHints ~= false end,
@@ -72,37 +141,6 @@ local function BuildGeneralPage(page)
         function() return math.floor((ns.db.tooltipScale or 1) * 100 + 0.5) end,
         function(v) ns.db.tooltipScale = v / 100 end, nil, L.TIP_TOOLTIP_SCALE), { default = D.tooltipScale * 100 })
 
-    local streamer = F.Box(L.SECTION_STREAMER)
-    streamer.Add(CreateCheck(page, L.STREAMER_MODE,
-        function() return ns:IsStreamer() end,
-        function(v) ns:SetStreamerMode(v) end, nil, L.TIP_STREAMER_MODE))
-    streamer.Add(CreateNote(page, L.STREAMER_NOTE))
-
-    local combat = F.Box(L.SECTION_COMBAT, { reset = true })
-    combat.Add(CreateCheck(page, L.LOCK_IN_COMBAT,
-        function() return ns.db.lockInCombat end,
-        function(v) ns.db.lockInCombat = v; ns:RefreshLockState() end, nil, L.LOCK_IN_COMBAT_TIP),
-        { default = D.lockInCombat })
-    combat.Add(CreateNote(page, L.COMBAT_HINT))
-
-    local chat = F.Box(L.SECTION_CHAT, { reset = true })
-    chat.Add(CreateCheck(page, L.QUIET,
-        function() return ns.sv.quiet end,
-        function(v) ns.sv.quiet = v or nil end, nil, L.TIP_QUIET), { default = false })
-
-    local minimap = F.Box(L.SECTION_MINIMAP, { reset = true })
-    minimap.Add(CreateCheck(page, L.SHOW_MINIMAP_BUTTON,
-        function() return not ns.sv.hideMinimapButton end,
-        function(v) ns:SetMinimapButtonShown(v) end, nil, L.TIP_MINIMAP_BUTTON), { default = true })
-
-    -- account-wide, like the two boxes above; applied after a reload of the interface
-    local language = F.Box(L.SECTION_LANGUAGE, { reset = true })
-    local languages = { { key = "auto", name = L.LANGUAGE_AUTO } }
-    for _, entry in ipairs(ns.LANGUAGES) do languages[#languages + 1] = entry end
-    language.Add(CreateDropdown(page, L.LANGUAGE, languages,
-        function() return ns.GetLanguageChoice() or "auto" end,
-        function(v) ns:SetLanguageChoice(v ~= "auto" and v or nil) end, nil, nil, L.TIP_LANGUAGE),
-        { default = "auto" })
 end
 
 -- Offered when the language changes: the new language applies after a reload
@@ -324,10 +362,11 @@ local function BuildBrokerPage(tabPage, showBlockPage)
     -- the second part is offered.
     local SUB_TOP = -40
     local subs, current = {}, 1
-    local subNames = { L.BROKER_SUB_PLUGINS, L.BROKER_SUB_SHARE }
+    -- (2.1) one page for what other addons and the game's buttons bring: launchers, DataBroker blocks, DataBroker sharing
+    local subNames = { L.EXT_SUB_LAUNCHERS, L.EXT_SUB_PLUGINS, L.EXT_SUB_SHARE }
     local bar
     local function ShowSub(i)
-        if ns.brokerModeActive then i = 2 end
+        if ns.brokerModeActive then i = 3 end -- only the sharing part in DataBroker mode
         current = i
         for n, sub in ipairs(subs) do sub:SetShown(n == i) end
         bar.Select(i)
@@ -354,10 +393,12 @@ local function BuildBrokerPage(tabPage, showBlockPage)
     Register(keeper)
 
     ns.ShowBrokerSub = ShowSub -- (search: opens the part a setting is in)
-    BuildBrokerPlugins(subs[1], showBlockPage)
-    local page = ScrollArea(subs[2], 16)
-    page.tabName = subNames[2]
+    BuildLaunchersPage(subs[1], showBlockPage)
+    BuildBrokerPlugins(subs[2], showBlockPage)
+    local page = ScrollArea(subs[3], 16)
+    page.tabName = subNames[3]
     subs[1].content.tabName = subNames[1]
+    subs[2].content.tabName = subNames[2]
     local F = NewFlow(page)
     local sharing = function() return ns:IsSharing() and true or false end
     local hasLib = function() return ns.GetLDB() ~= nil end
@@ -447,11 +488,6 @@ local function BuildBrokerPage(tabPage, showBlockPage)
         local key = SelectedModuleKey()
         return sharing() and not (key and hasOptions[key])
     end
-    -- the same switch as in the General tab (one saved setting), for players who use a broker display
-    local minimap = F.Box(L.SECTION_MINIMAP, { reset = true })
-    minimap.Add(CreateCheck(page, L.SHOW_MINIMAP_BUTTON,
-        function() return not ns.sv.hideMinimapButton end,
-        function(v) ns:SetMinimapButtonShown(v) end, nil, L.TIP_MINIMAP_BUTTON), { default = true })
 end
 
 ---------------------------------------------------------------------------
@@ -722,46 +758,19 @@ local function BuildLookPage(page)
         function() return ns.db.jointGap or 3 end,
         function(v) ns.db.jointGap = v; ns:ReanchorAll(); ns:RequestLayout() end,
         nil, L.TIP_JOINT_GAP), { default = 3 }) -- always shown: a single group can use tiles too
-    -- the shape of the separators of every block (27/11): the line, or an ornament in its place.
-    -- Locked blocks and spacers keep theirs.
-    groups.Add(CreateDropdown(page, L.SEPARATOR_SHAPE, function()
-            local list = ns.SeparatorChoices()
-            if not ns:AllBlocksField("separatorStyle", "blocks") then table.insert(list, 1, { key = "mixed", name = L.FONT_MIXED }) end
-            return list
-        end,
-        function() return ns:AllBlocksField("separatorStyle", "blocks") or "mixed" end,
-        function(v)
-            if v ~= "mixed" then
-                ns:SetAllBlocksField("separatorStyle", v, "blocks")
-                ns:UpdateLayout() -- the separators are drawn by the layout pass
-            end
-            ns:RefreshOptions()
-        end, nil, nil, L.TIP_SEPARATOR_SHAPE_ALL))
-    -- the rest of the separators (on or off, color, class color) is set per block: a shortcut to
-    -- "All blocks", Appearance, Separators (27/11; not in DataBroker mode: no blocks)
-    groups.Add(CreateButton(page, L.LOOK_ALL_SEPARATORS, function() ns:OpenAllBlocks(7) end,
+    -- the separators of every block, in a box of their own (2.1): on or off and the shape (the rows
+    -- of OptionsLookBox.lua, also in the Frame tab of a block); color and class color are per block,
+    -- one click away. Locked blocks and spacers keep theirs.
+    local seps = F.Box(L.SECTION_SEPARATORS, { reset = true })
+    Tools.AddLookRows(seps, page, true, nil, "separators")
+    seps.Add(CreateButton(page, L.LOOK_ALL_SEPARATORS, function() ns:OpenAllBlocks(7) end,
         function() return not ns.brokerModeActive end, nil, L.TIP_LOOK_ALL_SEPARATORS))
+end
 
-    -- sharing the style or the layout alone (the import window reads both, and profiles)
-    local shareBox = F.Box(L.SECTION_SHARE)
-    shareBox.Add(CreateButton(page, L.EXPORT_STYLE, function()
-        ns:ShowTextWindow(L.EXPORT_STYLE_TITLE, ns:ExportStyle())
-    end, nil, nil, L.TIP_EXPORT_STYLE), { half = true })
-    shareBox.Add(CreateButton(page, L.EXPORT_LAYOUT, function()
-        ns:ShowTextWindow(L.EXPORT_LAYOUT_TITLE, ns:ExportLayout())
-    end, nil, nil, L.TIP_EXPORT_LAYOUT), { half = true })
-    shareBox.Add(CreateButton(page, L.IMPORT_SHARED, function() ns:OpenImportWindow() end,
-        nil, nil, L.TIP_IMPORT_SHARED), { half = true })
-
-    -- screen edges
-    local edges = F.Box(L.SECTION_EDGES, { reset = true })
-    edges.Add(CreateDropdown(page, L.EDGE_SNAP, {
-            { key = "ask", name = L.EDGE_SNAP_ASK },
-            { key = "always", name = L.EDGE_SNAP_ALWAYS },
-            { key = "never", name = L.EDGE_SNAP_NEVER },
-        },
-        function() return ns.db.edgeSnap or "ask" end,
-        function(v) ns.db.edgeSnap = v end, nil, nil, L.TIP_EDGE_SNAP), { default = ns.PROFILE_DEFAULTS.edgeSnap })
+-- "Layouts" page (2.1): the ready-made layouts
+local function BuildLayoutsPage(page)
+    local F
+    page, F = NewPage(page)
 
     -- ready-made layouts: pick one in the list, then apply it (replaces the current
     -- profile after a confirmation). The note below the list describes the choice.
@@ -796,12 +805,6 @@ local function BuildLookPage(page)
         ns:ShowDialog("TESSERA_APPLY_PRESET", nil, nil, chosenPreset)
     end, nil, nil, L.TIP_PRESET_APPLY))
 
-    -- Blizzard's frames: all blocks in front of them or behind them (Layers.lua)
-    local layer = F.Box(L.SECTION_LAYER)
-    layer.Add(CreateButton(page, L.LAYER_ALL_FRONT, function() ns:SetLayer("front") end,
-        nil, nil, L.TIP_LAYER_ALL_FRONT), { half = true })
-    layer.Add(CreateButton(page, L.LAYER_ALL_BEHIND, function() ns:SetLayer("behind") end,
-        nil, nil, L.TIP_LAYER_ALL_BEHIND), { half = true })
 end
 
 -- Builds the "Profiles" tab
@@ -843,11 +846,18 @@ local function BuildProfilesPage(page)
            ns:CheckSituationProfile()
        end, nil, nil, L.TIP_INSTANCE_PROFILE))
 
-    -- sharing a layout as a line of text
+    -- sharing as a line of text: the whole profile, or only its style or its layout; one Import
+    -- button for all (the import window reads the three, see OpenImportWindow)
     local shareBox = F.Box(L.SECTION_SHARE)
     shareBox.Add(CreateButton(page, L.EXPORT_PROFILE, function()
         ns:ShowTextWindow(L.EXPORT_TITLE, ns:ExportProfile())
     end, nil, nil, L.TIP_EXPORT_PROFILE), { half = true })
+    shareBox.Add(CreateButton(page, L.EXPORT_STYLE, function()
+        ns:ShowTextWindow(L.EXPORT_STYLE_TITLE, ns:ExportStyle())
+    end, nil, nil, L.TIP_EXPORT_STYLE), { half = true })
+    shareBox.Add(CreateButton(page, L.EXPORT_LAYOUT, function()
+        ns:ShowTextWindow(L.EXPORT_LAYOUT_TITLE, ns:ExportLayout())
+    end, nil, nil, L.TIP_EXPORT_LAYOUT), { half = true })
     shareBox.Add(CreateButton(page, L.IMPORT_PROFILE, function() ns:OpenImportWindow() end,
         nil, nil, L.TIP_IMPORT_PROFILE), { half = true })
 
@@ -863,6 +873,9 @@ Tools.BuildAccessPage = BuildAccessPage
 Tools.BuildBrokerPage = BuildBrokerPage
 Tools.BuildGeneralPage = BuildGeneralPage
 Tools.BuildLaunchersPage = BuildLaunchersPage
+Tools.BuildLayoutsPage = BuildLayoutsPage
+Tools.BuildPlacePage = BuildPlacePage
+Tools.BuildTipsPage = BuildTipsPage
 Tools.BuildLookPage = BuildLookPage
 Tools.BuildProfilesPage = BuildProfilesPage
 Tools.DataModuleKeys = DataModuleKeys

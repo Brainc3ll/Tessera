@@ -142,7 +142,7 @@ Help tab inside the game explains everything.
 - **Style gallery:** a click on the style list shows every style as a real block, in rows by family. Each thumbnail shows two merged blocks. Set the font, text size, corners, separators and effects on the right and see them on every thumbnail, still or animated, before you apply. Try in game puts it on your blocks first, then you keep it or go back.
 - **What's new window:** after the update to this version, it shows the six new styles on real blocks that light up while their numbers glide. Click one, then See opens the gallery on it. Tab or the d-pad lets you use the window with a keyboard or a gamepad.
 - **One Style box:** style, font, text size, corners, separators and effects, in this order, for every
-  block (Style and layouts tab) or for one block (top of its Appearance tab).
+  block (Style and groups tab) or for one block (top of its Style tab).
 - **Separator shapes (any style):** a line, a short line, a dash, a diamond, three runes, a dot or a big dot between merged blocks.
 - **Mosaic placement:** place blocks anywhere; dropped against each other, they merge in every
   direction: a bar, a column, a corner, an L shape... Stick a bar to a screen edge and stretch it
@@ -171,7 +171,7 @@ Help tab inside the game explains everything.
   regeneration, character stats (the stat of your choice), group loot (click: /roll), streamer mode,
   micro-menu (the menus in its tooltip, grey until unlocked), hunter pet, weapon enchant,
   long buffs, XP per hour (shares the session, last 15 minutes), gold this session, corpse...
-- Streamer mode (Placement and more tab, a key binding or its block): for streams and videos, other players' names,
+- Streamer mode (General tab, a key binding or its block): for streams and videos, other players' names,
   your other characters, your guild's name and your gold show as `***`.
 - Blocks that have nothing to show hide themselves and keep their place (in the ready-made bars,
   they sit in the second row). A group stays exactly where you drop it: no automatic recentering.
@@ -189,13 +189,14 @@ Help tab inside the game explains everything.
 - Per-block style, icons (same size, square or round frame, black and white), opacity, scale,
   progress bar, thresholds, show on hover, alerts, click actions, and how the value is shown
   (gold format, coin icons, rounding; bag slots; XP; durability; latency; seconds; decimals...).
-- DataBroker tab: other addons' DataBroker objects as blocks ("Plugins as blocks"); Tessera's
-  blocks shared with Titan Panel, Arcana (formerly ChocolateBar), Bazooka... ("Sharing and mode"); a DataBroker mode,
+- Launchers and DataBroker tab: launcher blocks, other addons' DataBroker objects as blocks ("DataBroker blocks"); Tessera's
+  blocks shared with Titan Panel, Arcana (formerly ChocolateBar), Bazooka... ("DataBroker sharing"); a DataBroker mode,
   on automatically when such an addon is installed (Tessera then shows nothing itself), that can
   be turned off to use both. With DaylightUI installed, a note explains how to show Tessera's blocks in its panels.
 - First launch next to another interface: Tessera's welcome, news, DataBroker notice and style offer wait for that interface's setup guide or tour (DaylightUI, FlareUI, ElvUI, EllesmereUI, GW2 UI) to close.
-- Style and layouts tab: styles, how groups look, screen edges, ready-made layouts, blocks in front of or behind
-  Blizzard's frames, and sharing, in one place, with shortcuts to the frame and text of all blocks.
+- Style and groups tab: styles, fonts, how groups look and the separators of every block, with shortcuts to the
+  frame and text of all blocks. Placement (moving, screen edges, blocks in front of or behind Blizzard's frames),
+  Layouts (ready-made layouts) and Tooltips have a page each; the list on the left has five groups.
 - Round minimap button (click: options, right-click: lock / unlock, drag it around the minimap);
   with FlareUI, Tessera is in FlareUI's addon bag instead.
 - 33 styles: six new styles (Gilded, Blue rune, Silver, Brazen, Jade, Amethyst: rounded edge drawn by Tessera, ornaments between merged blocks), matching FlareUI (Bronze, Bronze and gold), ElvUI (Elven), EllesmereUI (Emerald), DaylightUI (Aurora: with the addon, its own API draws the frame of each block) (also without those addons, as an imitation) or
@@ -213,7 +214,7 @@ Help tab inside the game explains everything.
   use LibSharedMedia can pick them too.
 - Share only a style or only a layout as text; the import lists what is missing on your computer
   (other addons' blocks, media, WoW Forever blocks) before applying anything.
-- Tooltips your way: bigger or smaller, with or without blank lines between their parts, or only while holding Alt (Placement and more tab).
+- Tooltips your way: bigger or smaller, with or without blank lines between their parts, or only while holding Alt (Tooltips tab).
 - A quick tour on first launch (again from the Help tab), where the ready-made layouts can be
   tried one after the other right on the screen, a demo mode showing every block by category
   with sample values and a style switcher.
@@ -309,8 +310,8 @@ Blocks and groups tab, then turn on "Enabled".
 **Not data blocks**
 
 - **Launchers:** any minimap button of another addon becomes a block you place anywhere
-  (Launchers tab).
-- **DataBroker blocks:** other addons' DataBroker objects shown as blocks (DataBroker tab).
+  (Launchers and DataBroker tab).
+- **DataBroker blocks:** other addons' DataBroker objects shown as blocks (Launchers and DataBroker tab).
 - **Spacers:** empty blocks to leave room in a bar.
 
 | Command | Effect |
@@ -417,14 +418,14 @@ The Lua files sit in folders: `Core/` (engine, styles, placement, profiles), `Bl
 | `Options/OptionsDialog.lua` | Tessera's own confirmation window in stone and metal (`ns:ShowDialog`, `ns:IsDialogShown`, `ns:HideDialog`), in place of the game's shared StaticPopup. Dialogs keep the game's shape in `ns.Dialogs` (Core.lua), plus `defaultButton`. One at a time (a queue), at the top of the screen, keyboard and gamepad (`ns.DialogKey`), Escape only when `hideOnEscape`. |
 | `Options/OptionsWidgets.lua` | The widget factory (rows, checkbox, slider, dropdown, color, edit box, button) and the small stack that places the head of the Blocks and groups tab. Every widget has a `Refresh()` method and is registered so `ns:RefreshOptions()` can update them all. |
 | `Options/OptionsBoxes.lua` | Pages laid out in boxes, as in FlareUI's settings panel (1.5): each section in its own box with a Reset button, two short settings per line, indented settings that grey out under the one they depend on, only the shown rows placed; tabs at the top of a page; the keyboard order of the rows. |
-| `Options/OptionsLookBox.lua` | The rows of the Style box under the style (`ns.LOOK_ROWS`: font, text size, corners, icons, effects), built in the same order in the Style and layouts tab (every block, locked ones left alone) and at the top of a block's Appearance tab (`Tools.AddLookRows`); the separator shapes (`ns.SeparatorChoices`). |
-| `Options/OptionsBlocks.lua` | The Blocks and groups tab: its head, its three tabs (Content, Appearance, Behaviour), the options of the selection and of every block, style targets. |
+| `Options/OptionsLookBox.lua` | The rows of the Style box under the style (`ns.LOOK_ROWS`: font, text size, corners, icons, effects), built in the same order in the Style and groups tab (every block, locked ones left alone) and at the top of a block's Style tab (`Tools.AddLookRows`; the separator rows have their own box); the separator shapes (`ns.SeparatorChoices`). |
+| `Options/OptionsBlocks.lua` | The Blocks and groups tab: its head, its four tabs (Content, Style, Frame, Behaviour), the options of the selection and of every block, style targets. |
 | `Options/OptionsBlockPicker.lua` | The "See all" window of the Blocks tab: every block at once (green dot on the ones on screen), search, a click selects. |
 | `Options/OptionsStyleSample.lua` | Style samples (`ns.StyleSample`): two merged blocks (gold, bags) drawn in a style as real blocks are, and their animation (glow in turn, gliding numbers, thin bar). Used by the gallery and the demo of the update window. |
-| `Options/OptionsStyleGallery.lua` | The style gallery (a click on a style list opens it, `ns.StyleListOpensGallery`): every style as a real block, in rows by family, "Automatic" first from the Style and layouts tab. A click marks a style; Apply (or This block, Its group, All blocks) sets it. Arrows or d-pad, Enter or A, Escape or B. |
+| `Options/OptionsStyleGallery.lua` | The style gallery (a click on a style list opens it, `ns.StyleListOpensGallery`): every style as a real block, in rows by family, "Automatic" first from the Style and groups tab. A click marks a style; Apply (or This block, Its group, All blocks) sets it. Arrows or d-pad, Enter or A, Escape or B. |
 | `Options/OptionsStyleWorkshop.lua` | The workshop of the style gallery (`ns.StyleWorkshop`): a column on the right with the rows of `ns.LOOK_ROWS`. It starts from the blocks' settings, shows what the marked style offers except what the player changed, draws every thumbnail (two merged blocks, the separator between them) with those values and writes only through the gallery's buttons (`W.Changes`, `ns:ApplyLookToBlocks`). Its last box, Animate the thumbnails (`W.Animating`), lights the blocks in turn and changes their numbers; Fewer animations keeps them still. Keyboard and gamepad: Right at the end of a row, Enter or A takes a row, Left / Right change it. |
 | `Options/OptionsNewsDemo.lua` | The demo of the new styles in the update window (`ns.NewsDemo`, 2.0.0): six animated samples, a click marks one, See opens the gallery on it. Also the window's keyboard and gamepad (Tab or the d-pad first). |
-| `Options/OptionsPages.lua` | The Style and layouts, Placement and more, Accessibility, Launchers, DataBroker and Profiles and sharing tabs, with their popups (new profile, import, preset, reset). |
+| `Options/OptionsPages.lua` | The General, Placement, Tooltips, Layouts, Style and groups, Accessibility, Launchers and DataBroker and Profiles and sharing tabs, with their popups (new profile, import, preset, reset). |
 | `Options/OptionsHelp.lua` | Themed windows (`ns:SkinWindow`), the help text (`ns.HelpText`) and the Help and About tabs. |
 | `Options/OptionsWindow.lua` | Side windows, folding and zoom, the search box, the main window (`BuildPanel`), open / toggle functions and the Blizzard settings page. |
 | `Options/OptionsPlacement.lua` | The placement banner shown while blocks are unlocked and the nudge pad (move a block by the pixel). |

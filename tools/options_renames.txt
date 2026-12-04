@@ -2,3 +2,6 @@ Show	On screen
 Place	Place by pixel
 Target (gold or level)	Target (gold, level or amount)
 On screen	Enabled
+Import...	Import a profile
+Appearance	Style
+Open the Style and layouts tab	Open the Style and groups tab

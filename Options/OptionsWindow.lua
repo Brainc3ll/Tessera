@@ -7,11 +7,12 @@ local Tools = ns.OptionsTools
 local S = Tools.S
 local ALL, AttachTip, BuildAboutPage, BuildAccessPage = Tools.ALL, Tools.AttachTip, Tools.BuildAboutPage, Tools.BuildAccessPage
 local BuildBlockPage, BuildBrokerPage, BuildGeneralPage = Tools.BuildBlockPage, Tools.BuildBrokerPage, Tools.BuildGeneralPage
-local BuildHelpPage, BuildLaunchersPage, BuildLookPage = Tools.BuildHelpPage, Tools.BuildLaunchersPage, Tools.BuildLookPage
+local BuildHelpPage, BuildLookPage = Tools.BuildHelpPage, Tools.BuildLookPage
 local BuildProfilesPage, DataModuleKeys, GROUP_PREFIX, HELP_W = Tools.BuildProfilesPage, Tools.DataModuleKeys, Tools.GROUP_PREFIX, Tools.HELP_W
 local HIDDEN_IN_BROKER_MODE, NAV_ORDER, NAV_W, PAGE_ABOUT = Tools.HIDDEN_IN_BROKER_MODE, Tools.NAV_ORDER, Tools.NAV_W, Tools.PAGE_ABOUT
 local PAGE_ACCESS, PAGE_BLOCKS, PAGE_BROKER, PAGE_GENERAL = Tools.PAGE_ACCESS, Tools.PAGE_BLOCKS, Tools.PAGE_BROKER, Tools.PAGE_GENERAL
 local PAGE_HELP, PAGE_LAUNCHERS, PAGE_LOOK, PAGE_PROFILES = Tools.PAGE_HELP, Tools.PAGE_LAUNCHERS, Tools.PAGE_LOOK, Tools.PAGE_PROFILES
+local PAGE_LAYOUTS, PAGE_PLACE, PAGE_TIPS = Tools.PAGE_LAYOUTS, Tools.PAGE_PLACE, Tools.PAGE_TIPS
 local PAGE_TOP, PANEL_H, PANEL_W, Register = Tools.PAGE_TOP, Tools.PANEL_H, Tools.PANEL_W, Tools.Register
 local SEARCH_W, TOPBAR_RIGHT, ValidateSelection, pages = Tools.SEARCH_W, Tools.TOPBAR_RIGHT, Tools.ValidateSelection, Tools.pages
 local sideWindows, tabs = Tools.sideWindows, Tools.tabs
@@ -316,10 +317,16 @@ local function OldNames(label)
     if label == L.ENABLED then return L.SEARCH_OLD_ENABLED end
 end
 
+-- the name of each page in the list on the left, and in the places search results give
+function Tools.NavNames()
+    return { [PAGE_BLOCKS] = L.TAB_BLOCK, [PAGE_PLACE] = L.NAV_PLACE, [PAGE_LAYOUTS] = L.NAV_LAYOUTS,
+        [PAGE_LOOK] = L.NAV_STYLE, [PAGE_GENERAL] = L.NAV_GENERAL, [PAGE_TIPS] = L.NAV_TIPS,
+        [PAGE_ACCESS] = L.SECTION_ACCESSIBILITY, [PAGE_PROFILES] = L.TAB_PROFILES, [PAGE_BROKER] = L.NAV_EXT,
+        [PAGE_HELP] = L.TAB_HELP, [PAGE_ABOUT] = L.TAB_ABOUT }
+end
+
 local function PlaceName(r)
-    local names = { [PAGE_BLOCKS] = L.TAB_BLOCK, [PAGE_LOOK] = L.TAB_LOOK, [PAGE_GENERAL] = L.TAB_GENERAL,
-        [PAGE_LAUNCHERS] = L.LAUNCHERS, [PAGE_BROKER] = L.TAB_BROKER, [PAGE_PROFILES] = L.TAB_PROFILES,
-        [PAGE_ACCESS] = L.SECTION_ACCESSIBILITY }
+    local names = Tools.NavNames()
     -- the page, the block, the tab, the box: "Blocks › Guild › Content › Tooltip"
     local parts = { names[r.page] or "" }
     if r.block then table.insert(parts, ns:GetBlockName(r.block)) end
@@ -589,8 +596,8 @@ local function BuildPanel()
 
     -- the left list is as wide as its longest name (a longer translation widens it, up to
     -- NAV_MAX_GROW px; past that the name is cut with "..."): the page and the help move right
-    local names = { L.TAB_BLOCK, L.TAB_LOOK, L.TAB_GENERAL, L.LAUNCHERS, L.TAB_BROKER, L.TAB_PROFILES, L.TAB_HELP,
-        L.TAB_ABOUT, L.SECTION_ACCESSIBILITY }
+    local names = {}
+    for _, name in pairs(Tools.NavNames()) do names[#names + 1] = name end
     local probe = UIParent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     local widest = 0
     for _, text in ipairs(names) do
@@ -693,6 +700,11 @@ local function BuildPanel()
 
     -- Tabs
     local function ShowPage(index)
+        -- Launchers moved into the DataBroker page (first part): old links still land there
+        if index == PAGE_LAUNCHERS then
+            index = PAGE_BROKER
+            if ns.ShowBrokerSub then ns.ShowBrokerSub(1) end
+        end
         if ns.brokerModeActive and HIDDEN_IN_BROKER_MODE[index] then index = PAGE_BROKER end
         -- the DataBroker tab edits a data block: pick one if the selection is something else
         if index == PAGE_BROKER and not ns.modules[S.selected] then S.selected = DataModuleKeys()[1] or ALL end
@@ -715,10 +727,12 @@ local function BuildPanel()
     ns.Skin.Box(nav)
     S.panel.nav = nav
     local NAV_LINE, NAV_ICON = 32, 18
-    local icons = { [PAGE_BLOCKS] = "i_blocks", [PAGE_LOOK] = "i_style", [PAGE_GENERAL] = "i_place",
-        [PAGE_ACCESS] = "i_access", [PAGE_LAUNCHERS] = "i_launch", [PAGE_BROKER] = "i_broker",
-        [PAGE_PROFILES] = "i_profiles", [PAGE_HELP] = "i_help", [PAGE_ABOUT] = "i_about" }
-    for i, text in ipairs(names) do
+    local icons = { [PAGE_BLOCKS] = "i_blocks", [PAGE_PLACE] = "i_place", [PAGE_LAYOUTS] = "i_blocks",
+        [PAGE_LOOK] = "i_style", [PAGE_GENERAL] = "i_about", [PAGE_TIPS] = "i_help", [PAGE_ACCESS] = "i_access",
+        [PAGE_PROFILES] = "i_profiles", [PAGE_BROKER] = "i_broker", [PAGE_HELP] = "i_help", [PAGE_ABOUT] = "i_about" }
+    local navNames = Tools.NavNames()
+    for i = 1, ns.OPTIONS_PAGE_COUNT do
+        local text = navNames[i] or "" -- the old Launchers page (4) has no line: it lives in the DataBroker page now
         local tab = CreateFrame("Button", nil, nav)
         tab:SetSize(S.navW - 32, NAV_LINE - 4)
         local lit, light = ns.Skin.Glow(tab) -- the open page
@@ -761,11 +775,14 @@ local function BuildPanel()
         pages[i] = page
     end
 
+    tabs[PAGE_LAUNCHERS]:Hide() -- no line for it any more (see ShowPage)
     BuildBlockPage(pages[PAGE_BLOCKS])
     BuildLookPage(pages[PAGE_LOOK])
     BuildGeneralPage(pages[PAGE_GENERAL])
     BuildAccessPage(pages[PAGE_ACCESS])
-    BuildLaunchersPage(pages[PAGE_LAUNCHERS], function() ShowPage(PAGE_BLOCKS) end)
+    Tools.BuildPlacePage(pages[PAGE_PLACE])
+    Tools.BuildTipsPage(pages[PAGE_TIPS])
+    Tools.BuildLayoutsPage(pages[PAGE_LAYOUTS])
     BuildBrokerPage(pages[PAGE_BROKER], function() ShowPage(PAGE_BLOCKS) end)
     BuildProfilesPage(pages[PAGE_PROFILES])
     BuildHelpPage(pages[PAGE_HELP])
@@ -782,20 +799,40 @@ end
 -- Version in DataBroker mode), sharing the full content width
 function ns:ApplyOptionsMode()
     if not S.panel then return end
-    local visible = {}
     for _, i in ipairs(NAV_ORDER) do
         local shown = not (ns.brokerModeActive and HIDDEN_IN_BROKER_MODE[i])
         tabs[i]:SetShown(shown)
-        if shown then table.insert(visible, i) end
     end
-    -- one line per visible page; a small gap before Profiles and before Help (three groups:
-    -- the blocks, your profiles, help)
-    local y = -8
-    for _, i in ipairs(visible) do
-        if i == PAGE_PROFILES or i == PAGE_HELP then y = y - 12 end
-        tabs[i]:ClearAllPoints()
-        tabs[i]:SetPoint("TOPLEFT", tabs[i]:GetParent(), "TOPLEFT", 4, y)
-        y = y - 30
+    -- one line per visible page, under the small title of its group (the blocks, the look, the
+    -- settings, sharing, help); a group with no visible page shows no title
+    S.navHeaders = S.navHeaders or {}
+    for _, header in ipairs(S.navHeaders) do header:Hide() end
+    local y, shownHeaders = -8, 0
+    for _, group in ipairs(Tools.NAV_GROUPS) do
+        local first = true
+        for _, i in ipairs(group) do
+            if tabs[i]:IsShown() then
+                if first then
+                    first = false
+                    shownHeaders = shownHeaders + 1
+                    local header = S.navHeaders[shownHeaders]
+                    if not header then
+                        header = S.panel.nav:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+                        header:SetJustifyH("LEFT")
+                        S.navHeaders[shownHeaders] = header
+                    end
+                    if shownHeaders > 1 then y = y - 8 end
+                    header:ClearAllPoints()
+                    header:SetPoint("TOPLEFT", S.panel.nav, "TOPLEFT", 12, y)
+                    header:SetText(L[group.label] or "")
+                    header:Show()
+                    y = y - 18
+                end
+                tabs[i]:ClearAllPoints()
+                tabs[i]:SetPoint("TOPLEFT", tabs[i]:GetParent(), "TOPLEFT", 4, y)
+                y = y - 30
+            end
+        end
     end
     -- leaves a tab that this mode hides
     if ns.ShowOptionsPage and ns.brokerModeActive and HIDDEN_IN_BROKER_MODE[S.currentPage] then

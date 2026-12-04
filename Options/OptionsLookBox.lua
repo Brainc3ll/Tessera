@@ -90,10 +90,10 @@ ns.LOOK_ROWS = {
     { field = "iconSet", label = "ICON_SET", kind = "list", choices = IconChoices, look = "icons",
       tip = "TIP_ICON_SET", tipAll = "TIP_ICON_SET_ALL", shownOne = HDIcons, shownAll = HDIcons },
     -- (27/11) the separators between merged blocks: on or off, then their shape
-    { field = "separators", label = "SEPARATORS", kind = "check", look = "blocks",
+    { field = "separators", label = "SEPARATORS", kind = "check", look = "blocks", separatorBox = true,
       tip = "TIP_SEPARATORS", tipAll = "TIP_SEPARATORS_ALL" },
     { field = "separatorStyle", label = "SEPARATOR_SHAPE", kind = "list", choices = ns.SeparatorChoices, look = "blocks",
-      tip = "TIP_SEPARATOR_SHAPE", tipAll = "TIP_SEPARATOR_SHAPE_ALL",
+      separatorBox = true, tip = "TIP_SEPARATOR_SHAPE", tipAll = "TIP_SEPARATOR_SHAPE_ALL",
       shownOne = Separators, shownAll = AnyUnlocked(Separators) },
     { field = "hoverGlow", label = "HOVER_GLOW", kind = "check", half = true, look = "blocks",
       tip = "TIP_HOVER_GLOW", tipAll = "TIP_HOVER_GLOW_ALL" },
@@ -127,8 +127,11 @@ end
 -- Adds the rows of ns.LOOK_ROWS to box. all = true: every block (Style and layouts tab); otherwise
 -- the selection of the Blocks tab (Cfg: its first block), through the usual block fields, so
 -- Reset, Ctrl + Z and the pages with several blocks work as for any other setting.
-function Tools.AddLookRows(box, parent, all, Cfg)
+-- The separators (rows flagged separatorBox) have a box of their own (2.1): only = "separators" adds
+-- those rows alone, without it they are left out.
+function Tools.AddLookRows(box, parent, all, Cfg, only)
     for _, spec in ipairs(ns.LOOK_ROWS) do
+      if (spec.separatorBox and true or false) == (only == "separators") then
         local w
         local label, look = L[spec.label], spec.look
         if all then
@@ -164,5 +167,6 @@ function Tools.AddLookRows(box, parent, all, Cfg)
         end
         w.lookField = spec.field -- (tools/mock_run.lua: the same rows, in the same order, in both places)
         box.Add(w, { half = spec.half })
+      end
     end
 end

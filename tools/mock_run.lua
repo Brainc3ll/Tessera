@@ -1643,7 +1643,8 @@ for _, step in ipairs({
         local n170 = #ns.ChangelogHighlights(e170, "en") + (e171 and #ns.ChangelogHighlights(e171, "en") or 0)
             + (e180 and #ns.ChangelogHighlights(e180, "en") or 0)
             + (e200 and #ns.ChangelogHighlights(e200, "en") or 0)
-        assert(#ns.WhatsNewItems("1.6.0") == n161 + n170, "1.6.0 -> now: the 1.6.1, 1.7.0, 1.7.1, 1.8.0 and 2.0.0 news")
+        for _, e in ipairs(ns.CHANGELOG) do if e.version == "2.1.0" then n170 = n170 + #ns.ChangelogHighlights(e, "en") end end
+        assert(#ns.WhatsNewItems("1.6.0") == n161 + n170, "1.6.0 -> now: the 1.6.1, 1.7.0, 1.7.1, 1.8.0, 2.0.0 and 2.1.0 news")
         assert(#ns.WhatsNewItems("1.6.1-test184") > 0 and #ns.WhatsNewItems("1.6.1-test184") <= n161 + n170 + 7, "a test build counts as its version")
         assert(#ns.WhatsNewItems("1.5.1") > n161 + n170, "1.5.1 -> 1.6.1: the 1.6.0 news too")
         assert(ns.WhatsNewIsNewer("1.10.0", "1.9.2") and not ns.WhatsNewIsNewer("1.6.0", "1.6.0"), "versions compare as numbers")
@@ -4628,9 +4629,9 @@ do
         if box.title == L.SECTION_CLICKS and box.frame.__shown then print("STEP ERROR: an empty box still shows") end
     end
     ns:RemoveSpacer(spacer)
-    -- three tabs; the old sub-tabs open the right one
-    if #ns.blockTabs.bar.buttons ~= 3 then print("STEP ERROR: the Blocks tab has " .. #ns.blockTabs.bar.buttons .. " tabs") end
-    for sub, tab in pairs({ [1] = 1, [2] = 2, [3] = 2, [4] = 3, [5] = 1, [6] = 1, [7] = 2 }) do
+    -- four tabs (2.1); the old sub-tabs open the right one
+    if #ns.blockTabs.bar.buttons ~= 4 then print("STEP ERROR: the Blocks tab has " .. #ns.blockTabs.bar.buttons .. " tabs") end
+    for sub, tab in pairs({ [1] = 1, [2] = 2, [3] = 3, [4] = 4, [5] = 1, [6] = 1, [7] = 3 }) do
         ns.ShowBlockSub(sub)
         if ns.blockTabs.bar.selected ~= tab then print("STEP ERROR: sub-tab " .. sub .. " does not open tab " .. tab) end
     end
@@ -4873,7 +4874,7 @@ do
     else
         ns.ShowBlockSub(1)
         ns.GoToOption(r, ns.ShowOptionsPage)
-        if ns.blockTabs.bar.selected ~= 3 then print("STEP ERROR: the search does not open the tab") end
+        if ns.blockTabs.bar.selected ~= 4 then print("STEP ERROR: the search does not open the tab") end
     end
     local guildNote = ns.SearchOptions(L.GUILD_TIP_NOTE)[1]
     local where = guildNote and ns.OptionPlaceName(guildNote) or ""
@@ -4882,7 +4883,7 @@ do
     do local q = __timers; __timers = {}; for _, fn in ipairs(q) do pcall(fn) end end
     -- Accessibility tab: its settings are found, fewer animations runs
     local access = ns.SearchOptions(L.REDUCE_MOTION)
-    if not (access[1] and access[1].page == ns.OPTIONS_PAGE_COUNT) then print("STEP ERROR: \"Fewer animations\" not on the Accessibility tab") end
+    if not (access[1] and access[1].page == 9) then print("STEP ERROR: \"Fewer animations\" not on the Accessibility tab") end
     ns.sv.reduceMotion = true
     local f = ns.frames[key]
     local ok, err = pcall(function() ns:Flash(f); ns:UpdateFades() end)
@@ -5340,7 +5341,8 @@ do
         for _, r in ipairs(ns.optionRows) do if r.label == label then return r end end
     end
     local want = {}
-    for _, spec in ipairs(ns.LOOK_ROWS) do want[#want + 1] = spec.field end
+    -- (2.1) the separator rows have their own box, in the Frame tab and on the Style and groups page
+    for _, spec in ipairs(ns.LOOK_ROWS) do if not spec.separatorBox then want[#want + 1] = spec.field end end
     want = table.concat(want, " ")
     local lookRow, blockRow = RowOf(L.THEME), RowOf(L.BLOCK_STYLE)
     if not (lookRow and blockRow) then
@@ -5348,7 +5350,7 @@ do
     else
         if Fields(lookRow.box) ~= want then print("STEP ERROR: look box: Style and layouts rows: " .. Fields(lookRow.box)) end
         if Fields(blockRow.box) ~= want then print("STEP ERROR: look box: block page rows: " .. Fields(blockRow.box)) end
-        if blockRow.tabName ~= L.BLOCK_TAB_LOOK then print("STEP ERROR: look box: the block's style is not in the Appearance tab") end
+        if blockRow.tabName ~= L.BLOCK_TAB_STYLE then print("STEP ERROR: look box: the block's style is not in the Style tab") end
         -- the style comes first in both boxes, and the block's box is the first of Appearance
         if lookRow.box.rows[2] ~= lookRow.frame then print("STEP ERROR: look box: the style is not first (Style and layouts)") end
         if blockRow.box.rows[1] ~= blockRow.frame then print("STEP ERROR: look box: the style is not first (block page)") end
@@ -5389,15 +5391,15 @@ do
         ns:SetOptionsSelection("gold")
         ns:RefreshOptions()
     end
-    -- separator shape: in the Separators box and for every block (Groups of blocks)
+    -- separator shape: in the Separators box of a block and for every block (Separators box of the Style and groups page, 2.1)
     local sepRow = RowOf(L.SEPARATOR_SHAPE)
     if not sepRow then print("STEP ERROR: separators: no shape setting") end
     local allSep
     for _, r in ipairs(ns.optionRows) do
-        if r.label == L.SEPARATOR_SHAPE and r.section == L.SECTION_GROUP_LOOK then allSep = r.frame end
+        if r.label == L.SEPARATOR_SHAPE and r.page == 2 and r.section == L.SECTION_SEPARATORS then allSep = r.frame end
     end
     if not allSep then
-        print("STEP ERROR: separators: no shape setting in Groups of blocks")
+        print("STEP ERROR: separators: no shape setting in the Separators box of the Style and groups page")
     else
         for _, key in ipairs({ "line", "drawn", "dash", "diamond", "rune", "smallDot", "dot" }) do
             local found = false

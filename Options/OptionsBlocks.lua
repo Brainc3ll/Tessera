@@ -475,8 +475,10 @@ local function BuildBlockPage(page)
     top.Gap(1, 4)
 
     -- The tabs, then one page per tab that scrolls (only when it has to)
-    local names = { L.BLOCK_TAB_CONTENT, L.BLOCK_TAB_LOOK, L.BLOCK_TAB_BEHAVIOUR }
-    local tips = { L.TIP_BLOCK_TAB_CONTENT, L.TIP_BLOCK_TAB_LOOK, L.TIP_BLOCK_TAB_BEHAVIOUR }
+    -- (2.1) four tabs: the old Appearance tab is cut in two, Style (what the text and size are) and Frame
+    -- (background, icon, border, separators, opacity)
+    local names = { L.BLOCK_TAB_CONTENT, L.BLOCK_TAB_STYLE, L.BLOCK_TAB_FRAME, L.BLOCK_TAB_BEHAVIOUR }
+    local tips = { L.TIP_BLOCK_TAB_CONTENT, L.TIP_BLOCK_TAB_STYLE, L.TIP_BLOCK_TAB_FRAME, L.TIP_BLOCK_TAB_BEHAVIOUR }
     local bodies, flows = {}, {}
     local tabBar
     local function ShowTab(i)
@@ -500,8 +502,8 @@ local function BuildBlockPage(page)
         sub.tabName = names[i]
         bodies[i], flows[i] = body, NewFlow(sub)
     end
-    local C, A, B = flows[1], flows[2], flows[3]
-    local c, a, b = C.content, A.content, B.content
+    local C, A, D, B = flows[1], flows[2], flows[3], flows[4]
+    local c, a, d, b = C.content, A.content, D.content, B.content
 
     -- 1. Content: what the block shows (its name, value, icon and its own settings),
     -- then what its tooltip shows
@@ -636,25 +638,25 @@ local function BuildBlockPage(page)
     textBox.Add(Check(a, L.CLASS_COLOR_TEXT, "classColorText", L.TIP_CLASS_COLOR_TEXT), { half = true })
     textBox.Add(Check(a, L.TEXT_SHADOW, "textShadow", L.TIP_TEXT_SHADOW), { half = true })
 
-    local bgBox = A.Box(L.BACKGROUND, { reset = true })
-    bgBox.Add(Dropdown(a, L.BACKGROUND, function() return ns:GetMediaList("background") end, "bg", L.TIP_BACKGROUND))
-    bgBox.Add(Color(a, L.BG_COLOR, true, "bgColor", L.TIP_BG_COLOR))
-    bgBox.Add(Check(a, L.CLASS_COLOR_BG, "classColorBg", L.TIP_CLASS_COLOR_BG))
+    local bgBox = D.Box(L.BACKGROUND, { reset = true })
+    bgBox.Add(Dropdown(d, L.BACKGROUND, function() return ns:GetMediaList("background") end, "bg", L.TIP_BACKGROUND))
+    bgBox.Add(Color(d, L.BG_COLOR, true, "bgColor", L.TIP_BG_COLOR))
+    bgBox.Add(Check(d, L.CLASS_COLOR_BG, "classColorBg", L.TIP_CLASS_COLOR_BG))
 
     -- the icon: same frame and colors for every block (e.g. with "All blocks"); its size is in Size
-    local iconBox = A.Box(L.SECTION_ICON, { reset = true })
-    iconBox.Add(Dropdown(a, L.ICON_SHAPE, {
+    local iconBox = D.Box(L.SECTION_ICON, { reset = true })
+    iconBox.Add(Dropdown(d, L.ICON_SHAPE, {
         { key = "none", name = L.ICON_SHAPE_NONE },
         { key = "square", name = L.ICON_SHAPE_SQUARE },
         { key = "round", name = L.ICON_SHAPE_ROUND },
     }, "iconShape", L.TIP_ICON_SHAPE))
-    iconBox.Add(Color(a, L.ICON_BORDER_COLOR, true, "iconBorderColor", L.TIP_ICON_BORDER_COLOR))
-    iconBox.Add(Check(a, L.CLASS_COLOR_ICON, "classColorIcon", L.TIP_CLASS_COLOR_ICON), { half = true })
-    iconBox.Add(Check(a, L.ICON_DESATURATE, "iconDesaturate", L.TIP_ICON_DESATURATE), { half = true })
+    iconBox.Add(Color(d, L.ICON_BORDER_COLOR, true, "iconBorderColor", L.TIP_ICON_BORDER_COLOR))
+    iconBox.Add(Check(d, L.CLASS_COLOR_ICON, "classColorIcon", L.TIP_CLASS_COLOR_ICON), { half = true })
+    iconBox.Add(Check(d, L.ICON_DESATURATE, "iconDesaturate", L.TIP_ICON_DESATURATE), { half = true })
 
-    local borderBox = A.Box(L.BORDER, { reset = true })
+    local borderBox = D.Box(L.BORDER, { reset = true })
     -- picking a border also restores its original thickness
-    local border = CreateDropdown(a, L.BORDER, function() return ns:GetMediaList("border") end,
+    local border = CreateDropdown(d, L.BORDER, function() return ns:GetMediaList("border") end,
         function()
             local cfg = Cfg()
             return cfg and cfg.border
@@ -667,7 +669,7 @@ local function BuildBlockPage(page)
             ns:RefreshOptions()
         end, nil, nil, L.TIP_BORDER)
     borderBox.Add(border, { field = "border" })
-    borderBox.Add(Slider(a, L.BORDER_SIZE, 1, 32, "borderSize", L.TIP_BORDER_SIZE))
+    borderBox.Add(Slider(d, L.BORDER_SIZE, 1, 32, "borderSize", L.TIP_BORDER_SIZE))
 
     -- Corner join: belongs to the border (not the block), with a reset to the original value
     local function CurrentBorder()
@@ -678,7 +680,7 @@ local function BuildBlockPage(page)
         local bd = CurrentBorder()
         return bd and bd ~= "none" and bd ~= "solid"
     end
-    local corner = CreateSlider(a, L.CORNER_JOIN, 0, 100, 1,
+    local corner = CreateSlider(d, L.CORNER_JOIN, 0, 100, 1,
         function()
             local bd = CurrentBorder()
             return bd and math.floor(ns:GetBorderReach(bd) * 100 + 0.5) or 0
@@ -708,53 +710,32 @@ local function BuildBlockPage(page)
         default:SetEnabled(bd ~= nil and ns:HasCustomBorderReach(bd))
     end
     borderBox.Add(corner)
-    borderBox.Add(Color(a, L.BORDER_COLOR, true, "borderColor", L.TIP_BORDER_COLOR))
-    borderBox.Add(Check(a, L.CLASS_COLOR_BORDER, "classColorBorder", L.TIP_CLASS_COLOR_BORDER))
+    borderBox.Add(Color(d, L.BORDER_COLOR, true, "borderColor", L.TIP_BORDER_COLOR))
+    borderBox.Add(Check(d, L.CLASS_COLOR_BORDER, "classColorBorder", L.TIP_CLASS_COLOR_BORDER))
 
     -- thin lines between merged blocks: their color only matters when they are on
-    local sepBox = A.Box(L.SECTION_SEPARATORS, { reset = true })
-    sepBox.Add(Check(a, L.SEPARATORS, "separators", L.TIP_SEPARATORS))
+    local sepBox = D.Box(L.SECTION_SEPARATORS, { reset = true })
+    sepBox.Add(Check(d, L.SEPARATORS, "separators", L.TIP_SEPARATORS))
     -- its shape (27/11): the line, or an ornament in its place, whatever the style
-    sepBox.Add(Dropdown(a, L.SEPARATOR_SHAPE, ns.SeparatorChoices, "separatorStyle", L.TIP_SEPARATOR_SHAPE),
+    sepBox.Add(Dropdown(d, L.SEPARATOR_SHAPE, ns.SeparatorChoices, "separatorStyle", L.TIP_SEPARATOR_SHAPE),
         { parent = IsOn("separators") })
-    sepBox.Add(Color(a, L.SEPARATOR_COLOR, true, "separatorColor", L.TIP_SEPARATOR_COLOR), { parent = IsOn("separators") })
-    sepBox.Add(Check(a, L.CLASS_COLOR_SEPARATOR, "classColorSeparator", L.TIP_CLASS_COLOR_SEPARATOR),
+    sepBox.Add(Color(d, L.SEPARATOR_COLOR, true, "separatorColor", L.TIP_SEPARATOR_COLOR), { parent = IsOn("separators") })
+    sepBox.Add(Check(d, L.CLASS_COLOR_SEPARATOR, "classColorSeparator", L.TIP_CLASS_COLOR_SEPARATOR),
         { parent = IsOn("separators") })
 
-    local layerBox = A.Box(L.BOX_OPACITY_LAYER, { reset = true })
+    local layerBox = D.Box(L.BOX_OPACITY_LAYER, { reset = true })
     local getA, setA = Field("alpha")
-    layerBox.Add(CreateSlider(a, L.OPACITY, 10, 100, 5,
+    layerBox.Add(CreateSlider(d, L.OPACITY, 10, 100, 5,
         function() return math.floor((getA() or 1) * 100 + 0.5) end,
         function(v) setA(v / 100) end, nil, L.TIP_OPACITY), { field = "alpha" })
-    layerBox.Add(Dropdown(a, L.STRATA, {
+    layerBox.Add(Dropdown(d, L.STRATA, {
         { key = "BACKGROUND", name = L.STRATA_BACKGROUND },
         { key = "LOW", name = L.STRATA_LOW },
         { key = "MEDIUM", name = L.STRATA_MEDIUM },
         { key = "HIGH", name = L.STRATA_HIGH },
     }, "strata", L.TIP_STRATA))
 
-    -- colors by level (green, yellow, red) and the progress bar, only for blocks that have a
-    -- progress (or a group selection)
-    local levelBox = A.Box(L.BOX_LEVELS, { reset = true })
-    levelBox.Add(Check(a, L.COLORIZE, "colorize", L.TIP_COLORIZE), { half = true })
-    levelBox.Add(Check(a, L.PROGRESS_BAR, "progressBar", L.TIP_PROGRESS_BAR, function()
-        if IsGroup() then return true end
-        local mod = ns:GetModule(S.selected)
-        return mod and mod.progress ~= nil or false
-    end), { half = true })
-    -- the bar's look: a band behind the text, or a thin line under it
-    levelBox.Add(Dropdown(a, L.PROGRESS_LOOK, {
-        { key = "fill", name = L.PROGRESS_LOOK_FILL },
-        { key = "thin", name = L.PROGRESS_LOOK_THIN },
-    }, "progressLook", L.TIP_PROGRESS_LOOK, function()
-        local cfg = Cfg()
-        if not (cfg and cfg.progressBar) then return false end
-        if IsGroup() then return true end
-        local mod = ns:GetModule(S.selected)
-        return mod and mod.progress ~= nil or false
-    end))
-
-    -- 3. Behaviour: when to show it, hover fade, clicks, alerts and thresholds
+    -- 4. Behaviour: when to show it, hover fade, clicks, alerts, thresholds, colors by level and progress bar
     local whenBox = B.Box(L.SECTION_WHEN, { reset = true })
     whenBox.Add(Check(b, L.HIDE_COMBAT, "hideInCombat", L.TIP_HIDE_COMBAT), { half = true })
     whenBox.Add(Check(b, L.HIDE_INSTANCE, "hideInInstance", L.TIP_HIDE_INSTANCE), { half = true })
@@ -811,6 +792,28 @@ local function BuildBlockPage(page)
     local alertBox = B.Box(L.BOX_ALERTS, { reset = true })
     alertBox.Add(Check(b, L.ALERT, "alert", L.TIP_ALERT, notSpacer))
 
+    -- colors by level (green, yellow, red) and the progress bar, only for blocks that have a
+    -- progress (or a group selection)
+    local levelBox = B.Box(L.BOX_LEVELS, { reset = true })
+    levelBox.Add(Check(b, L.COLORIZE, "colorize", L.TIP_COLORIZE), { half = true })
+    levelBox.Add(Check(b, L.PROGRESS_BAR, "progressBar", L.TIP_PROGRESS_BAR, function()
+        if IsGroup() then return true end
+        local mod = ns:GetModule(S.selected)
+        return mod and mod.progress ~= nil or false
+    end), { half = true })
+    -- the bar's look: a band behind the text, or a thin line under it
+    levelBox.Add(Dropdown(b, L.PROGRESS_LOOK, {
+        { key = "fill", name = L.PROGRESS_LOOK_FILL },
+        { key = "thin", name = L.PROGRESS_LOOK_THIN },
+    }, "progressLook", L.TIP_PROGRESS_LOOK, function()
+        local cfg = Cfg()
+        if not (cfg and cfg.progressBar) then return false end
+        if IsGroup() then return true end
+        local mod = ns:GetModule(S.selected)
+        return mod and mod.progress ~= nil or false
+    end))
+
+
     -- the block's own settings: what the value looks like (gold format, clock...), a spacer's
     -- type, text and line, what its tooltip shows, "Hide when empty", its thresholds
     local keys = { "spacer" }
@@ -834,8 +837,8 @@ local function BuildBlockPage(page)
     end
 
     -- Opens a tab (the old sub-tabs, still used by the Look tab, the tour and the search):
-    -- 1, 5 and 6 Content, 2, 3 and 7 Appearance (at Text, at Background and at Separators), 4 Behaviour
-    local SUB_TAB = { 1, 2, 2, 3, 1, 1, 2 }
+    -- 1, 5 and 6 Content, 2 Style (at Text), 3 and 7 Frame (at Background and at Separators), 4 Behaviour
+    local SUB_TAB = { 1, 2, 3, 4, 1, 1, 3 }
     local SUB_BOX = { [2] = textBox, [3] = bgBox, [7] = sepBox }
     local function ShowSub(index)
         local tab = SUB_TAB[index] or 1

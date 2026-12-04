@@ -3,6 +3,22 @@
 All notable changes to Tessera. The in-game **About** tab (Changelog topic) shows the same list
 (from `Extras/Changelog.lua`), in English or French depending on the game language.
 
+## 2.1.0 — 2026-12-04
+
+- This version sorts the options window so you find a setting without hunting for it. Nothing is removed: every setting you had is still there, in a more logical place. Your profiles, layouts and settings carry over as they are.
+
+### Improvements
+
+- The list on the left has five groups: My blocks (Blocks and groups, Placement, Layouts), Look (Style and groups), Settings (General, Tooltips, Accessibility), Sharing (Profiles and sharing, Launchers and DataBroker) and Help (Help, About).
+- Placement: moving, snapping, grid, combat, screen edges and blocks in front of or behind Blizzard's frames, gathered on one page.
+- Layouts and Tooltips: the ready-made layouts and the tooltip settings have a page each.
+- General keeps the language, the minimap button, the chat and Streamer mode. It stays open in DataBroker mode, so you can change the language there.
+- A block's page has four tabs: Content, Style (style, size, text), Frame (background, icon, border, separators, opacity, layer) and Behaviour (when it shows, hover, clicks, alerts, threshold colors, progress bar).
+- Separators: on or off, and their shape, sit in one Separators box on a block's Frame tab and on the Style and groups page for every block.
+- Launchers moved into the Launchers and DataBroker page, as its first part. The parts are named Launchers, DataBroker blocks and DataBroker sharing.
+- Profiles and sharing: exporting a profile, a style or a layout, and the Import button, sit in one box.
+- Search, Show me and the help follow the new places.
+
 ## 2.0.0 — 2026-11-28
 
 - Why 2.0? This version changes how Tessera looks and how you dress it up: options window, styles, gallery, confirmation windows, I reworked them all. A plain 1.9 felt too small, so the Volume block planned for it lands here too.

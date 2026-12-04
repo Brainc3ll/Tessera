@@ -47,6 +47,71 @@ end
 
 ns.CHANGELOG = {
     {
+        version = "2.1.0",
+        date = "2026-12-04",
+        highlights = {
+            { en = "The options window is sorted: pages in groups on the left, and new Placement, Layouts and Tooltips pages.",
+              fr = "Fenêtre d'options triée : pages en groupes à gauche, nouvelles pages Placement, Dispositions et Infobulles.",
+              show = { page = "PAGE_PLACE", label = "LOCKED" } },
+            { en = "A block's page has four tabs: Content, Style, Frame and Behaviour.",
+              fr = "La page d'un bloc a quatre onglets : Contenu, Style, Cadre et Comportement." },
+            { en = "Launchers and DataBroker share one page.",
+              fr = "Les lanceurs et DataBroker partagent une page.",
+              show = { page = "PAGE_BROKER", label = "ADD_LAUNCHER" } },
+            { en = "Separators have a box of their own, for one block and for every block.",
+              fr = "Les séparateurs ont leur propre cadre, pour un bloc et pour tous les blocs.",
+              show = { page = "PAGE_LOOK", label = "SEPARATOR_SHAPE" } },
+        },
+        sections = {
+            { kind = "intro",
+              en = {
+                "This version sorts the options window so you find a setting without hunting for it."
+                    .. " Nothing is removed: every setting you had is still there, in a more logical place."
+                    .. " Your profiles, layouts and settings carry over as they are.",
+              },
+              fr = {
+                "Cette version trie la fenêtre d'options pour que tu trouves un réglage sans le chercher."
+                    .. " Rien n'est retiré : chaque réglage que tu avais est toujours là, à une place plus logique."
+                    .. " Tes profils, dispositions et réglages restent tels quels.",
+              },
+            },
+            { kind = "improved",
+              en = {
+                "The list on the left has five groups: My blocks (Blocks and groups, Placement, Layouts), Look (Style and groups),"
+                    .. " Settings (General, Tooltips, Accessibility), Sharing (Profiles and sharing, Launchers and DataBroker) and Help (Help, About).",
+                "Placement: moving, snapping, grid, combat, screen edges and blocks in front of or behind Blizzard's frames, gathered on one page.",
+                "Layouts and Tooltips: the ready-made layouts and the tooltip settings have a page each.",
+                "General keeps the language, the minimap button, the chat and Streamer mode. It stays open in DataBroker mode, so"
+                    .. " you can change the language there.",
+                "A block's page has four tabs: Content, Style (style, size, text), Frame (background, icon, border, separators, opacity, layer)"
+                    .. " and Behaviour (when it shows, hover, clicks, alerts, threshold colors, progress bar).",
+                "Separators: on or off, and their shape, sit in one Separators box on a block's Frame tab and on the Style and groups page for every block.",
+                "Launchers moved into the Launchers and DataBroker page, as its first part. The parts are named Launchers,"
+                    .. " DataBroker blocks and DataBroker sharing.",
+                "Profiles and sharing: exporting a profile, a style or a layout, and the Import button, sit in one box.",
+                "Search, Show me and the help follow the new places.",
+              },
+              fr = {
+                "La liste de gauche a cinq groupes : Mes blocs (Blocs et groupes, Placement, Dispositions), Allure (Style et groupes),"
+                    .. " Réglages (Général, Infobulles, Accessibilité), Partage (Profils et partage, Lanceurs et DataBroker) et Aide (Aide, À propos).",
+                "Placement : déplacement, aimantation, grille, combat, bords de l'écran et blocs devant ou derrière les cadres de"
+                    .. " Blizzard, réunis sur une page.",
+                "Dispositions et Infobulles : les dispositions toutes prêtes et les réglages des infobulles ont chacun leur page.",
+                "Général garde la langue, le bouton de la minicarte, la discussion et le mode streamer. Il reste ouvert en mode"
+                    .. " DataBroker, pour y changer la langue.",
+                "La page d'un bloc a quatre onglets : Contenu, Style (style, taille, texte), Cadre (fond, icône, bordure, séparateurs, opacité, plan)"
+                    .. " et Comportement (quand il s'affiche, survol, clics, alertes, couleurs de seuil, barre de progression).",
+                "Séparateurs : l'allumage et la forme sont réunis dans un cadre Séparateurs, dans l'onglet Cadre d'un bloc et sur"
+                    .. " la page Style et groupes pour tous les blocs.",
+                "Les lanceurs sont passés dans la page Lanceurs et DataBroker, comme première partie. Les parties s'appellent"
+                    .. " Lanceurs, Blocs DataBroker et Partage DataBroker.",
+                "Profils et partage : l'export d'un profil, d'un style ou d'une disposition, et le bouton Importer, sont dans un seul cadre.",
+                "La recherche, Montre-moi et l'aide suivent les nouveaux emplacements.",
+              },
+            },
+          },
+    },
+    {
         version = "2.0.0",
         date = "2026-11-28",
         demo = "styles", -- the update window shows the new styles on real blocks (Options/OptionsNewsDemo.lua)
@@ -512,7 +577,7 @@ ns.CHANGELOG = {
               show = { block = "friends", widget = "hideEmptySwitch" } },
             { en = "Placement: choose whether dropped blocks merge and whether they snap to the grid.",
               fr = "Placement : choisis si les blocs posés fusionnent et s'ils s'aimantent à la grille.",
-              show = { page = "PAGE_GENERAL", label = "MERGE_DROP" } },
+              show = { page = "PAGE_PLACE", label = "MERGE_DROP" } },
             { en = "Freeze a group from its settings: no block joins it any more.",
               fr = "Fige un groupe depuis ses réglages : plus aucun bloc ne s'y ajoute.",
               show = { block = "gold", label = "FREEZE_GROUP" } },

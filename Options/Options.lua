@@ -51,12 +51,27 @@ local PAGE_BLOCKS, PAGE_LOOK, PAGE_GENERAL, PAGE_LAUNCHERS, PAGE_BROKER, PAGE_PR
 -- (1.3) a page added later gets the next number (its texts, PAGE_HINT_<n>, keep theirs);
 -- NAV_ORDER is where each one sits in the list on the left
 local PAGE_ACCESS = 9
-local PAGE_COUNT = 9
-local NAV_ORDER = { PAGE_BLOCKS, PAGE_LOOK, PAGE_GENERAL, PAGE_ACCESS, PAGE_LAUNCHERS, PAGE_BROKER,
-    PAGE_PROFILES, PAGE_HELP, PAGE_ABOUT }
+-- (2.1) the sort of the window: Placement, Tooltips and Layouts leave the old "Placement and more"
+-- and "Style and layouts" pages; Launchers move into the DataBroker page (one page for what
+-- other addons and the game's own buttons bring: Launchers and DataBroker)
+local PAGE_PLACE, PAGE_TIPS, PAGE_LAYOUTS = 10, 11, 12
+local PAGE_COUNT = 12
+-- the list on the left: groups, each with its pages in order (the label of a group is NAV_GROUP_<n>)
+local NAV_GROUPS = {
+    { label = "NAV_GROUP_BLOCKS", PAGE_BLOCKS, PAGE_PLACE, PAGE_LAYOUTS },
+    { label = "NAV_GROUP_LOOK", PAGE_LOOK },
+    { label = "NAV_GROUP_SETTINGS", PAGE_GENERAL, PAGE_TIPS, PAGE_ACCESS },
+    { label = "NAV_GROUP_SHARE", PAGE_PROFILES, PAGE_BROKER },
+    { label = "NAV_GROUP_HELP", PAGE_HELP, PAGE_ABOUT },
+}
+local NAV_ORDER = {}
+for _, group in ipairs(NAV_GROUPS) do
+    for _, i in ipairs(group) do NAV_ORDER[#NAV_ORDER + 1] = i end
+end
 ns.OPTIONS_PAGE_COUNT = PAGE_COUNT
-local HIDDEN_IN_BROKER_MODE = { [PAGE_BLOCKS] = true, [PAGE_LOOK] = true, [PAGE_GENERAL] = true,
-    [PAGE_LAUNCHERS] = true, [PAGE_PROFILES] = true }
+-- the General page (language, minimap, chat, streamer) stays: it is needed in DataBroker mode too
+local HIDDEN_IN_BROKER_MODE = { [PAGE_BLOCKS] = true, [PAGE_LOOK] = true, [PAGE_PLACE] = true,
+    [PAGE_TIPS] = true, [PAGE_LAYOUTS] = true, [PAGE_PROFILES] = true }
 local pages, tabs = {}, {}
 S.currentPage = PAGE_BLOCKS
 
@@ -441,6 +456,7 @@ ns.OptionsTools = {
     IsGroup = IsGroup,
     LAUNCHERS = LAUNCHERS,
     LauncherKeys = LauncherKeys,
+    NAV_GROUPS = NAV_GROUPS,
     NAV_ORDER = NAV_ORDER,
     NAV_W = NAV_W,
     PAGE_ABOUT = PAGE_ABOUT,
@@ -450,6 +466,9 @@ ns.OptionsTools = {
     PAGE_GENERAL = PAGE_GENERAL,
     PAGE_HELP = PAGE_HELP,
     PAGE_LAUNCHERS = PAGE_LAUNCHERS,
+    PAGE_LAYOUTS = PAGE_LAYOUTS,
+    PAGE_PLACE = PAGE_PLACE,
+    PAGE_TIPS = PAGE_TIPS,
     PAGE_LOOK = PAGE_LOOK,
     PAGE_PROFILES = PAGE_PROFILES,
     PAGE_TOP = PAGE_TOP,

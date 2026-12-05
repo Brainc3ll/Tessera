@@ -33,7 +33,7 @@ python3 tools/api_audit.py <lua-language-server> <vscode-wow-api folder>   # rev
 python3 tools/forever_api_check.py <BlizzardInterfaceResources, branch forever>   # real Forever API
 forever-lint --fail-on warning .   # Forever's rules (pip install forever-lint)
 ```
-Before every push run `sh tools/prepush.sh`: it repeats the CI steps locally (luacheck, locals, forever-lint, translations, the 7 mock runs, fuzz, docs, generated files in sync). `git config core.hooksPath .githooks` makes git run it on each push and refuse a red one; set it in every fresh clone.
+Before every push run `sh tools/prepush.sh` (about 10 s: luacheck, locals, forever-lint, translations, generated files in sync); `sh tools/prepush.sh full` adds the slow runs (7 mock modes, fuzz, docs: about 6 min), run it before a release or a big change, not before every test zip. `git config core.hooksPath .githooks` makes git run it on each push and refuse a red one; set it in every fresh clone.
 The WoW API audit (Ketho's annotations) runs on every push. No deprecated function, no unknown
 global: WoW Forever-only functions and other addons' globals are read through `_G["Name"]`.
 `tools/check_docs.lua` also runs on every push (`.github/workflows/checks.yml`) and stops a

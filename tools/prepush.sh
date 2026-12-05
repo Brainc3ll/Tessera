@@ -1,8 +1,10 @@
 #!/bin/sh
 # Runs, on this machine, the same steps as .github/workflows/checks.yml (minus the two downloads of
 # the WoW API audit), plus the generated files that must match their source.
-# Used by .githooks/pre-push: a push with a red step is refused. Run it by hand before any push:
-#   sh tools/prepush.sh
+# Used by .githooks/pre-push: a push with a red step is refused.
+#   sh tools/prepush.sh        fast checks (about 10 s): what broke CI so far (luacheck, locals, lint,
+#                              translations, generated files in sync). This is what the hook runs.
+#   sh tools/prepush.sh full   everything, also the slow runs (mock x7, fuzz, docs: about 6 min)
 cd "$(dirname "$0")/.." || exit 1
 fail() { echo "PREPUSH FAILED: $1"; exit 1; }
 # Same files as the last green run: nothing to repeat (the hook runs this again at push time)
@@ -31,6 +33,7 @@ for f in Locales/*.lua; do
   case "$f" in */enUS.lua|*/frFR.lua|*/Language.lua) continue ;; esac
   python3 tools/check_translation.py "$f" | grep -q " 0 error(s)" || { python3 tools/check_translation.py "$f" | grep -i "^error" | head -5; fail "translation $f"; }
 done
+[ "$1" = "full" ] || { echo "PREPUSH OK (fast checks; the CI runs the rest, or: sh tools/prepush.sh full)"; exit 0; }
 echo "== mock run (7 modes, in parallel)"
 i=0
 for args in "enUS" "frFR" "frFR broker" "deDE" "esES" "esMX" "ptBR"; do

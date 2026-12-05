@@ -48,7 +48,7 @@ end
 ns.CHANGELOG = {
     {
         version = "2.1.0",
-        date = "2026-12-04",
+        date = "2026-12-05",
         highlights = {
             { en = "The options window is sorted: pages in groups on the left, and new Placement, Layouts and Tooltips pages.",
               fr = "Fenêtre d'options triée : pages en groupes à gauche, nouvelles pages Placement, Dispositions et Infobulles.",

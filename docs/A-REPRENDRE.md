@@ -1,5 +1,7 @@
 # À reprendre (état au 28 novembre 2026)
 
+- **2.1.0 prête à publier (5/12, Sonnet 5.5, branche `next`, rien n'est tagué ni publié)** : traductions de, es, mx, pt faites (96 textes, check_translation 0 erreur), changelog daté 2026-12-05, `prepush.sh full` vert, dernier zip de test : test271. Il reste, au « on publie » de Braincell1980 : fusionner `next` dans `main` (avance rapide), pousser, lancer le workflow Package and release, supprimer la branche `2.0`. À la main : coller `docs/pages/description.md` sur CurseForge et Wago, captures, annonce.
+
 Ce fichier donne l'état actuel. L'historique daté est dans `docs/archive/` : `HISTORIQUE-1.0-1.3.md`, `HISTORIQUE-1.4.md`, `HISTORIQUE-1.5-1.6.md` (à ouvrir seulement en cas de besoin). Plan du dossier : `docs/README.md`.
 
 ## Où on en est

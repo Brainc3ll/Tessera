@@ -3,7 +3,7 @@
 All notable changes to Tessera. The in-game **About** tab (Changelog topic) shows the same list
 (from `Extras/Changelog.lua`), in English or French depending on the game language.
 
-## 2.1.0 — 2026-12-04
+## 2.1.0 — 2026-12-05
 
 - This version sorts the options window so you find a setting without hunting for it. Nothing is removed: every setting you had is still there, in a more logical place. Your profiles, layouts and settings carry over as they are.
 

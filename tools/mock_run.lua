@@ -5463,16 +5463,22 @@ do
     local function RowOf(label)
         for _, r in ipairs(ns.optionRows) do if r.label == label then return r end end
     end
-    local want = {}
-    -- (2.1) the separator rows have their own box, in the Frame tab and on the Style and groups page
-    for _, spec in ipairs(ns.LOOK_ROWS) do if not spec.separatorBox then want[#want + 1] = spec.field end end
-    want = table.concat(want, " ")
+    local want, wantOne = {}, {}
+    -- (2.1) the separator rows have their own box, in the Frame tab and on the Style and groups page;
+    -- (5/12) the icon rows are not in a block's Style box: its Frame tab's Icon box holds them
+    for _, spec in ipairs(ns.LOOK_ROWS) do
+        if not spec.separatorBox then
+            want[#want + 1] = spec.field
+            if not spec.frameTab then wantOne[#wantOne + 1] = spec.field end
+        end
+    end
+    want, wantOne = table.concat(want, " "), table.concat(wantOne, " ")
     local lookRow, blockRow = RowOf(L.THEME), RowOf(L.BLOCK_STYLE)
     if not (lookRow and blockRow) then
         print("STEP ERROR: look box: style rows not found")
     else
         if Fields(lookRow.box) ~= want then print("STEP ERROR: look box: Style and layouts rows: " .. Fields(lookRow.box)) end
-        if Fields(blockRow.box) ~= want then print("STEP ERROR: look box: block page rows: " .. Fields(blockRow.box)) end
+        if Fields(blockRow.box) ~= wantOne then print("STEP ERROR: look box: block page rows: " .. Fields(blockRow.box)) end
         if blockRow.tabName ~= L.BLOCK_TAB_STYLE then print("STEP ERROR: look box: the block's style is not in the Style tab") end
         -- the style comes first in both boxes, and the block's box is the first of Appearance
         if lookRow.box.rows[2] ~= lookRow.frame then print("STEP ERROR: look box: the style is not first (Style and layouts)") end
@@ -5485,6 +5491,15 @@ do
             local n = 0
             for _, r in ipairs(ns.optionRows) do if r.label == label and r.box == blockRow.box then n = n + 1 end end
             if n ~= 1 then print("STEP ERROR: look box: \"" .. label .. "\" found " .. n .. " times in the block's Style box") end
+        end
+        -- (5/12) each icon setting once in the block page: in the Frame tab, none in the Style tab
+        for _, label in ipairs({ L.ICON_SET, L.ICON_SHAPE, L.ICON_BORDER_COLOR }) do
+            local frame, style = 0, 0
+            for _, r in ipairs(ns.optionRows) do
+                if r.label == label and r.tabName == L.BLOCK_TAB_FRAME then frame = frame + 1 end
+                if r.label == label and r.tabName == L.BLOCK_TAB_STYLE then style = style + 1 end
+            end
+            if frame ~= 1 or style ~= 0 then print(("STEP ERROR: icon row \"%s\": Frame tab %d, Style tab %d"):format(label, frame, style)) end
         end
         -- every block from Style and layouts: a locked block keeps its font and its glow
         local locked = "fps"

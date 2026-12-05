@@ -7,7 +7,8 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 ### Improvements
 
-- Icon frame and its color sit right under Icons: Style and groups tab for every block, Blocks and groups tab, Style, for one block. The style workshop offers the frame's shape too. The Frame tab keeps them.
+- Icon frame and its color sit right under Icons on the Style and groups page, for every block. The style workshop offers the frame's shape too.
+- Each icon setting sits in one place for a block: Blocks and groups tab, Frame and icon, Icon box (icons, frame, its color). The Style tab, now Style and text, no longer repeats Icons; the Frame tab is now Frame and icon.
 
 ## 2.1.1 — 2026-12-05
 

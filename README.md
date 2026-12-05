@@ -142,7 +142,7 @@ Help tab inside the game explains everything.
 - **Style gallery:** a click on the style list shows every style as a real block, in rows by family. Each thumbnail shows two merged blocks. Set the font, text size, corners, separators and effects on the right and see them on every thumbnail, still or animated, before you apply. Try in game puts it on your blocks first, then you keep it or go back.
 - **What's new window:** after the update to this version, it shows the six new styles on real blocks that light up while their numbers glide. Click one, then See opens the gallery on it. Tab or the d-pad lets you use the window with a keyboard or a gamepad.
 - **One Style box:** style, font, text size, corners, separators and effects, in this order, for every
-  block (Style and groups tab) or for one block (top of its Style tab).
+  block (Style and groups tab) or for one block (top of its Style and text tab).
 - **Separator shapes (any style):** a line, a short line, a dash, a diamond, three runes, a dot or a big dot between merged blocks.
 - **Mosaic placement:** place blocks anywhere; dropped against each other, they merge in every
   direction: a bar, a column, a corner, an L shape... Stick a bar to a screen edge and stretch it
@@ -214,8 +214,8 @@ Help tab inside the game explains everything.
   use LibSharedMedia can pick them too.
 - Share only a style or only a layout as text; the import lists what is missing on your computer
   (other addons' blocks, media, WoW Forever blocks) before applying anything.
-- Block icons: Tessera's own simple line drawings for every block, in the text's color, white or color (Icons setting, per block or for all).
-- Icon frame: square or round, in your color, right under Icons (per block or for all).
+- Block icons: Tessera's own simple line drawings for every block, in the text's color, white or color (Icons setting: Style and groups for all blocks, a block's Frame and icon tab for one).
+- Icon frame: square or round, in your color, right under Icons (Style and groups for all blocks; a block's Frame and icon tab, Icon box, for one).
 - Foldable boxes: click a box title (block tabs, Style and groups, Placement) to fold it; Tessera remembers it.
 - Window look (General tab): the game's heavy bronze frame with its own buttons, lists and sliders by default, or stone and metal.
 - Tooltips your way: bigger or smaller, with or without blank lines between their parts, or only while holding Alt (Tooltips tab).
@@ -423,8 +423,8 @@ The Lua files sit in folders: `Core/` (engine, styles, placement, profiles), `Bl
 | `Options/OptionsDialog.lua` | Tessera's own confirmation window in stone and metal (`ns:ShowDialog`, `ns:IsDialogShown`, `ns:HideDialog`), in place of the game's shared StaticPopup. Dialogs keep the game's shape in `ns.Dialogs` (Core.lua), plus `defaultButton`. One at a time (a queue), at the top of the screen, keyboard and gamepad (`ns.DialogKey`), Escape only when `hideOnEscape`. |
 | `Options/OptionsWidgets.lua` | The widget factory (rows, checkbox, slider, dropdown, color, edit box, button) and the small stack that places the head of the Blocks and groups tab. Every widget has a `Refresh()` method and is registered so `ns:RefreshOptions()` can update them all. |
 | `Options/OptionsBoxes.lua` | Pages laid out in boxes, as in FlareUI's settings panel (1.5): each section in its own box with a Reset button, two short settings per line, indented settings that grey out under the one they depend on, only the shown rows placed; tabs at the top of a page; the keyboard order of the rows. |
-| `Options/OptionsLookBox.lua` | The rows of the Style box under the style (`ns.LOOK_ROWS`: font, text size, corners, icons, effects), built in the same order in the Style and groups tab (every block, locked ones left alone) and at the top of a block's Style tab (`Tools.AddLookRows`; the separator rows have their own box); the separator shapes (`ns.SeparatorChoices`). |
-| `Options/OptionsBlocks.lua` | The Blocks and groups tab: its head, its four tabs (Content, Style, Frame, Behaviour), the options of the selection and of every block, style targets. |
+| `Options/OptionsLookBox.lua` | The rows of the Style box under the style (`ns.LOOK_ROWS`: font, text size, corners, icons, effects), built in the same order in the Style and groups tab (every block, locked ones left alone) and at the top of a block's Style and text tab (`Tools.AddLookRows`; the separator rows have their own box); the separator shapes (`ns.SeparatorChoices`). |
+| `Options/OptionsBlocks.lua` | The Blocks and groups tab: its head, its four tabs (Content, Style and text, Frame and icon, Behaviour), the options of the selection and of every block, style targets. |
 | `Options/OptionsBlockPicker.lua` | The "See all" window of the Blocks tab: every block at once (green dot on the ones on screen), search, a click selects. |
 | `Options/OptionsStyleSample.lua` | Style samples (`ns.StyleSample`): two merged blocks (gold, bags) drawn in a style as real blocks are, and their animation (glow in turn, gliding numbers, thin bar). Used by the gallery and the demo of the update window. |
 | `Options/OptionsStyleGallery.lua` | The style gallery (a click on a style list opens it, `ns.StyleListOpensGallery`): every style as a real block, in rows by family, "Automatic" first from the Style and groups tab. A click marks a style; Apply (or This block, Its group, All blocks) sets it. Arrows or d-pad, Enter or A, Escape or B. |

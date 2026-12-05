@@ -50,20 +50,24 @@ ns.CHANGELOG = {
         version = "2.2.0",
         date = "2026-12-05",
         highlights = {
-            { en = "The icon frame (square or round, and its color) sits right under Icons, for all blocks or one.",
-              fr = "Le cadre de l'icône (carré ou rond, et sa couleur) est juste sous Icônes, pour tous les blocs ou un seul.",
+            { en = "The icon frame (square or round, and its color) sits right under Icons, for every block.",
+              fr = "Le cadre de l'icône (carré ou rond, et sa couleur) est juste sous Icônes, pour tous les blocs.",
               show = { page = "PAGE_BLOCKS", label = "ICON_SHAPE" } },
         },
         sections = {
             { kind = "improved",
               en = {
-                "Icon frame and its color sit right under Icons: Style and groups tab for every block, Blocks and groups tab,"
-                    .. " Style, for one block. The style workshop offers the frame's shape too. The Frame tab keeps them.",
+                "Icon frame and its color sit right under Icons on the Style and groups page, for every block. The style"
+                    .. " workshop offers the frame's shape too.",
+                "Each icon setting sits in one place for a block: Blocks and groups tab, Frame and icon, Icon box (icons, frame,"
+                    .. " its color). The Style tab, now Style and text, no longer repeats Icons; the Frame tab is now Frame and icon.",
               },
               fr = {
-                "Le cadre de l'icône et sa couleur sont juste sous Icônes : onglet Style et groupes pour tous les blocs, onglet"
-                    .. " Blocs et groupes, Style, pour un seul. L'atelier de style propose aussi la forme du cadre. L'onglet"
-                    .. " Cadre les garde.",
+                "Le cadre de l'icône et sa couleur sont juste sous Icônes dans la page Style et groupes, pour tous les blocs."
+                    .. " L'atelier de style propose aussi la forme du cadre.",
+                "Chaque réglage d'icône est à un seul endroit pour un bloc : onglet Blocs et groupes, Cadre et icône, cadre Icône"
+                    .. " (icônes, cadre, sa couleur). L'onglet Style, devenu Style et texte, ne répète plus Icônes ; l'onglet"
+                    .. " Cadre devient Cadre et icône.",
               },
             },
         },

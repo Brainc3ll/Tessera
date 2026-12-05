@@ -104,11 +104,12 @@ ns.LOOK_ROWS = {
       tip = "TIP_FONT_SIZE", tipAll = "TIP_FONT_SIZE_ALL" },
     { field = "edgeShape", label = "EDGE_SHAPE", kind = "list", choices = EdgeChoices, look = true,
       tip = "TIP_EDGE_SHAPE", tipAll = "TIP_EDGE_SHAPE_ALL", shownOne = HDBorder, shownAll = AnyHDBorder },
-    { field = "iconSet", label = "ICON_SET", kind = "list", choices = IconChoices, look = "icons",
+    -- the icon rows (frameTab): for one block they sit in the Frame tab's Icon box only (5/12)
+    { field = "iconSet", label = "ICON_SET", kind = "list", choices = IconChoices, look = "icons", frameTab = true,
       tip = "TIP_ICON_SET", tipAll = "TIP_ICON_SET_ALL", shownOne = HDIcons, shownAll = HDIcons },
-    { field = "iconShape", label = "ICON_SHAPE", kind = "list", choices = IconShapeChoices, look = "icons",
+    { field = "iconShape", label = "ICON_SHAPE", kind = "list", choices = IconShapeChoices, look = "icons", frameTab = true,
       tip = "TIP_ICON_SHAPE", tipAll = "TIP_ICON_SHAPE_ALL" },
-    { field = "iconBorderColor", label = "ICON_BORDER_COLOR", kind = "color", look = "icons",
+    { field = "iconBorderColor", label = "ICON_BORDER_COLOR", kind = "color", look = "icons", frameTab = true,
       tip = "TIP_ICON_BORDER_COLOR", tipAll = "TIP_ICON_BORDER_COLOR_ALL", shownOne = IconFramed,
       shownAll = AnyUnlocked(IconFramed) },
     -- (27/11) the separators between merged blocks: on or off, then their shape
@@ -153,7 +154,7 @@ end
 -- those rows alone, without it they are left out.
 function Tools.AddLookRows(box, parent, all, Cfg, only)
     for _, spec in ipairs(ns.LOOK_ROWS) do
-      if (spec.separatorBox and true or false) == (only == "separators") then
+      if (spec.separatorBox and true or false) == (only == "separators") and (all or not spec.frameTab) then
         local w
         local label, look = L[spec.label], spec.look
         if all then

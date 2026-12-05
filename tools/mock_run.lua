@@ -5177,7 +5177,7 @@ do
         local oldTex = C_Texture
         C_Texture = setmetatable({ GetAtlasInfo = function(a) return a:find("^heavybronze%-") and { width = 64, height = 64 } or nil end },
             { __index = oldTex or {} })
-        ns.sv.windowLook = "bronze"
+        ns.sv.windowLook = nil -- bronze is the default
         local okB, errB = pcall(ns.Skin.Repaint)
         if not okB then print("STEP ERROR: bronze window look: " .. tostring(errB)) end
         if not ns.Skin.Palette().bronze then print("STEP ERROR: bronze window look is not on") end
@@ -5185,6 +5185,8 @@ do
         ns.Skin.Repaint()
         if ns.Skin.Palette().bronze then print("STEP ERROR: high contrast keeps the bronze look") end
         ns.sv.highContrast = nil
+        ns.sv.windowLook = "stone"
+        if ns.Skin.Repaint() or ns.Skin.Palette().bronze then print("STEP ERROR: stone and metal look is not kept") end
         ns.sv.windowLook = nil
         C_Texture = oldTex
         okB, errB = pcall(ns.Skin.Repaint)

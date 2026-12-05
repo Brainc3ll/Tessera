@@ -81,7 +81,7 @@ NEW_EN = [
 ("BLOCK_PICKER_TITLE","Pick a block"),
 ("BLOCK_PICKER_SEARCH","Search a block"),
 ("BLOCK_PICKER_NONE","No block found"),
-("SECTION_LANGUAGE","Language"),
+("SECTION_LANGUAGE","Language"),("SECTION_WINDOWS","Windows"),
 ("LANGUAGE","Tessera language"),
 ("LANGUAGE_AUTO","As the game"),
 ("TIP_LANGUAGE","Language of Tessera's texts. \"As the game\" follows your game client. A change applies after a reload of the interface. Names that come from the game, such as classes, zones and items, stay in the game's language. The changelog exists in English and French only."),
@@ -1409,7 +1409,7 @@ NEW_EN = [
 ("PAGE_HINT_11","What the tooltips of your blocks show, and when."),
 ("PAGE_HINT_12","Ready-made layouts to start from."),
 ("WINDOW_LOOK","Window look"),("WINDOW_LOOK_STONE","Stone and metal"),("WINDOW_LOOK_BRONZE","Heavy bronze"),
-("TIP_WINDOW_LOOK","The look of Tessera's windows: stone and metal, or the game's heavy bronze frame with its own buttons, lists and sliders. High contrast turns both off."),
+("TIP_WINDOW_LOOK","The look of Tessera's windows: the game's heavy bronze frame with its own buttons, lists and sliders (default), or stone and metal. High contrast turns both off."),
 ]
 NEW_FR = {
 "THEME_FLARE_SQUARE":"Bronze carré",
@@ -1627,7 +1627,7 @@ NEW_FR = {
 "BLOCK_PICKER_TITLE":"Choisir un bloc",
 "BLOCK_PICKER_SEARCH":"Chercher un bloc",
 "BLOCK_PICKER_NONE":"Aucun bloc trouvé",
-"SECTION_LANGUAGE":"Langue",
+"SECTION_LANGUAGE":"Langue","SECTION_WINDOWS":"Fenêtres",
 "LANGUAGE":"Langue de Tessera",
 "LANGUAGE_AUTO":"Comme le jeu",
 "TIP_LANGUAGE":"Langue des textes de Tessera. « Comme le jeu » suit ton client. Un changement s'applique après un rechargement de l'interface. Les noms qui viennent du jeu, comme les classes, les zones et les objets, restent dans la langue du jeu. Le journal des changements existe seulement en anglais et en français.",
@@ -2818,5 +2818,5 @@ NEW_FR = {
 "PAGE_HINT_11":"Ce que montrent les infobulles de tes blocs, et quand.",
 "PAGE_HINT_12":"Des dispositions toutes prêtes pour démarrer.",
 "WINDOW_LOOK":"Look des fenêtres","WINDOW_LOOK_STONE":"Pierre et métal","WINDOW_LOOK_BRONZE":"Bronze massif",
-"TIP_WINDOW_LOOK":"Le look des fenêtres de Tessera : pierre et métal, ou le cadre bronze massif du jeu avec ses boutons, listes et curseurs. Le contraste élevé désactive les deux.",
+"TIP_WINDOW_LOOK":"Le look des fenêtres de Tessera : le cadre bronze massif du jeu avec ses boutons, listes et curseurs (par défaut), ou pierre et métal. Le contraste élevé désactive les deux.",
 }

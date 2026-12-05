@@ -9,7 +9,7 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 ### New
 
-- Window look (Accessibility tab): stone and metal, or the game's heavy bronze frame with its own buttons, lists and sliders.
+- Windows look like the game: a heavy bronze frame with the game's own buttons, lists and sliders. Window look (General tab) brings back stone and metal.
 
 ### Improvements
 

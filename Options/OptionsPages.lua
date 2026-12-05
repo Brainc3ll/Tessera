@@ -36,6 +36,18 @@ local function BuildGeneralPage(page)
         function(v) ns:SetLanguageChoice(v ~= "auto" and v or nil) end, nil, nil, L.TIP_LANGUAGE),
         { default = "auto" })
 
+    -- 2.1: the look of Tessera's windows (OptionsSkin.lua); heavy bronze unless the player keeps stone and metal
+    local windows = F.Box(L.SECTION_WINDOWS, { reset = true })
+    windows.Add(CreateDropdown(page, L.WINDOW_LOOK, {
+            { key = "bronze", name = L.WINDOW_LOOK_BRONZE },
+            { key = "stone", name = L.WINDOW_LOOK_STONE },
+        },
+        function() return ns.sv.windowLook or "bronze" end,
+        function(v)
+            ns.sv.windowLook = v ~= "bronze" and v or nil
+            ns:RepaintAccents()
+        end, nil, nil, L.TIP_WINDOW_LOOK), { default = "bronze" })
+
     local minimap = F.Box(L.SECTION_MINIMAP, { reset = true })
     minimap.Add(CreateCheck(page, L.SHOW_MINIMAP_BUTTON,
         function() return not ns.sv.hideMinimapButton end,
@@ -205,17 +217,6 @@ local function BuildAccessPage(page)
             ns.sv.noWindowShadow = (not v) or nil
             ns:RepaintAccents() -- every stone and metal window
         end, nil, L.TIP_WINDOW_SHADOW), { half = true, default = true })
-    -- 2.1: the look of Tessera's windows (OptionsSkin.lua), saved only when it is not the stone and metal one
-    see.Add(CreateDropdown(page, L.WINDOW_LOOK, {
-            { key = "stone", name = L.WINDOW_LOOK_STONE },
-            { key = "bronze", name = L.WINDOW_LOOK_BRONZE },
-        },
-        function() return ns.sv.windowLook or "stone" end,
-        function(v)
-            ns.sv.windowLook = v ~= "stone" and v or nil
-            ns:RepaintAccents()
-        end, nil, nil, L.TIP_WINDOW_LOOK), { default = "stone" })
-
     -- text sizes
     local text = F.Box(L.SECTION_ACCESS_TEXT, { reset = true })
     text.Add(CreateSlider(page, L.MIN_FONT_SIZE, 0, 24, 1,

@@ -75,8 +75,8 @@ local palette, paletteKey
 function Skin.Palette()
     local contrast = ns.sv and ns.sv.highContrast and true or false
     local style = ns.GetTheme and ns:GetTheme() or "tessera"
-    -- (2.1) "Window look": the game's heavy bronze frame and controls, when the player chose them and the game has the art
-    local bronze = not contrast and ns.sv and ns.sv.windowLook == "bronze"
+    -- (2.1) "Window look": the game's heavy bronze frame and controls, unless the player kept stone and metal, and when the game has the art
+    local bronze = not contrast and ns.sv and ns.sv.windowLook ~= "stone"
         and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("heavybronze-frame-basic") and true or false
     local key = tostring(style) .. (contrast and ":contrast" or "") .. (bronze and ":bronze" or "")
     if palette and paletteKey == key then return palette end
@@ -421,22 +421,35 @@ function Skin.Button(b)
     EnsureBackdrop(b)
     b.gameLook = true
     if b.SetBackdrop then Pressable(b, function(p) return p.button end) end
-    -- (2.1) heavy bronze look: the template's own drawings and fonts come back
+    -- (2.1) heavy bronze look: the game's grey button face with its bronze rim (the one of its
+    -- own list buttons), lit under the mouse, darker when pressed or off; the red template stays hidden
+    local FACE = "common-dropdown-c-button"
+    local face = b:CreateTexture(nil, "BACKGROUND", nil, 2)
+    face:SetPoint("TOPLEFT", b, "TOPLEFT", -7, 7)
+    face:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 7, -7)
+    local over, down = false, false
+    local function PaintFace()
+        local atlas = FACE
+        if b.IsEnabled and not b:IsEnabled() then atlas = FACE .. "-disabled"
+        elseif down and over then atlas = FACE .. "-pressedhover-1"
+        elseif down then atlas = FACE .. "-pressed-1"
+        elseif over then atlas = FACE .. "-hover-1" end
+        face:SetAtlas(atlas)
+    end
+    b:HookScript("OnEnter", function() over = true PaintFace() end)
+    b:HookScript("OnLeave", function() over, down = false, false PaintFace() end)
+    b:HookScript("OnMouseDown", function() down = true PaintFace() end)
+    b:HookScript("OnMouseUp", function() down = false PaintFace() end)
+    b:HookScript("OnEnable", PaintFace)
+    b:HookScript("OnDisable", function() over, down = false, false PaintFace() end)
     Skin.Paint(function(p)
-        local a = p.bronze and 1 or 0
-        HideTemplate(b, { "Left", "Middle", "Right" })
-        for _, k in ipairs({ "Left", "Middle", "Right" }) do
-            local t = b[k]
-            if type(t) == "table" and t.SetAlpha then t:SetAlpha(a) end
-        end
-        for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetHighlightTexture", "GetDisabledTexture" }) do
-            local t = b[get] and b[get](b)
-            if t then t:SetAlpha(a) end
-        end
+        face:SetShown(p.bronze and true or false)
         if p.bronze then
-            if normal then b:SetNormalFontObject(normal) end
-            if high then b:SetHighlightFontObject(high) end
-            if off then b:SetDisabledFontObject(off) end
+            PaintFace()
+            local sz = small and "Small" or ""
+            b:SetNormalFontObject(_G["GameFontNormal" .. sz] or normal)
+            b:SetHighlightFontObject(_G["GameFontHighlight" .. sz] or high)
+            b:SetDisabledFontObject(_G["GameFontDisable" .. sz] or off)
         else
             Skin.ButtonFonts(b, small)
         end

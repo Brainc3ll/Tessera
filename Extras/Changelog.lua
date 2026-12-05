@@ -58,9 +58,9 @@ ns.CHANGELOG = {
             { en = "Launchers and DataBroker share one page.",
               fr = "Les lanceurs et DataBroker partagent une page.",
               show = { page = "PAGE_BROKER", label = "ADD_LAUNCHER" } },
-            { en = "Window look: pick the game's heavy bronze frame, buttons and sliders.",
-              fr = "Look des fenêtres : choisis le cadre, les boutons et les curseurs bronze massif du jeu.",
-              show = { page = "PAGE_ACCESS", label = "WINDOW_LOOK" } },
+            { en = "Windows now wear the game's heavy bronze frame. Window look brings stone and metal back.",
+              fr = "Les fenêtres prennent le cadre bronze massif du jeu. Look des fenêtres rend la pierre et le métal.",
+              show = { page = "PAGE_GENERAL", label = "WINDOW_LOOK" } },
             { en = "Separators have a box of their own, for one block and for every block.",
               fr = "Les séparateurs ont leur propre cadre, pour un bloc et pour tous les blocs.",
               show = { page = "PAGE_LOOK", label = "SEPARATOR_SHAPE" } },
@@ -80,10 +80,12 @@ ns.CHANGELOG = {
             },
             { kind = "new",
               en = {
-                "Window look (Accessibility tab): stone and metal, or the game's heavy bronze frame with its own buttons, lists and sliders.",
+                "Windows look like the game: a heavy bronze frame with the game's own buttons, lists and sliders. " ..
+                    "Window look (General tab) brings back stone and metal.",
               },
               fr = {
-                "Look des fenêtres (onglet Accessibilité) : pierre et métal, ou le cadre bronze massif du jeu avec ses boutons, listes et curseurs.",
+                "Les fenêtres ressemblent à celles du jeu : cadre bronze massif, avec les boutons, listes et curseurs du jeu. " ..
+                    "Look des fenêtres (onglet Général) rend la pierre et le métal.",
               },
             },
             { kind = "improved",

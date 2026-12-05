@@ -1,6 +1,6 @@
 # Reprise rapide (pour Claude)
 
-But : reprendre le travail sans relire toute l'histoire. Le plan du dossier `docs/` est dans `docs/README.md`. À lire dans cet ordre : `CLAUDE.md` (les règles de Braincell1980), ce fichier, puis `docs/A-REPRENDRE.md` (l'état du projet et le calendrier). Les idées pour plus tard sont dans `docs/IDEES-FUTUR.md`.
+But : reprendre le travail sans relire toute l'histoire. Le plan du dossier `docs/` est dans `docs/README.md`. Avant de toucher l'interface des options : `docs/UI-SYSTEME.md`. À lire dans cet ordre : `CLAUDE.md` (les règles de Braincell1980), ce fichier, puis `docs/A-REPRENDRE.md` (l'état du projet et le calendrier). Les idées pour plus tard sont dans `docs/IDEES-FUTUR.md`.
 
 ## Démarrer une session (à faire seul, sans que Braincell1980 le rappelle)
 Vérifié le 20/11/2026 (Sonnet 5.5). Une session neuve n'a rien : ni dépôts, ni outils.

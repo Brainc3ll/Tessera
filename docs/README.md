@@ -8,6 +8,7 @@ Rien ici n'est livré dans l'addon (`.pkgmeta` ignore le dossier). Notes de trav
 | `A-REPRENDRE.md` | État du projet (version en jeu, branches, points ouverts), pistes suivantes, feuille de route. Court : l'historique daté est dans `archive/`. |
 | `IDEES-FUTUR.md` | Idées pour plus tard, rangées par thème (rien n'y est promis). |
 | `RELEASE.md` | Comment publier une version (GitHub, CurseForge, Wago). |
+| `UI-SYSTEME.md` | Valeurs fixes et pièges de l'interface des options (tailles, looks de fenêtre, widgets partagés) : à lire avant de la toucher. |
 | `pages/` | Textes publiés hors de l'addon : description CurseForge et Wago, la même sur les deux (`description.md`), titre, résumé et description GitHub (`summary.md`). |
 | `etudes/` | Études et plans : découpage en modules (`PLAN-modules.md`), bloc Farm (`PLAN-bloc-farm.md`), addons de WoW Forever et compatibilité DataBroker (`ADDONS-FOREVER.md`), ce qu'on a appris ailleurs (`SOURCES.md`), fenêtre d'options 1.3 (`PLAN-options-1.3.md`), modernisation des blocs un par un (`PLAN-modernisation-blocs.md`), « Retirer » (`PLAN-retirer-T2.md`), placement au pixel (`PLAN-placer-T2.md`). |
 | `archive/` | Historique daté du projet de la 1.0 à la 1.3.1 (`HISTORIQUE-1.0-1.3.md`), de la 1.4 (`HISTORIQUE-1.4.md`) et de la 1.5 à la 1.6 (`HISTORIQUE-1.5-1.6.md`), plans terminés et anciennes listes de tests. |

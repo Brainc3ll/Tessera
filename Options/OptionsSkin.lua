@@ -488,35 +488,14 @@ function Skin.Dropdown(dd)
     return dd
 end
 
--- The game's slider with arrows (MinimalSliderWithSteppersTemplate): a thin track in the
--- style's line color, the classic knob, the spell book's arrows; in high contrast a diamond
--- and plain arrows. Returns it.
-local function StepArrow(b, forward)
-    if type(b) ~= "table" then return end
-    local t = b.GetRegions and b:GetRegions()
-    if not (t and t.SetTexture) then return end
-    b:SetSize(20, 20)
-    t:ClearAllPoints()
+-- An arrow drawn on a button: our own texture (a texture of the game keeps the crop of its old
+-- image: an arrow set on it came out cut on one side), the spell book's arrows, in high contrast
+-- a plain arrow; it lights up under the mouse and dims when the button is off
+local function DrawArrow(b, forward)
+    local t = b:CreateTexture(nil, "OVERLAY")
     t:SetAllPoints(b)
-    Skin.Paint(function(p)
-        if p.contrast then
-            t:SetTexture(MEDIA .. (forward and "right" or "left"))
-            Tint(t, p.title, 1)
-        else
-            t:SetTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. (forward and "NextPage" or "PrevPage") .. "-Up")
-            Tint(t, WHITE, 1)
-        end
-    end)
-end
--- A round-cornered arrow button (the style workshop's lists): the spell book's arrows, in high
--- contrast a plain arrow. Returns it.
-function Skin.ArrowButton(parent, forward)
-    local b = CreateFrame("Button", nil, parent)
-    b:SetSize(24, 24)
-    local t = b:CreateTexture(nil, "ARTWORK")
-    t:SetAllPoints()
     local light = b:CreateTexture(nil, "HIGHLIGHT")
-    light:SetAllPoints()
+    light:SetAllPoints(b)
     light:SetColorTexture(1, 1, 1, 0.18)
     b:HookScript("OnDisable", function() t:SetAlpha(0.4) end)
     b:HookScript("OnEnable", function() t:SetAlpha(1) end)
@@ -529,8 +508,25 @@ function Skin.ArrowButton(parent, forward)
             Tint(t, WHITE, 1)
         end
     end)
+end
+local function StepArrow(b, forward)
+    if type(b) ~= "table" or not b.GetRegions then return end
+    b:SetSize(20, 20)
+    for _, r in ipairs({ b:GetRegions() }) do
+        if r.IsObjectType and r:IsObjectType("Texture") then r:SetAlpha(0) end -- the game's own drawings
+    end
+    DrawArrow(b, forward)
+end
+-- An arrow button (the style workshop's lists). Returns it.
+function Skin.ArrowButton(parent, forward)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(24, 24)
+    DrawArrow(b, forward)
     return b
 end
+-- The game's slider with arrows (MinimalSliderWithSteppersTemplate): a thin track in the
+-- style's line color, the classic knob, the spell book's arrows; in high contrast a diamond
+-- and plain arrows. Returns it.
 function Skin.Slider(sl)
     if not sl or sl.stoneSlider then return sl end
     sl.stoneSlider = true
@@ -561,6 +557,7 @@ function Skin.Slider(sl)
                 Tint(thumb, WHITE, 1)
             elseif thumb then
                 thumb:SetTexture(p.contrast and (MEDIA .. "diamond") or "Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
+                thumb:SetTexCoord(0, 1, 0, 1) -- (the game's own image had cut it)
                 thumb:SetSize(p.contrast and 16 or 28, p.contrast and 16 or 28)
                 Tint(thumb, p.contrast and p.title or WHITE, 1)
             end

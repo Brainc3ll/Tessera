@@ -10,29 +10,14 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 ### New
 
 - Windows look like the game: a heavy bronze frame with the game's own buttons, lists and sliders. Window look (General tab) brings back stone and metal.
-
-### New
-
 - Fold a box with a click on its title (block tabs, Style and groups, Placement). Tessera remembers it.
-
-### New
-
 - Icons for every block, drawn by Tessera: simple line drawings in the text's color or in white, or in color, one per category. Pick them for all blocks or for one (Icons setting).
 
 ### Improvements
 
 - Every list has arrows, in block settings too. A click still opens the list.
-
-### Improvements
-
 - Each page in the list on the left has its own icon, redrawn to stay sharp.
-
-### Improvements
-
 - The buttons in the Volume and Whispers lists follow the window look too.
-
-### Improvements
-
 - The list on the left has five groups: My blocks (Blocks and groups, Placement, Layouts), Look (Style and groups), Settings (General, Tooltips, Accessibility), Sharing (Profiles and sharing, Launchers and DataBroker) and Help (Help, About).
 - Placement: moving, snapping, grid, combat, screen edges and blocks in front of or behind Blizzard's frames, gathered on one page.
 - Layouts and Tooltips: the ready-made layouts and the tooltip settings have a page each.

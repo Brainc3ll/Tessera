@@ -85,26 +85,14 @@ ns.CHANGELOG = {
               en = {
                 "Windows look like the game: a heavy bronze frame with the game's own buttons, lists and sliders. " ..
                     "Window look (General tab) brings back stone and metal.",
-              },
-              fr = {
-                "Les fenêtres ressemblent à celles du jeu : cadre bronze massif, avec les boutons, listes et curseurs du jeu. " ..
-                    "Look des fenêtres (onglet Général) rend la pierre et le métal.",
-              },
-            },
-            { kind = "new",
-              en = {
                 "Fold a box with a click on its title (block tabs, Style and groups, Placement). Tessera remembers it.",
-              },
-              fr = {
-                "Replie un encadré d'un clic sur son titre (onglets des blocs, Style et groupes, Placement). Tessera s'en souvient.",
-              },
-            },
-            { kind = "new",
-              en = {
                 "Icons for every block, drawn by Tessera: simple line drawings in the text's color or in white, " ..
                     "or in color, one per category. Pick them for all blocks or for one (Icons setting).",
               },
               fr = {
+                "Les fenêtres ressemblent à celles du jeu : cadre bronze massif, avec les boutons, listes et curseurs du jeu. " ..
+                    "Look des fenêtres (onglet Général) rend la pierre et le métal.",
+                "Replie un encadré d'un clic sur son titre (onglets des blocs, Style et groupes, Placement). Tessera s'en souvient.",
                 "Des icônes dessinées par Tessera pour chaque bloc : au trait, dans la couleur du texte ou en blanc, " ..
                     "ou en couleur, une par catégorie. Choisis-les pour tous les blocs ou pour un seul (réglage Icônes).",
               },
@@ -112,29 +100,8 @@ ns.CHANGELOG = {
             { kind = "improved",
               en = {
                 "Every list has arrows, in block settings too. A click still opens the list.",
-              },
-              fr = {
-                "Toutes les listes ont des flèches, dans les réglages de bloc aussi. Un clic ouvre toujours la liste.",
-              },
-            },
-            { kind = "improved",
-              en = {
                 "Each page in the list on the left has its own icon, redrawn to stay sharp.",
-              },
-              fr = {
-                "Chaque page de la liste de gauche a sa propre icône, redessinée pour rester nette.",
-              },
-            },
-            { kind = "improved",
-              en = {
                 "The buttons in the Volume and Whispers lists follow the window look too.",
-              },
-              fr = {
-                "Les boutons des listes Volume et Chuchotements suivent aussi le look des fenêtres.",
-              },
-            },
-            { kind = "improved",
-              en = {
                 "The list on the left has five groups: My blocks (Blocks and groups, Placement, Layouts), Look (Style and groups),"
                     .. " Settings (General, Tooltips, Accessibility), Sharing (Profiles and sharing, Launchers and DataBroker) and Help (Help, About).",
                 "Placement: moving, snapping, grid, combat, screen edges and blocks in front of or behind Blizzard's frames, gathered on one page.",
@@ -150,6 +117,9 @@ ns.CHANGELOG = {
                 "Search, Show me and the help follow the new places.",
               },
               fr = {
+                "Toutes les listes ont des flèches, dans les réglages de bloc aussi. Un clic ouvre toujours la liste.",
+                "Chaque page de la liste de gauche a sa propre icône, redessinée pour rester nette.",
+                "Les boutons des listes Volume et Chuchotements suivent aussi le look des fenêtres.",
                 "La liste de gauche a cinq groupes : Mes blocs (Blocs et groupes, Placement, Dispositions), Allure (Style et groupes),"
                     .. " Réglages (Général, Infobulles, Accessibilité), Partage (Profils et partage, Lanceurs et DataBroker) et Aide (Aide, À propos).",
                 "Placement : déplacement, aimantation, grille, combat, bords de l'écran et blocs devant ou derrière les cadres de"

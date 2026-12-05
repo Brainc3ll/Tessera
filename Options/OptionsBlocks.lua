@@ -437,7 +437,7 @@ local function BuildBlockPage(page)
         function(v)
             S.selected = v
             ns:RefreshOptions()
-        end, nil, math.max(170, FULL_W - REPLACE_W - PLACE_W - ENABLED_W - HIDE_W - 16), L.TIP_SELECTION)
+        end, nil, math.max(170, FULL_W - ENABLED_W - HIDE_W - 20), L.TIP_SELECTION)
     -- next to "Hide when empty", or next to "Enabled" when that one is not shown for this block
     local origRefresh = hideSwitch.Refresh
     hideSwitch.Refresh = function(self)
@@ -471,6 +471,11 @@ local function BuildBlockPage(page)
     local count = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     count:SetPoint("LEFT", seeAll, "RIGHT", 10, 0)
     seeAll.Refresh = function() count:SetText(L.BLOCK_COUNT:format(Tools.CountBlocks())) end
+    -- (2.1) "Replace with..." and "Place" sit on this line, so the list above has all the room it needs
+    replace:ClearAllPoints()
+    replace:SetPoint("LEFT", count, "RIGHT", 24, 0)
+    place:ClearAllPoints()
+    place:SetPoint("LEFT", replace, "RIGHT", 4, 0)
     ns.seeAllButton = seeAll -- (tools/mock_run.lua)
     top.Gap(1, 4)
 

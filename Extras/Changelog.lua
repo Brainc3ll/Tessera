@@ -50,8 +50,8 @@ ns.CHANGELOG = {
         version = "2.2.0",
         date = "2026-12-05",
         highlights = {
-            { en = "Icon background: a round, square or rounded square shape behind the icon, in your color, your class color or the block's color.",
-              fr = "Fond d'icône : une forme ronde, carrée ou carrée arrondie derrière l'icône, dans ta couleur, ta couleur de classe ou celle du bloc.",
+            { en = "Icon background: round, square or rounded, in your color, class color or the block's.",
+              fr = "Fond d'icône : rond, carré ou arrondi, dans ta couleur, ta couleur de classe ou celle du bloc.",
               show = { block = "gold", label = "ICON_BG" } },
         },
         sections = {

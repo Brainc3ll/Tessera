@@ -7,6 +7,10 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 - This version sorts the options window so you find a setting without hunting for it. Nothing is removed: every setting you had is still there, in a more logical place. Your profiles, layouts and settings carry over as they are.
 
+### New
+
+- Window look (Accessibility tab): stone and metal, or the game's heavy bronze frame around Tessera's windows.
+
 ### Improvements
 
 - The list on the left has five groups: My blocks (Blocks and groups, Placement, Layouts), Look (Style and groups), Settings (General, Tooltips, Accessibility), Sharing (Profiles and sharing, Launchers and DataBroker) and Help (Help, About).

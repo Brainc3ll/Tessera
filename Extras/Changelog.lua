@@ -58,6 +58,9 @@ ns.CHANGELOG = {
             { en = "Launchers and DataBroker share one page.",
               fr = "Les lanceurs et DataBroker partagent une page.",
               show = { page = "PAGE_BROKER", label = "ADD_LAUNCHER" } },
+            { en = "Window look: choose the game's heavy bronze frame for Tessera's windows.",
+              fr = "Look des fenêtres : choisis le cadre bronze massif du jeu pour les fenêtres de Tessera.",
+              show = { page = "PAGE_ACCESS", label = "WINDOW_LOOK" } },
             { en = "Separators have a box of their own, for one block and for every block.",
               fr = "Les séparateurs ont leur propre cadre, pour un bloc et pour tous les blocs.",
               show = { page = "PAGE_LOOK", label = "SEPARATOR_SHAPE" } },
@@ -73,6 +76,14 @@ ns.CHANGELOG = {
                 "Cette version trie la fenêtre d'options pour que tu trouves un réglage sans le chercher."
                     .. " Rien n'est retiré : chaque réglage que tu avais est toujours là, à une place plus logique."
                     .. " Tes profils, dispositions et réglages restent tels quels.",
+              },
+            },
+            { kind = "new",
+              en = {
+                "Window look (Accessibility tab): stone and metal, or the game's heavy bronze frame around Tessera's windows.",
+              },
+              fr = {
+                "Look des fenêtres (onglet Accessibilité) : pierre et métal, ou le cadre bronze massif du jeu autour des fenêtres de Tessera.",
               },
             },
             { kind = "improved",

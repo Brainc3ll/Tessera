@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a push while a CI step would fail. Enabled with: git config core.hooksPath .githooks
+exec sh "$(git rev-parse --show-toplevel)/tools/prepush.sh"

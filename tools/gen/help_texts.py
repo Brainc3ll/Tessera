@@ -1408,6 +1408,8 @@ NEW_EN = [
 ("PAGE_HINT_10","Move the blocks, snap them, and choose what happens in combat and at the screen edges."),
 ("PAGE_HINT_11","What the tooltips of your blocks show, and when."),
 ("PAGE_HINT_12","Ready-made layouts to start from."),
+("WINDOW_LOOK","Window look"),("WINDOW_LOOK_STONE","Stone and metal"),("WINDOW_LOOK_BRONZE","Heavy bronze"),
+("TIP_WINDOW_LOOK","The look of Tessera's windows: stone and metal, or the game's heavy bronze frame. High contrast turns both off."),
 ]
 NEW_FR = {
 "THEME_FLARE_SQUARE":"Bronze carré",
@@ -2815,4 +2817,6 @@ NEW_FR = {
 "PAGE_HINT_10":"Déplace les blocs, aimante-les, et choisis ce qui se passe en combat et au bord de l'écran.",
 "PAGE_HINT_11":"Ce que montrent les infobulles de tes blocs, et quand.",
 "PAGE_HINT_12":"Des dispositions toutes prêtes pour démarrer.",
+"WINDOW_LOOK":"Look des fenêtres","WINDOW_LOOK_STONE":"Pierre et métal","WINDOW_LOOK_BRONZE":"Bronze massif",
+"TIP_WINDOW_LOOK":"Le look des fenêtres de Tessera : pierre et métal, ou le cadre bronze massif du jeu. Le contraste élevé désactive les deux.",
 }

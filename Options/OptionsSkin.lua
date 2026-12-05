@@ -283,16 +283,40 @@ function Skin.Window(f, title)
         end
         -- a small window (a banner, a dialog) takes a thinner metal: it keeps room for its text
         local small = (f:GetHeight() or 0) < SMALL_WINDOW
-        local mode = decor and (small and "small" or "decor") or "contrast"
+        -- (2.1) "Window look": the game's heavy bronze frame instead of the stone and metal one (Accessibility)
+        local bronze = decor and not small and ns.sv and ns.sv.windowLook == "bronze"
+            and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("heavybronze-frame-basic") and true or false
+        local mode = decor and (small and "small" or (bronze and "bronze" or "decor")) or "contrast"
         if f.skinMode ~= mode then
             f.skinMode = mode
             local inset = small and 8 or 11
-            f:SetBackdrop(decor and { edgeFile = METAL, edgeSize = small and 24 or 32,
+            f:SetBackdrop((decor and not bronze) and { edgeFile = METAL, edgeSize = small and 24 or 32,
                 insets = { left = inset, right = inset, top = inset, bottom = inset } } or nil)
         end
-        if decor then
+        if decor and not bronze then
             local c = Mix(WHITE, p.edge, METAL_TINT)
             f:SetBackdropBorderColor(c[1], c[2], c[3], 1)
+        end
+        if bronze then
+            if not f.bronzeFrame then
+                -- the game's own art, laid over the window's edge (the stretched frame and two rivets, as the game draws it)
+                local b = CreateFrame("Frame", nil, f)
+                b:SetAllPoints()
+                b:SetFrameLevel(f:GetFrameLevel() + 30)
+                b.edge = b:CreateTexture(nil, "BORDER")
+                b.edge:SetAtlas("heavybronze-frame-basic")
+                b.edge:SetPoint("TOPLEFT", -9, 15)
+                b.edge:SetPoint("BOTTOMRIGHT", 9, -15)
+                for _, c in ipairs({ { "TL", "TOPLEFT" }, { "BR", "BOTTOMRIGHT" } }) do
+                    local t = b:CreateTexture(nil, "ARTWORK")
+                    t:SetAtlas("heavybronze-horz-cornerbracket-" .. c[1], true)
+                    t:SetPoint(c[2], b.edge, c[2])
+                end
+                f.bronzeFrame = b
+            end
+            f.bronzeFrame:Show()
+        elseif f.bronzeFrame then
+            f.bronzeFrame:Hide()
         end
         if f.stoneTitle then Skin.TextColor(f.stoneTitle, p.title) end
     end)

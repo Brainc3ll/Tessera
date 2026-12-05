@@ -205,6 +205,16 @@ local function BuildAccessPage(page)
             ns.sv.noWindowShadow = (not v) or nil
             ns:RepaintAccents() -- every stone and metal window
         end, nil, L.TIP_WINDOW_SHADOW), { half = true, default = true })
+    -- 2.1: the look of Tessera's windows (OptionsSkin.lua), saved only when it is not the stone and metal one
+    see.Add(CreateDropdown(page, L.WINDOW_LOOK, {
+            { key = "stone", name = L.WINDOW_LOOK_STONE },
+            { key = "bronze", name = L.WINDOW_LOOK_BRONZE },
+        },
+        function() return ns.sv.windowLook or "stone" end,
+        function(v)
+            ns.sv.windowLook = v ~= "stone" and v or nil
+            ns:RepaintAccents()
+        end, nil, nil, L.TIP_WINDOW_LOOK), { default = "stone" })
 
     -- text sizes
     local text = F.Box(L.SECTION_ACCESS_TEXT, { reset = true })

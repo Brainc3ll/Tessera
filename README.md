@@ -214,6 +214,7 @@ Help tab inside the game explains everything.
   use LibSharedMedia can pick them too.
 - Share only a style or only a layout as text; the import lists what is missing on your computer
   (other addons' blocks, media, WoW Forever blocks) before applying anything.
+- Window look (Accessibility tab): stone and metal, or the game's heavy bronze frame around Tessera's windows.
 - Tooltips your way: bigger or smaller, with or without blank lines between their parts, or only while holding Alt (Tooltips tab).
 - A quick tour on first launch (again from the Help tab), where the ready-made layouts can be
   tried one after the other right on the screen, a demo mode showing every block by category

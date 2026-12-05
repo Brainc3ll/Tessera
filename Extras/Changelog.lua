@@ -98,10 +98,18 @@ ns.CHANGELOG = {
             },
             { kind = "improved",
               en = {
-                "Short lists in block settings get arrows too. A click still opens the list.",
+                "Every list has arrows, in block settings too. A click still opens the list.",
               },
               fr = {
-                "Les listes courtes des réglages de bloc ont aussi des flèches. Un clic ouvre toujours la liste.",
+                "Toutes les listes ont des flèches, dans les réglages de bloc aussi. Un clic ouvre toujours la liste.",
+              },
+            },
+            { kind = "improved",
+              en = {
+                "Each page in the list on the left has its own icon, redrawn to stay sharp.",
+              },
+              fr = {
+                "Chaque page de la liste de gauche a sa propre icône, redessinée pour rester nette.",
               },
             },
             { kind = "improved",

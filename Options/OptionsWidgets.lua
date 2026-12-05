@@ -101,7 +101,6 @@ local ROW_LABEL_W = 270                       -- label, on the left
 local ROW_CONTROL_X = 290                     -- control, from the row's left edge
 local ROW_CONTROL_W = FULL_W - ROW_CONTROL_X  -- room for the control
 local ROW_PAD = 2                             -- above and below the taller of label and control
-local STEPPER_MAX = 6                         -- lists up to 6 choices get ◄ ► arrows
 
 -- Every setting row of the window, in the order it was placed: label, tooltip,
 -- page, sub-tab and section. Read by the search, the help panel and the gamepad
@@ -445,26 +444,13 @@ local function SetupChoices(dd, label, options, getter, setter)
     end)
 end
 
--- Number of choices of a list (titles make it a long list: no arrows)
-local function CountChoices(options)
-    local ok, list = pcall(function() return type(options) == "function" and options() or options end)
-    if not ok or type(list) ~= "table" or list.mayGrow then return math.huge end
-    local n = 0
-    for _, opt in ipairs(list) do
-        if opt.isTitle then return math.huge end
-        n = n + 1
-    end
-    return n
-end
-
 -- Single-choice list; options = list of {key, name} or a function returning it.
--- Up to STEPPER_MAX choices: the game's list with ◄ ► arrows on each side (a click on
--- the value still opens the list); longer lists: a plain dropdown. With a width, the
+-- The game's list with ◄ ► arrows on each side, whatever the number of choices (a click on
+-- the value still opens the list); a plain dropdown only where the client has no arrows. With a width, the
 -- old stacked look (label above), for the block selection at the top of the Blocks tab.
--- The game's list with arrows (SettingsDropdownWithButtonsTemplate) for a short list of choices;
--- nil when the list is long or the client has no such template
+-- The game's list with arrows (SettingsDropdownWithButtonsTemplate), whatever the number of choices;
+-- nil when the client has no such template
 local function TryArrows(holder, options)
-    if CountChoices(options) > STEPPER_MAX then return nil end
     local ok, frame = pcall(CreateFrame, "Frame", nil, holder, "SettingsDropdownWithButtonsTemplate")
     if ok and frame and type(frame.Dropdown) == "table" then return frame end
 end
@@ -800,5 +786,4 @@ Tools.SWITCH_W = SWITCH_W
 Tools.ScrollArea = ScrollArea
 Tools.SetField = SetField
 Tools.SetRowShown = SetRowShown
-Tools.STEPPER_MAX = STEPPER_MAX
 

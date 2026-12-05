@@ -508,6 +508,29 @@ local function StepArrow(b, forward)
         end
     end)
 end
+-- A round-cornered arrow button (the style workshop's lists): the spell book's arrows, in high
+-- contrast a plain arrow. Returns it.
+function Skin.ArrowButton(parent, forward)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(24, 24)
+    local t = b:CreateTexture(nil, "ARTWORK")
+    t:SetAllPoints()
+    local light = b:CreateTexture(nil, "HIGHLIGHT")
+    light:SetAllPoints()
+    light:SetColorTexture(1, 1, 1, 0.18)
+    b:HookScript("OnDisable", function() t:SetAlpha(0.4) end)
+    b:HookScript("OnEnable", function() t:SetAlpha(1) end)
+    Skin.Paint(function(p)
+        if p.contrast then
+            t:SetTexture(MEDIA .. (forward and "right" or "left"))
+            Tint(t, p.title, 1)
+        else
+            t:SetTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. (forward and "NextPage" or "PrevPage") .. "-Up")
+            Tint(t, WHITE, 1)
+        end
+    end)
+    return b
+end
 function Skin.Slider(sl)
     if not sl or sl.stoneSlider then return sl end
     sl.stoneSlider = true

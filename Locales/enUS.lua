@@ -1648,7 +1648,7 @@ return {
     HELP_SHORT_3 = "- You set up each block in the Blocks and groups tab; the look of all blocks in the Style and groups tab; moving, screen edges and blocks in front of or behind Blizzard's frames in the Placement tab; ready-made layouts in the Layouts tab.",
     HELP_SHORT_4 = "- A block lost off screen: Placement tab, \"Bring blocks back on screen\". A problem: /tessera bug.",
     HELP_SHORT_8 = "- This window: search a setting at the top; point at a setting to read its explanation on the right; the arrow next to the cross folds the window; Shift + mouse wheel changes its size.",
-    HELP_SHORT_9 = "- Boxes with a + or - sign by their title (the block tabs, Style and groups, Placement) fold when you click the title. Tessera remembers which ones you folded; a search result opens its box.",
+    HELP_SHORT_9 = "- Boxes with an arrow by their title (the block tabs, Style and groups, Placement) fold when you click the title. Tessera remembers which ones you folded; a search result opens its box.",
     HELP_SHORT_7 = "- To see every block at once: \"Demo mode\" (below the topics, or /tessera demo). Your layout comes back when you leave it.",
     HELP_SHORT_5 = "Pick a topic on the left for the details, or click \"Quick tour\" below the topics.",
     HELP_T_USE = "Using blocks",

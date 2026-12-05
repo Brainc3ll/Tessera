@@ -288,14 +288,16 @@ local function NewBox(flow, title, opts)
         box.titleFS, box.head = fs, head
         head.isHeader, head.headerText = true, title
         if box.fold then
-            -- a sign (minus: open, plus: folded) and the whole title is the button
-            local sign = head:CreateTexture(nil, "OVERLAY")
-            sign:SetSize(16, 16)
-            sign:SetPoint("TOPLEFT", head, "TOPLEFT", 0, -6)
+            -- a chevron of the skin, in the title's color (right: folded, down: open) and the whole title is the button
+            local shut = ns.Skin.Image(head, "right", 16, function(p) return p.title end)
+            local open = ns.Skin.Image(head, "down", 16, function(p) return p.title end)
+            shut:SetPoint("TOPLEFT", head, "TOPLEFT", 0, -5)
+            open:SetPoint("TOPLEFT", head, "TOPLEFT", 0, -5)
             fs:ClearAllPoints()
             fs:SetPoint("TOPLEFT", head, "TOPLEFT", 22, -7)
             local function Paint()
-                sign:SetTexture("Interface\\Buttons\\UI-" .. (box.collapsed and "Plus" or "Minus") .. "Button-Up")
+                shut:SetShown(box.collapsed and true or false)
+                open:SetShown(not box.collapsed)
             end
             box.SetFolded = function(v)
                 v = v and true or false

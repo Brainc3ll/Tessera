@@ -727,9 +727,9 @@ local function BuildPanel()
     nav:SetWidth(S.navW - 24)
     ns.Skin.Box(nav)
     S.panel.nav = nav
-    local NAV_LINE, NAV_ICON = 32, 18
-    local icons = { [PAGE_BLOCKS] = "i_blocks", [PAGE_PLACE] = "i_place", [PAGE_LAYOUTS] = "i_blocks",
-        [PAGE_LOOK] = "i_style", [PAGE_GENERAL] = "i_about", [PAGE_TIPS] = "i_help", [PAGE_ACCESS] = "i_access",
+    local NAV_LINE, NAV_ICON = 32, 16 -- (the icons are 32 px: shown at half size, every pixel is a clean average)
+    local icons = { [PAGE_BLOCKS] = "i_blocks", [PAGE_PLACE] = "i_place", [PAGE_LAYOUTS] = "i_layouts",
+        [PAGE_LOOK] = "i_style", [PAGE_GENERAL] = "i_general", [PAGE_TIPS] = "i_tips", [PAGE_ACCESS] = "i_access",
         [PAGE_PROFILES] = "i_profiles", [PAGE_BROKER] = "i_broker", [PAGE_HELP] = "i_help", [PAGE_ABOUT] = "i_about" }
     local navNames = Tools.NavNames()
     for i = 1, ns.OPTIONS_PAGE_COUNT do

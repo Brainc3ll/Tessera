@@ -174,7 +174,15 @@ local function NewRow(spec)
     r.label:SetText(label)
     local field = spec.field
     if spec.kind == "list" then
-        local dd = Skin.Dropdown(CreateFrame("DropdownButton", nil, r, "WowStyle1DropdownTemplate"))
+        -- (2.1) the list sits between two arrows, as every other list; a click on it still opens it
+        local holder = CreateFrame("Frame", nil, r)
+        holder:SetHeight(26)
+        local back, forward = Skin.ArrowButton(holder, false), Skin.ArrowButton(holder, true)
+        back:SetPoint("LEFT", holder, "LEFT", 0, 0)
+        forward:SetPoint("RIGHT", holder, "RIGHT", 0, 0)
+        local dd = Skin.Dropdown(CreateFrame("DropdownButton", nil, holder, "WowStyle1DropdownTemplate"))
+        dd:SetPoint("LEFT", back, "RIGHT", 4, 0)
+        dd:SetPoint("RIGHT", forward, "LEFT", -4, 0)
         dd:SetupMenu(function(_, root)
             if root.SetScrollMode then root:SetScrollMode(400) end
             for _, opt in ipairs(Choices(spec)) do
@@ -183,8 +191,10 @@ local function NewRow(spec)
                     function(value) Write(field, value) end, opt.key)
             end
         end)
-        r.control = dd
+        r.control = holder
         r.Refresh = function() dd:GenerateMenu() end
+        back:SetScript("OnClick", function() r.Step(-1) end)
+        forward:SetScript("OnClick", function() r.Step(1) end)
         r.Step = function(dir)
             local list = spec.choices()
             local now, at = Read(field), 0

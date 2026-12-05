@@ -17,7 +17,11 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 ### Improvements
 
-- Short lists in block settings get arrows too. A click still opens the list.
+- Every list has arrows, in block settings too. A click still opens the list.
+
+### Improvements
+
+- Each page in the list on the left has its own icon, redrawn to stay sharp.
 
 ### Improvements
 

@@ -4450,6 +4450,22 @@ for _, step in ipairs({
         end
         ns:UpdateBlock(key)
     end,
+    -- text with coin icons (|T..|t): when the game's measure already counts the textures it wins,
+    -- else the text alone plus the icons' own width (gold block shifted, 5/12)
+    function()
+        local fs = UIParent:CreateFontString(nil, "BACKGROUND")
+        fs:SetFont("Fonts\\FRIZQT__.TTF", 12, "OUTLINE")
+        local text = "12|TInterface\\MoneyFrame\\UI-GoldIcon:12:12:2:0|t 20|TInterface\\MoneyFrame\\UI-SilverIcon:12:12:2:0|t"
+        fs.GetFont = function() return "Fonts\\FRIZQT__.TTF", 12, "OUTLINE" end
+        fs:SetText("12 20")
+        local alone = fs:GetStringWidth()
+        fs.GetStringWidth, fs.GetUnboundedStringWidth = function() return alone + 24 end, function() return alone + 24 end
+        local counted = ns.TextWidth(fs, text)
+        if counted ~= alone + 24 then print("STEP ERROR: coin width: the game counts the icons, Tessera measured " .. tostring(counted)) end
+        fs.GetStringWidth, fs.GetUnboundedStringWidth = function() return alone end, function() return alone end
+        local missing = ns.TextWidth(fs, text)
+        if missing < alone + 24 then print("STEP ERROR: coin width: the game ignores the icons, Tessera measured " .. tostring(missing)) end
+    end,
     -- after a font change the game can still measure with the previous font for a moment:
     -- every block is measured again later (14/11, blocks stayed too narrow, so looked empty)
     function()

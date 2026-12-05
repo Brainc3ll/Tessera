@@ -52,16 +52,20 @@ ns.DEFAULT_PROFILE = DEFAULT_PROFILE
 ns.LAUNCHER_PREFIX = LAUNCHER_PREFIX
 
 -- Width of a block's text. The game measures inline textures (|T file:h:w:x:y|t, e.g. the
--- coin icons after gold amounts) badly: the icons spilled over the next block. Text with
--- textures is measured without them (on a hidden string with the same font), then each
--- texture adds its own width (w, or h when w is 0) and its horizontal offset.
+-- coin icons after gold amounts) badly on some builds: the icons spilled over the next block.
+-- Text with textures is measured without them (on a hidden string with the same font), then each
+-- texture adds its own width (w, or h when w is 0) and its horizontal offset. When the game's own
+-- measure already counts the textures (it is then close to the text plus the icons), it wins:
+-- adding our estimate on top left a blank gap and shifted the text (gold block, 5/12).
 local measure
 local iconsWidth -- filled by AddIconWidth, read right after the gsub (no closure per call)
+local iconsRaw -- the same without the safety margin: the icons' own width and offset
 local function AddIconWidth(spec)
     local _, h, w, x = spec:match("^([^:]*):?(%-?%d*):?(%-?%d*):?(%-?%d*)")
     h, w, x = tonumber(h) or 0, tonumber(w) or 0, tonumber(x) or 0
     if w == 0 then w = h end
     -- measured in game (29/10): each icon takes about 3 px more than its size and offset
+    iconsRaw = iconsRaw + math.max(0, w) + math.max(0, x)
     iconsWidth = iconsWidth + math.max(0, w) + math.max(0, x) + 3
     return ""
 end
@@ -69,9 +73,9 @@ function ns.TextWidth(fontString, text)
     local plain = (fontString.GetUnboundedStringWidth and fontString:GetUnboundedStringWidth())
         or fontString:GetStringWidth() or 0
     if type(text) ~= "string" or not text:find("|T", 1, true) then return plain end
-    iconsWidth = 0
+    iconsWidth, iconsRaw = 0, 0
     local stripped = text:gsub("|T([^|]*)|t", AddIconWidth)
-    local icons = iconsWidth
+    local icons, raw = iconsWidth, iconsRaw
     if not measure and CreateFrame and UIParent then
         measure = UIParent:CreateFontString(nil, "BACKGROUND")
         measure:Hide()
@@ -82,6 +86,8 @@ function ns.TextWidth(fontString, text)
     measure:SetFont(font, size, flags)
     measure:SetText(stripped)
     local textW = (measure.GetUnboundedStringWidth and measure:GetUnboundedStringWidth()) or measure:GetStringWidth() or 0
+    -- the game counted the textures (at least three quarters of them): trust it
+    if plain >= textW + raw * 0.75 then return plain end
     return math.max(plain, textW + icons)
 end
 

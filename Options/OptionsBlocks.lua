@@ -651,6 +651,7 @@ local function BuildBlockPage(page)
 
     -- the icon: same frame and colors for every block (e.g. with "All blocks"); its size is in Size
     local iconBox = D.Box(L.SECTION_ICON, { reset = true })
+    iconBox.Add(Dropdown(d, L.ICON_SET, ns.IconChoices, "iconSet", L.TIP_ICON_SET))
     iconBox.Add(Dropdown(d, L.ICON_SHAPE, {
         { key = "none", name = L.ICON_SHAPE_NONE },
         { key = "square", name = L.ICON_SHAPE_SQUARE },

@@ -49,6 +49,7 @@ local function AnyHDBorder()
     end
     return false
 end
+ns.IconChoices = IconChoices -- (the Frame tab's Icon box offers the same choice)
 local function HDIcons() return true end -- (2.1) the Icons setting is back: Tessera's own drawings
 -- (27/11) the shape of the separators only matters when they are on; the shape and the color
 -- of the glow when it is on

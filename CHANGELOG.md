@@ -15,7 +15,7 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 - General keeps the language, the minimap button, the chat and Streamer mode. It stays open in DataBroker mode, so you can change the language there.
 - A block's page has four tabs: Content, Style (style, size, text), Frame (background, icon, border, separators, opacity, layer) and Behaviour (when it shows, hover, clicks, alerts, threshold colors, progress bar).
 - Separators: on or off, and their shape, sit in one Separators box on a block's Frame tab and on the Style and groups page for every block.
-- Launchers moved into the Launchers and DataBroker page, as its first part. The parts are named Launchers, DataBroker blocks and DataBroker sharing.
+- Launchers (minimap buttons as blocks) offer Tessera's own button. They moved into the Launchers and DataBroker page, as its first part. The parts are named Launchers, DataBroker blocks and DataBroker sharing.
 - Profiles and sharing: exporting a profile, a style or a layout, and the Import button, sit in one box.
 - Search, Show me and the help follow the new places.
 

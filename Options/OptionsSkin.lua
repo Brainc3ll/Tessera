@@ -307,10 +307,11 @@ function Skin.Window(f, title)
                 b.edge:SetAtlas("heavybronze-frame-basic")
                 b.edge:SetPoint("TOPLEFT", -9, 15)
                 b.edge:SetPoint("BOTTOMRIGHT", 9, -15)
-                for _, c in ipairs({ { "TL", "TOPLEFT" }, { "BR", "BOTTOMRIGHT" } }) do
+                -- the brackets sit a little inside the corners so they line up with the bars of the frame
+                for _, c in ipairs({ { "TL", "TOPLEFT", 5, -8 }, { "BR", "BOTTOMRIGHT", -5, 8 } }) do
                     local t = b:CreateTexture(nil, "ARTWORK")
                     t:SetAtlas("heavybronze-horz-cornerbracket-" .. c[1], true)
-                    t:SetPoint(c[2], b.edge, c[2])
+                    t:SetPoint(c[2], b.edge, c[2], c[3], c[4])
                 end
                 f.bronzeFrame = b
             end

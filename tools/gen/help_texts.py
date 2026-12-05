@@ -1397,7 +1397,7 @@ NEW_EN = [
 ("STYLE_WORKSHOP_HINT","The thumbnails show your changes. A button below writes them."),
 ("STYLE_WORKSHOP_TAKEN","Left and right change the value. Enter or A to finish."),
 ("STYLE_LOCKED_LOOK","%d of these blocks have a locked style. Give them these settings as well? They stay locked."),
-("BLOCK_TAB_STYLE","Style and text"),("TIP_BLOCK_TAB_STYLE","The style of the block, its size and its text."),
+("BLOCK_TAB_STYLE","Style and text"),("TIP_BLOCK_TAB_STYLE","The style of the block, its size, its text, its level colors and progress bar."),
 ("BLOCK_TAB_FRAME","Frame and icon"),("TIP_BLOCK_TAB_FRAME","The frame of the block: background, icon, border, separators, opacity and layer."),
 # --- 2.1: the sort of the options window (4/12/2026) ---
 ("NAV_PLACE","Placement"),("NAV_LAYOUTS","Layouts"),("NAV_STYLE","Style and groups"),
@@ -2806,7 +2806,7 @@ NEW_FR = {
 "STYLE_WORKSHOP_HINT":"Les vignettes montrent tes changements. Un bouton du bas les enregistre.",
 "STYLE_WORKSHOP_TAKEN":"Gauche et droite changent la valeur. Entrée ou A pour finir.",
 "STYLE_LOCKED_LOOK":"%d de ces blocs ont un style verrouillé. Leur donner aussi ces réglages ? Ils restent verrouillés.",
-"BLOCK_TAB_STYLE":"Style et texte","TIP_BLOCK_TAB_STYLE":"Le style du bloc, sa taille et son texte.",
+"BLOCK_TAB_STYLE":"Style et texte","TIP_BLOCK_TAB_STYLE":"Le style du bloc, sa taille, son texte, ses couleurs de seuil et sa barre de progression.",
 "BLOCK_TAB_FRAME":"Cadre et icône","TIP_BLOCK_TAB_FRAME":"Le cadre du bloc : fond, icône, bordure, séparateurs, opacité et plan.",
 # --- 2.1 : le tri de la fenêtre d'options (4/12/2026) ---
 "NAV_PLACE":"Placement","NAV_LAYOUTS":"Dispositions","NAV_STYLE":"Style et groupes",

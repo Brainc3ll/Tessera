@@ -800,16 +800,16 @@ local function BuildBlockPage(page)
     alertBox.Add(Check(b, L.ALERT, "alert", L.TIP_ALERT, notSpacer))
 
     -- colors by level (green, yellow, red) and the progress bar, only for blocks that have a
-    -- progress (or a group selection)
-    local levelBox = B.Box(L.BOX_LEVELS, { reset = true })
-    levelBox.Add(Check(b, L.COLORIZE, "colorize", L.TIP_COLORIZE), { half = true })
-    levelBox.Add(Check(b, L.PROGRESS_BAR, "progressBar", L.TIP_PROGRESS_BAR, function()
+    -- progress (or a group selection): in the Style and text tab, after Text (5/12)
+    local levelBox = A.Box(L.BOX_LEVELS, { reset = true })
+    levelBox.Add(Check(a, L.COLORIZE, "colorize", L.TIP_COLORIZE), { half = true })
+    levelBox.Add(Check(a, L.PROGRESS_BAR, "progressBar", L.TIP_PROGRESS_BAR, function()
         if IsGroup() then return true end
         local mod = ns:GetModule(S.selected)
         return mod and mod.progress ~= nil or false
     end), { half = true })
     -- the bar's look: a band behind the text, or a thin line under it
-    levelBox.Add(Dropdown(b, L.PROGRESS_LOOK, {
+    levelBox.Add(Dropdown(a, L.PROGRESS_LOOK, {
         { key = "fill", name = L.PROGRESS_LOOK_FILL },
         { key = "thin", name = L.PROGRESS_LOOK_THIN },
     }, "progressLook", L.TIP_PROGRESS_LOOK, function()

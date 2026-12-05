@@ -137,6 +137,7 @@ local function Build()
     list.title:SetText(ns:GetBlockName("whispers"))
     -- "Clear": removes the whispers that are not pinned; a second click within 3 seconds confirms
     local clear = CreateFrame("Button", nil, list, "UIPanelButtonTemplate")
+    if ns.Skin then ns.Skin.Button(clear) end -- (2.1) dressed like the options window's buttons
     clear:SetSize(math.floor(90 * (m.name / 170)), m.line + 6)
     clear:SetPoint("TOPRIGHT", -10, -7)
     clear:SetText(L.WHISPERLIST_CLEAR)

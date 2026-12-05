@@ -376,9 +376,10 @@ local function RowWheel(row, delta)
     Refresh()
 end
 
--- A button of the list (preset, save, mute, device): the game's own button look
+-- A button of the list (preset, save, mute, device): the window look's button (bronze or stone)
 local function MakeButton(i)
     local b = CreateFrame("Button", nil, list, "UIPanelButtonTemplate")
+    if ns.Skin then ns.Skin.Button(b) end -- (2.1) dressed like the options window's buttons
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b:SetScript("OnClick", ButtonClick)
     -- the check mark: the preset or state in use (a shape, not only a color)

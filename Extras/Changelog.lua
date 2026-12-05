@@ -90,6 +90,14 @@ ns.CHANGELOG = {
             },
             { kind = "improved",
               en = {
+                "The buttons in the Volume and Whispers lists follow the window look too.",
+              },
+              fr = {
+                "Les boutons des listes Volume et Chuchotements suivent aussi le look des fenêtres.",
+              },
+            },
+            { kind = "improved",
+              en = {
                 "The list on the left has five groups: My blocks (Blocks and groups, Placement, Layouts), Look (Style and groups),"
                     .. " Settings (General, Tooltips, Accessibility), Sharing (Profiles and sharing, Launchers and DataBroker) and Help (Help, About).",
                 "Placement: moving, snapping, grid, combat, screen edges and blocks in front of or behind Blizzard's frames, gathered on one page.",

@@ -367,7 +367,7 @@ local function Layout()
                 local labelH = math.ceil(r.label:GetStringHeight() or 14)
                 r.control:SetPoint("TOPLEFT", r, "TOPLEFT", 0, -labelH - 4)
                 local ch = r.kind == "list" and 26 or 24
-                if r.kind == "list" then r.control:SetWidth(w) else r.control:SetWidth(w - 36) end
+                r.control:SetWidth(w - 36) -- (2.1) lists and sliders end at the same place: the arrows line up
                 h = labelH + 4 + ch
             end
             r:SetHeight(h)

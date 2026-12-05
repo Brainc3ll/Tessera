@@ -88,6 +88,7 @@ local function DrawBlock(f, cfg, moduleKey, text, h, withBar)
     local ok, inset = pcall(ns.SkinBlockFrame, ns, f, cfg)
     if not ok then inset = 0 end
     local mod = ns.modules and ns.modules[moduleKey]
+    f.key = moduleKey -- (2.1) the sample's icon follows the Icons choice (Tessera's drawings) like a real block
     ns:SetIcon(f.icon, mod and type(mod.icon) ~= "function" and mod.icon or 134400)
     -- as a real block (Core.lua ApplyStyle): a "text only" style (Runestone) hides the icon,
     -- and the icon takes the style's frame, shape and black and white

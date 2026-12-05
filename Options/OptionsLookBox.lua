@@ -50,26 +50,16 @@ local function AnyHDBorder()
     return false
 end
 ns.IconChoices = IconChoices -- (the Frame tab's Icon box offers the same choice)
-ns.IconBgChoices = function() return IconBgChoices() end
-ns.IconBgModeChoices = function() return IconBgModeChoices() end
-local function IconBgChoices()
+-- (2.2) the icon frame sits next to the icons: its shape, then its color when there is a frame
+local function IconShapeChoices()
     return {
-        { key = "none", name = L.ICON_BG_NONE },
-        { key = "round", name = L.ICON_BG_ROUND },
-        { key = "square", name = L.ICON_BG_SQUARE },
-        { key = "rounded", name = L.ICON_BG_ROUNDED },
+        { key = "none", name = L.ICON_SHAPE_NONE },
+        { key = "square", name = L.ICON_SHAPE_SQUARE },
+        { key = "round", name = L.ICON_SHAPE_ROUND },
     }
 end
-local function IconBgModeChoices()
-    return {
-        { key = "custom", name = L.ICON_BG_MODE_CUSTOM },
-        { key = "class", name = L.ICON_BG_MODE_CLASS },
-        { key = "category", name = L.ICON_BG_MODE_CATEGORY },
-    }
-end
--- the background's color rows only matter when there is a background (and its own color for the last one)
-local function BgOn(cfg) return cfg ~= nil and (cfg.iconBg or "none") ~= "none" end
-local function BgCustom(cfg) return BgOn(cfg) and (cfg.iconBgColorMode or "custom") == "custom" end
+ns.IconShapeChoices = IconShapeChoices
+local function IconFramed(cfg) return cfg ~= nil and (cfg.iconShape or "none") ~= "none" end
 local function HDIcons() return true end -- (2.1) the Icons setting is back: Tessera's own drawings
 -- (27/11) the shape of the separators only matters when they are on; the shape and the color
 -- of the glow when it is on
@@ -116,13 +106,11 @@ ns.LOOK_ROWS = {
       tip = "TIP_EDGE_SHAPE", tipAll = "TIP_EDGE_SHAPE_ALL", shownOne = HDBorder, shownAll = AnyHDBorder },
     { field = "iconSet", label = "ICON_SET", kind = "list", choices = IconChoices, look = "icons",
       tip = "TIP_ICON_SET", tipAll = "TIP_ICON_SET_ALL", shownOne = HDIcons, shownAll = HDIcons },
-    -- (2.2) the icon background: its shape (None removes it), then its color
-    { field = "iconBg", label = "ICON_BG", kind = "list", choices = IconBgChoices, look = "icons",
-      tip = "TIP_ICON_BG", tipAll = "TIP_ICON_BG_ALL" },
-    { field = "iconBgColorMode", label = "ICON_BG_COLOR_MODE", kind = "list", choices = IconBgModeChoices, look = "icons",
-      tip = "TIP_ICON_BG_COLOR_MODE", tipAll = "TIP_ICON_BG_COLOR_MODE_ALL", shownOne = BgOn, shownAll = AnyUnlocked(BgOn) },
-    { field = "iconBgColor", label = "ICON_BG_COLOR", kind = "color", look = "icons",
-      tip = "TIP_ICON_BG_COLOR", tipAll = "TIP_ICON_BG_COLOR_ALL", shownOne = BgCustom, shownAll = AnyUnlocked(BgCustom) },
+    { field = "iconShape", label = "ICON_SHAPE", kind = "list", choices = IconShapeChoices, look = "icons",
+      tip = "TIP_ICON_SHAPE", tipAll = "TIP_ICON_SHAPE_ALL" },
+    { field = "iconBorderColor", label = "ICON_BORDER_COLOR", kind = "color", look = "icons",
+      tip = "TIP_ICON_BORDER_COLOR", tipAll = "TIP_ICON_BORDER_COLOR_ALL", shownOne = IconFramed,
+      shownAll = AnyUnlocked(IconFramed) },
     -- (27/11) the separators between merged blocks: on or off, then their shape
     { field = "separators", label = "SEPARATORS", kind = "check", look = "blocks", separatorBox = true,
       tip = "TIP_SEPARATORS", tipAll = "TIP_SEPARATORS_ALL" },

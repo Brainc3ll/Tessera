@@ -15,7 +15,7 @@ local Tools = ns.OptionsTools
 local Skin = ns.Skin
 local AttachTip = Tools.AttachTip
 -- The rows of ns.LOOK_ROWS the workshop shows: the color rows stay in the Style box (a color picker
--- does not fit a thumbnail column; the shape and the color mode do)
+-- does not fit a thumbnail column; the frame's shape does)
 local lookSpecs
 local function Rows()
     if not lookSpecs then

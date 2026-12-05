@@ -3037,30 +3037,6 @@ for _, step in ipairs({
         assert(not f.barThin and not f.barTrack:IsShown(), "band again")
         ns.db.blocks.bags.progressBar = false
     end,
-    -- icon background (2.2): a shape behind the icon, its color custom / class / category; None removes it
-    function()
-        local cfg = ns.db.blocks.gold
-        cfg.enabled, cfg.showIcon, cfg.iconShape, cfg.iconSet = true, true, "none", "color"
-        local f = ns.frames.gold
-        local function Apply() ns:ApplyStyle("gold") ns:UpdateBlock("gold") end
-        cfg.iconBg = nil
-        Apply()
-        if f.iconBg and f.iconBg:IsShown() then print("STEP ERROR: icon background: shown with no setting") end
-        for _, shape in ipairs({ "round", "square", "rounded" }) do
-            cfg.iconBg, cfg.iconBgColorMode, cfg.iconBgColor = shape, "custom", { r = 0.2, g = 0.4, b = 0.6, a = 0.5 }
-            Apply()
-            if not (f.iconBg and f.iconBg:IsShown()) then print("STEP ERROR: icon background: " .. shape .. " not shown") end
-        end
-        for _, mode in ipairs({ "class", "category", "custom" }) do
-            cfg.iconBgColorMode = mode
-            Apply()
-        end
-        cfg.iconBg = "none"
-        Apply()
-        if f.iconBg and f.iconBg:IsShown() then print("STEP ERROR: icon background: None did not remove it") end
-        cfg.iconBg, cfg.iconBgColorMode, cfg.iconBgColor, cfg.iconSet = nil, nil, nil, "classic"
-        Apply()
-    end,
     -- Tessera's own icons (2.1): Usual, Simple (text color or white), Color; a block without a drawing
     -- keeps its usual icon; every block that has a drawing has its file
     function()
@@ -4489,6 +4465,32 @@ for _, step in ipairs({
         fs.GetStringWidth, fs.GetUnboundedStringWidth = function() return alone end, function() return alone end
         local missing = ns.TextWidth(fs, text)
         if missing < alone + 24 then print("STEP ERROR: coin width: the game ignores the icons, Tessera measured " .. tostring(missing)) end
+    end,
+    -- (2.2) the icon frame sits under Icons in the Style rows; every list of those rows fills
+    -- (a list function defined too late broke two menus in test274); setting a color for all
+    -- blocks gives each block its own table
+    function()
+        local after = {}
+        for i, spec in ipairs(ns.LOOK_ROWS) do
+            after[spec.field] = i
+            if spec.kind == "list" then
+                local ok, list = pcall(spec.choices)
+                if not ok or type(list) ~= "table" or #list == 0 then print("STEP ERROR: look list " .. spec.field .. ": " .. tostring(list)) end
+            end
+        end
+        if not (after.iconSet and after.iconShape == after.iconSet + 1 and after.iconBorderColor == after.iconShape + 1) then
+            print("STEP ERROR: icon frame rows not right under Icons")
+        end
+        local ok, list = pcall(ns.IconShapeChoices)
+        if not ok or type(list) ~= "table" or #list ~= 3 then print("STEP ERROR: ns.IconShapeChoices broken") end
+        local spec = ns.LookRowOf("iconBorderColor")
+        if spec.shownOne({ iconShape = "none" }) or not spec.shownOne({ iconShape = "round" }) then
+            print("STEP ERROR: icon frame color shown with no frame")
+        end
+        ns:SetAllBlocksField("iconBorderColor", { r = 1, g = 0, b = 0, a = 1 }, "icons")
+        local a, b = ns.db.blocks.gold.iconBorderColor, ns.db.blocks.bags.iconBorderColor
+        if a == b or not a or a.r ~= 1 then print("STEP ERROR: icon frame color shared between blocks") end
+        ns:SetAllBlocksField("iconBorderColor", { r = 0, g = 0, b = 0, a = 1 }, "icons")
     end,
     -- after a font change the game can still measure with the previous font for a moment:
     -- every block is measured again later (14/11, blocks stayed too narrow, so looked empty)

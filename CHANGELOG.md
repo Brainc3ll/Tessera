@@ -5,9 +5,9 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 ## 2.2.0 — 2026-12-05
 
-### New
+### Improvements
 
-- Icon background (Style and groups tab, Icons; Blocks and groups tab, Style and Frame): a round, square or rounded square shape behind the icon. Its color is your own, your class color or the color of the block's category (the one of the Color icons). None removes it, whatever the icons.
+- Icon frame and its color sit right under Icons: Style and groups tab for every block, Blocks and groups tab, Style, for one block. The style workshop offers the frame's shape too. The Frame tab keeps them.
 
 ## 2.1.1 — 2026-12-05
 

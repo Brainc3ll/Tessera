@@ -50,21 +50,20 @@ ns.CHANGELOG = {
         version = "2.2.0",
         date = "2026-12-05",
         highlights = {
-            { en = "Icon background: round, square or rounded, in your color, class color or the block's.",
-              fr = "Fond d'icône : rond, carré ou arrondi, dans ta couleur, ta couleur de classe ou celle du bloc.",
-              show = { block = "gold", label = "ICON_BG" } },
+            { en = "The icon frame (square or round, and its color) sits right under Icons, for all blocks or one.",
+              fr = "Le cadre de l'icône (carré ou rond, et sa couleur) est juste sous Icônes, pour tous les blocs ou un seul.",
+              show = { page = "PAGE_BLOCKS", label = "ICON_SHAPE" } },
         },
         sections = {
-            { kind = "new",
+            { kind = "improved",
               en = {
-                "Icon background (Style and groups tab, Icons; Blocks and groups tab, Style and Frame): a round, square or rounded"
-                    .. " square shape behind the icon. Its color is your own, your class color or the color of the block's category"
-                    .. " (the one of the Color icons). None removes it, whatever the icons.",
+                "Icon frame and its color sit right under Icons: Style and groups tab for every block, Blocks and groups tab,"
+                    .. " Style, for one block. The style workshop offers the frame's shape too. The Frame tab keeps them.",
               },
               fr = {
-                "Fond d'icône (onglet Style et groupes, Icônes ; onglet Blocs et groupes, Style et Cadre) : une forme ronde, carrée"
-                    .. " ou carrée arrondie derrière l'icône. Sa couleur est la tienne, ta couleur de classe ou celle de la catégorie"
-                    .. " du bloc (la même que les icônes Couleur). Aucun le retire, quelles que soient les icônes.",
+                "Le cadre de l'icône et sa couleur sont juste sous Icônes : onglet Style et groupes pour tous les blocs, onglet"
+                    .. " Blocs et groupes, Style, pour un seul. L'atelier de style propose aussi la forme du cadre. L'onglet"
+                    .. " Cadre les garde.",
               },
             },
         },

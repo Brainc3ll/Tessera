@@ -566,5 +566,3 @@ Décision du 27/11 (Braincell1980) : **le style de la fenêtre (Pierre et métal
 ## Pour la 2.1 (idées de Braincell1980, 27/11, rien codé)
 - **Bloc Camping : `/sit` au clic.** Aujourd'hui le clic lance `/use item:` du kit de camping (`secureMacro`, `Blocks/ModulesForever.lua`). Ajouter `/sit` dans la même macro. À vérifier en jeu avant tout : s'asseoir peut couper l'utilisation du kit (une incantation s'arrête quand on s'assoit) ; sinon, `/sit` d'abord ou un réglage « S'asseoir au clic ».
 - **« Le saviez-vous ? » dans la fenêtre d'options.** Agrandir la fenêtre en haut ou en bas pour une bande d'astuces courtes sur Tessera : réglages cachés, ce que fait le clic sur tel bloc, nouveautés… À trancher : place (haut ou bas), une astuce au hasard ou à la suite, bouton « astuce suivante », lien « Montre-moi » vers le réglage, case pour la cacher ; une clé de texte par astuce (traduction facile), lisible avec le texte x2, au clavier et à la manette.
-
-- Fond d'icône (5 décembre 2026) : [Fait] 2.2.0, forme et couleur du fond derrière l'icône, pour tous les blocs ou par bloc.

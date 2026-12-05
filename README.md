@@ -215,7 +215,7 @@ Help tab inside the game explains everything.
 - Share only a style or only a layout as text; the import lists what is missing on your computer
   (other addons' blocks, media, WoW Forever blocks) before applying anything.
 - Block icons: Tessera's own simple line drawings for every block, in the text's color, white or color (Icons setting, per block or for all).
-- Icon background: a round, square or rounded square shape behind the icon, in your color, your class color or the block's category color; None removes it (per block or for all).
+- Icon frame: square or round, in your color, right under Icons (per block or for all).
 - Foldable boxes: click a box title (block tabs, Style and groups, Placement) to fold it; Tessera remembers it.
 - Window look (General tab): the game's heavy bronze frame with its own buttons, lists and sliders by default, or stone and metal.
 - Tooltips your way: bigger or smaller, with or without blank lines between their parts, or only while holding Alt (Tooltips tab).
@@ -391,7 +391,7 @@ The Lua files sit in folders: `Core/` (engine, styles, placement, profiles), `Bl
 | `Core/Core.lua` | Shared namespace, frames of known interface addons (`ns.KNOWN_UI_FRAMES`), media lists, frame skinning, saved variables and profiles, block creation/styling/visibility/updates, mouse handlers, snapping, default layout, events, the shared update timer, slash commands, minimap button. |
 | `Core/Themes.lua` | The styles (Bronze, Bronze and gold and Bronze (old) for FlareUI, Emerald for EllesmereUI, Elven for ElvUI, Aurora for DaylightUI, Blizzard Retail/classic, Square styles, Clean, Transparent, fantasy styles, styles made of the game's frames, Gilded, Blue rune, Silver and Brazen), the style offered when an interface is installed. |
 | `Core/Looks.lua` | HD icons (`ns.HD_ICONS`, round or square frame), off for now (`ns.HD_ICONS_ON`, its two choices hidden); the frame of Gilded, Blue rune, Silver, Brazen, Jade and Amethyst: rounded fill and edge in 9 pieces from `Media/Looks` (made by `tools/gen_looks_media.py`), squared at the joins of fused groups; ornate separators; the glow under the mouse (`cfg.glowShape`: halo, edge, inner, pulse; `cfg.glowColorMode`: the style's or the class color) and the gliding numbers. |
-| `Core/DrawnIcons.lua` | Tessera's own block icons (`Media/Icons`, drawn by `tools/make_block_icons.py`) and the icon background (`ns.StyleIconBg`, `Media/Looks/bg_rounded.tga` by `tools/make_icon_bg.py`): which blocks have one, the color of each category, `ns.DrawnIcon` (Icons setting: Blizzard, Simple, Color). |
+| `Core/DrawnIcons.lua` | Tessera's own block icons (`Media/Icons`, drawn by `tools/make_block_icons.py`): which blocks have one, the color of each category, `ns.DrawnIcon` (Icons setting: Blizzard, Simple, Color). |
 | `Core/Merge.lua` | Docking blocks into groups, group layout (sizes, equal heights/widths, shared widths, second row placed once, hidden blocks keeping their place), unlock-mode name tags, border seams and corner joins. |
 | `Core/Placement.lua` | Coordinates and scale, relative positions, undo, alignment guides, snapping to Blizzard frames, frozen groups, quick menu, click actions, key bindings. |
 | `Core/Layers.lua` | Blocks in front of or behind Blizzard's frames: which frames the blocks cover, the question when locking, the temporary switch of placement mode; Edit Mode copies left by older test versions (back to the player's layout, cleanup). |

@@ -461,46 +461,66 @@ end
 -- Up to STEPPER_MAX choices: the game's list with ◄ ► arrows on each side (a click on
 -- the value still opens the list); longer lists: a plain dropdown. With a width, the
 -- old stacked look (label above), for the block selection at the top of the Blocks tab.
+-- The game's list with arrows (SettingsDropdownWithButtonsTemplate) for a short list of choices;
+-- nil when the list is long or the client has no such template
+local function TryArrows(holder, options)
+    if CountChoices(options) > STEPPER_MAX then return nil end
+    local ok, frame = pcall(CreateFrame, "Frame", nil, holder, "SettingsDropdownWithButtonsTemplate")
+    if ok and frame and type(frame.Dropdown) == "table" then return frame end
+end
+
+-- Ties the arrows to the row: a step, the hover, and the arrows' state kept right
+local function ConnectArrows(holder, dd, arrows, hover)
+    holder.arrows = arrows
+    holder.Step = function(_, dir)
+        if dir > 0 then arrows:Increment() else arrows:Decrement() end
+    end
+    if hover then RowHover(holder, dd, arrows.IncrementButton, arrows.DecrementButton) end
+    -- the game greys an arrow at the first or last choice, but only when its own list
+    -- tells it; a value set by Tessera (an arrow, Reset, a style) left it stale (27/11):
+    -- the arrows are checked again after every change and when the row shows
+    dd.tesseraSync = function() if arrows.UpdateSteppers then arrows:UpdateSteppers() end end
+    for _, button in ipairs({ arrows.IncrementButton, arrows.DecrementButton }) do
+        if button and button.HookScript then
+            button:HookScript("OnClick", function() if C_Timer then C_Timer.After(0, dd.tesseraSync) end end)
+        end
+    end
+    holder:HookScript("OnShow", dd.tesseraSync)
+end
+
 local function CreateDropdown(parent, label, options, getter, setter, isShown, width, tip)
     local holder, dd
     if width then
         holder = CreateFrame("Frame", nil, parent)
         holder:SetSize(width, 44)
         local title = AddTitle(holder, label)
-        dd = ns.Skin.Dropdown(CreateFrame("DropdownButton", nil, holder, "WowStyle1DropdownTemplate"))
-        dd:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
-        dd:SetWidth(width - 12)
+        -- (2.1) arrows here too: a click on the list still opens it
+        local arrows = TryArrows(holder, options)
+        if arrows then
+            arrows:SetSize(width - 12, 30)
+            arrows:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
+            if arrows.Label then arrows.Label:Hide() end
+            dd = ns.Skin.Dropdown(arrows.Dropdown)
+            dd:SetWidth(width - 72)
+            ConnectArrows(holder, dd, arrows, false)
+        else
+            dd = ns.Skin.Dropdown(CreateFrame("DropdownButton", nil, holder, "WowStyle1DropdownTemplate"))
+            dd:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
+            dd:SetWidth(width - 12)
+        end
         if tip then holder:EnableMouse(true) end
         holder.layoutHeight = 50
     else
         holder = NewRow(parent)
         RowLabel(holder, label)
-        local arrows
-        if CountChoices(options) <= STEPPER_MAX then
-            local ok, frame = pcall(CreateFrame, "Frame", nil, holder, "SettingsDropdownWithButtonsTemplate")
-            if ok and frame and type(frame.Dropdown) == "table" then arrows = frame end
-        end
+        local arrows = TryArrows(holder, options)
         if arrows then
             arrows:SetSize(ROW_CONTROL_W - 10, 30)
             arrows:SetPoint("LEFT", holder, "LEFT", ROW_CONTROL_X, 0)
             if arrows.Label then arrows.Label:Hide() end -- our label is on the left
             dd = ns.Skin.Dropdown(arrows.Dropdown)
             dd:SetWidth(ROW_CONTROL_W - 70)
-            holder.arrows = arrows
-            holder.Step = function(_, dir)
-                if dir > 0 then arrows:Increment() else arrows:Decrement() end
-            end
-            RowHover(holder, dd, arrows.IncrementButton, arrows.DecrementButton)
-            -- the game greys an arrow at the first or last choice, but only when its own list
-            -- tells it; a value set by Tessera (an arrow, Reset, a style) left it stale (27/11):
-            -- the arrows are checked again after every change and when the row shows
-            dd.tesseraSync = function() if arrows.UpdateSteppers then arrows:UpdateSteppers() end end
-            for _, button in ipairs({ arrows.IncrementButton, arrows.DecrementButton }) do
-                if button and button.HookScript then
-                    button:HookScript("OnClick", function() if C_Timer then C_Timer.After(0, dd.tesseraSync) end end)
-                end
-            end
-            holder:HookScript("OnShow", dd.tesseraSync)
+            ConnectArrows(holder, dd, arrows, true)
         else
             dd = ns.Skin.Dropdown(CreateFrame("DropdownButton", nil, holder, "WowStyle1DropdownTemplate"))
             dd:SetPoint("LEFT", holder, "LEFT", ROW_CONTROL_X, 0)

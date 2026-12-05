@@ -14,6 +14,18 @@ local L = ns.L
 local Tools = ns.OptionsTools
 local Skin = ns.Skin
 local AttachTip = Tools.AttachTip
+-- The rows of ns.LOOK_ROWS the workshop shows: the color rows stay in the Style box (a color picker
+-- does not fit a thumbnail column; the shape and the color mode do)
+local lookSpecs
+local function Rows()
+    if not lookSpecs then
+        lookSpecs = {}
+        for _, spec in ipairs(ns.LOOK_ROWS) do
+            if spec.kind ~= "color" then lookSpecs[#lookSpecs + 1] = spec end
+        end
+    end
+    return lookSpecs
+end
 
 local W = {}
 ns.StyleWorkshop = W
@@ -50,9 +62,9 @@ local function Proposal(style)
     if p then return p end
     p = {}
     local cfg = ns:GetBlockDefaults("gold")
-    for _, spec in ipairs(ns.LOOK_ROWS) do cfg[spec.field] = KEEP end
+    for _, spec in ipairs(Rows()) do cfg[spec.field] = KEEP end
     if style and pcall(ns.ApplyThemeToCfg, ns, cfg, style) then
-        for _, spec in ipairs(ns.LOOK_ROWS) do p[spec.field] = cfg[spec.field] end
+        for _, spec in ipairs(Rows()) do p[spec.field] = cfg[spec.field] end
     end
     if style then proposals[style] = p end
     return p
@@ -83,7 +95,7 @@ end
 -- Writes the workshop's values into the settings of a thumbnail
 function W.ApplyToCfg(cfg, cardKey, style)
     if not W.active then return end
-    for _, spec in ipairs(ns.LOOK_ROWS) do
+    for _, spec in ipairs(Rows()) do
         local v = W.Value(spec.field, cardKey, style, true)
         if v ~= nil then cfg[spec.field] = v end
     end
@@ -116,7 +128,7 @@ function W.Changes()
     local key, style = Chosen()
     local cfg = ChosenCfg()
     local list
-    for _, spec in ipairs(ns.LOOK_ROWS) do
+    for _, spec in ipairs(Rows()) do
         local v = touched[spec.field]
         if v ~= nil and RowShown(spec, cfg) and v ~= Base(spec.field, key, style) then
             list = list or {}
@@ -328,7 +340,7 @@ function W.Build(f, colW, pad, barH)
         Skin.TextColor(title, p.title)
         Skin.TextColor(hint, p.soft)
     end)
-    for i, spec in ipairs(ns.LOOK_ROWS) do rows[i] = NewRow(spec) end
+    for i, spec in ipairs(Rows()) do rows[i] = NewRow(spec) end
     -- last, the workshop's own box: the thumbnails light up and move (27/11)
     rows[#rows + 1] = NewRow({ field = "animate", label = "STYLE_WORKSHOP_ANIMATE", kind = "check",
         tip = "TIP_STYLE_WORKSHOP_ANIMATE", still = true,

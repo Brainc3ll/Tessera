@@ -13,14 +13,14 @@ Made by a player who can't code and an AI that can't play (yet). So I test it a 
 - DataBroker both ways: your Data Broker plugins become blocks, or Tessera's blocks go into Titan Panel, Bazooka or Arcana (formerly ChocolateBar).
 - Guild member list: hover the Guild block to see who is online, in a list that looks like a tooltip. Click a name to whisper, right-click to invite. Search field and scroll bar for big guilds.
 - What's new: one line per new thing in the About tab, with a Show me button that opens the setting.
-- Group list: hover the Group block to see your party or raid members. Click a name to whisper.
-- Friends list: hover the Friends block to see your WoW and Battle.net friends online. Click a name to whisper, right-click to invite.
+- Group and friends lists: hover the Group block for your party or raid, the Friends block for your WoW and Battle.net friends online. Click a name to whisper.
 - Volume list: set every sound channel with a click and keep up to four named presets.
 - Whispers history: the last 5, 10 or 20 whispers in a list you can click to reply. Right-click pins one, Ctrl + click deletes it, Clear removes the loose ones.
 - Streamer mode hides, as you choose, other players' names, your other characters, your guild and your gold.
 - Accessibility: high contrast, fewer animations, a window shadow you can turn off, a minimum text size and six reading fonts.
 - Language list: Tessera follows your game language, or you pick English, French, German, Spanish or Portuguese.
-- An options window in stone and metal, the game's rock and the metal of its dialogs in your style's colors, with a search and a help panel for each setting. Its confirmation windows match, and answer to the keyboard and a gamepad. The list on the left groups the pages, and each block's settings sit in four tabs: Content, Style, Frame and Behaviour. English, French, German, Spanish and Brazilian Portuguese.
+- Matching icons: Blizzard's, or Tessera's line drawings in your text color, white or one color per block kind, on an optional round, square or rounded background.
+- An options window in heavy bronze like the game's own (or stone and metal, your choice), with foldable boxes, a search and a help panel for each setting. Its confirmation windows match, and answer to the keyboard and a gamepad. The list on the left groups the pages, and each block's settings sit in four tabs: Content, Style, Frame and Behaviour. English, French, German, Spanish and Brazilian Portuguese.
 - Your layouts and profiles carry over between versions.
 
 Type **/tessera** for the options, or **/tessera demo** to see every block at once. The [README on GitHub](https://github.com/Brainc3ll/Tessera#readme) lists every block, command and setting.
@@ -49,16 +49,16 @@ Fait par un joueur qui ne sait pas coder et une IA qui ne sait pas jouer (pour l
 - Fait pour WoW Forever, avec des blocs pour ses systèmes à lui : points d'Héritage, Compréhension, Camping, honneur, compétences d'armes.
 - 33 styles assortis à ton interface : Blizzard, FlareUI, ElvUI, EllesmereUI, DaylightUI, des looks fantasy du jeu, six styles arrondis. Choisis-le dans une galerie de vrais blocs. Toute l'allure en un cadre.
 - Place une barre au pixel près avec les flèches du clavier. Donne un style à toute une barre d'un coup.
-- DataBroker dans les deux sens : les plugins Data Broker de tes autres addons deviennent des blocs, ou les blocs de Tessera vont dans Titan Panel, Bazooka ou Arcana (ex-ChocolateBar).
-- Liste des membres de la guilde : survole le bloc Guilde pour voir qui est en ligne. Clique sur un nom pour chuchoter, clic droit pour inviter. Recherche et barre de défilement pour les grosses guildes.
-- « Quoi de neuf ? » : une ligne par nouveauté dans l'onglet À propos, avec un bouton Montre-moi qui ouvre le réglage.
-- Liste du groupe : survole le bloc Groupe pour voir les membres de ton groupe ou raid. Clique sur un nom pour chuchoter.
-- Liste des amis : survole le bloc Amis pour voir tes amis du jeu et Battle.net en ligne. Clique sur un nom pour chuchoter, clic droit pour inviter.
+- DataBroker dans les deux sens : tes plugins Data Broker deviennent des blocs, ou les blocs de Tessera vont dans Titan Panel, Bazooka ou Arcana (ex-ChocolateBar).
+- Liste des membres de la guilde : survole le bloc Guilde pour voir qui est en ligne. Clique sur un nom pour chuchoter, clic droit pour inviter. Recherche et défilement pour les grosses guildes.
+- « Quoi de neuf ? » : une ligne par nouveauté dans À propos, avec un bouton Montre-moi qui ouvre le réglage.
+- Listes du groupe et des amis : survole le bloc Groupe pour ton groupe ou raid, le bloc Amis pour tes amis du jeu et Battle.net en ligne. Clique sur un nom pour chuchoter.
 - Liste du volume : règle chaque canal d'un clic et garde jusqu'à quatre préréglages nommés.
-- Historique des chuchotements : les 5, 10 ou 20 derniers dans une liste pour répondre. Clic droit épingle, Ctrl + clic supprime, Vider retire les autres.
-- Le mode streamer cache, au choix, les noms des autres joueurs, tes personnages, ta guilde et ton or.
-- Accessibilité : contraste élevé, moins d'animations, ombre des fenêtres à couper, texte minimal, six polices. Langue au choix.
-- Une fenêtre d'options en pierre et métal aux couleurs de ton style, avec une recherche et un panneau d'aide pour chaque réglage. Une liste de pages par groupes, et quatre onglets par bloc : Contenu, Style, Cadre, Comportement. Anglais, français, allemand, espagnol et portugais du Brésil.
+- Historique des chuchotements : les 5, 10 ou 20 derniers, pour répondre d'un clic. Clic droit épingle, Ctrl + clic supprime.
+- Le mode streamer cache, au choix, les noms des joueurs, tes personnages, ta guilde et ton or.
+- Accessibilité : contraste élevé, moins d'animations, ombre des fenêtres à couper, texte minimal, six polices.
+- Icônes assorties : celles de Blizzard, ou les dessins au trait de Tessera (couleur du texte, blanc ou une couleur par sorte de bloc), sur un fond rond, carré ou arrondi en option.
+- Une fenêtre d'options en bronze comme celle du jeu (ou en pierre et métal), avec encadrés repliables, recherche et aide pour chaque réglage. Quatre onglets par bloc : Contenu, Style, Cadre, Comportement. Anglais, français, allemand, espagnol et portugais du Brésil.
 - Tes dispositions et tes profils passent d'une version à l'autre.
 
 Tape **/tessera** pour les options, ou **/tessera demo** pour voir tous les blocs d'un coup. Le [README sur GitHub](https://github.com/Brainc3ll/Tessera#readme) liste chaque bloc, commande et réglage.

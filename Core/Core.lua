@@ -380,16 +380,22 @@ function ns:AllBlocksFont() return self:AllBlocksField("font") end
 
 -- Sets a field of all the blocks (what "All blocks" does in the Blocks tab), also for blocks
 -- and launchers created later
+local function CopyOf(value)
+    if type(value) ~= "table" then return value end
+    local copy = {}
+    for k, v in pairs(value) do copy[k] = v end
+    return copy
+end
 function ns:SetAllBlocksField(field, value, look)
     for _, key in ipairs(self:GetBlockKeys()) do
         local cfg = self.db.blocks[key]
         if Counts(self, key, cfg, look) then
-            cfg[field] = value
+            cfg[field] = CopyOf(value) -- (a color table is never shared between blocks)
             self:ApplyStyle(key)
         end
     end
-    self.db.groupDefaults[field] = value
-    self.db.launcherDefaults[field] = value
+    self.db.groupDefaults[field] = CopyOf(value)
+    self.db.launcherDefaults[field] = CopyOf(value)
 end
 function ns:SetAllBlocksFont(value) self:SetAllBlocksField("font", value) end
 
@@ -897,6 +903,7 @@ function ns:StyleIcon(f, cfg)
         if cfg.classColorIcon then c = self:GetClassColor(c.a) or c end
         ns.DrawHDIcon(f, cfg, atlas, info, c)
         if f.iconBorder then f.iconBorder:Hide() end
+        ns.StyleIconBg(f, cfg)
         return
     end
     ns.HideHDIcon(f)
@@ -931,6 +938,7 @@ function ns:StyleIcon(f, cfg)
     if cfg.classColorIcon then c = self:GetClassColor(c.a) or c end
     border:SetVertexColor(c.r or 0, c.g or 0, c.b or 0, c.a or 1)
     border:SetShown(shape ~= "none" and tex:IsShown())
+    ns.StyleIconBg(f, cfg)
     -- round: a circle mask on both the icon and its frame
     if f.CreateMaskTexture and tex.AddMaskTexture then
         if not f.iconMask then
@@ -1076,6 +1084,9 @@ local BLOCK_DEFAULTS = {
     classColorSeparator = false, -- lines between merged blocks in the class color
     iconSize = 0,             -- icon size in pixels, 0 = follows the block's height
     iconShape = "none",       -- icon frame: none (as is), square, round
+    iconBg = "none",          -- icon background (2.2): none, round, square, rounded
+    iconBgColorMode = "custom", -- its color: custom (iconBgColor), class, category (the block's category color)
+    iconBgColor = { r = 0, g = 0, b = 0, a = 0.6 },
     iconSet = "classic",      -- icons: "classic" (each block's own), "hd" (the game's big drawings
                               -- in a ring, Core/Looks.lua), "hdTint" (the same, in the text's color)
     iconBorderColor = { r = 0, g = 0, b = 0, a = 1 },
@@ -1125,6 +1136,7 @@ local STYLE_KEYS = {
     "bg", "bgColor", "border", "borderSize", "borderColor", "classColorText", "classColorBorder", "classColorBg", "classColorIcon",
     "classColorSeparator", "alpha",
     "iconSize", "iconShape", "iconBorderColor", "iconDesaturate", "separators", "separatorColor",
+    "iconBg", "iconBgColorMode", "iconBgColor",
     "barTexture", "hideIcons", "monochrome", "textTint", "inkColors", "separatorStyle", "edgeShape", "iconSet",
     "hoverGlow", "glowColor", "valueGlide", "progressLook", "glowShape", "glowColorMode",
 }

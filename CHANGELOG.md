@@ -3,6 +3,12 @@
 All notable changes to Tessera. The in-game **About** tab (Changelog topic) shows the same list
 (from `Extras/Changelog.lua`), in English or French depending on the game language.
 
+## 2.2.0 — 2026-12-05
+
+### New
+
+- Icon background (Style and groups tab, Icons; Blocks and groups tab, Style and Frame): a round, square or rounded square shape behind the icon. Its color is your own, your class color or the color of the block's category (the one of the Color icons). None removes it, whatever the icons.
+
 ## 2.1.1 — 2026-12-05
 
 ### Fixes

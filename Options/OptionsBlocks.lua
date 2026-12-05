@@ -658,6 +658,17 @@ local function BuildBlockPage(page)
         { key = "round", name = L.ICON_SHAPE_ROUND },
     }, "iconShape", L.TIP_ICON_SHAPE))
     iconBox.Add(Color(d, L.ICON_BORDER_COLOR, true, "iconBorderColor", L.TIP_ICON_BORDER_COLOR))
+    -- (2.2) the icon background: shape (None removes it), then its color
+    local function BgOn() local cfg = Cfg() return cfg ~= nil and (cfg.iconBg or "none") ~= "none" end
+    local function BgCustom() local cfg = Cfg() return BgOn() and (cfg.iconBgColorMode or "custom") == "custom" end
+    iconBox.Add(Dropdown(d, L.ICON_BG, ns.IconBgChoices, "iconBg", L.TIP_ICON_BG))
+    iconBox.Add(Dropdown(d, L.ICON_BG_COLOR_MODE, ns.IconBgModeChoices, "iconBgColorMode", L.TIP_ICON_BG_COLOR_MODE, BgOn))
+    do
+        local getC, setC = ColorField("iconBgColor")
+        local w = CreateColor(d, L.ICON_BG_COLOR, true, getC, setC, BgCustom, L.TIP_ICON_BG_COLOR)
+        w.field = "iconBgColor"
+        iconBox.Add(w)
+    end
     iconBox.Add(Check(d, L.CLASS_COLOR_ICON, "classColorIcon", L.TIP_CLASS_COLOR_ICON), { half = true })
     iconBox.Add(Check(d, L.ICON_DESATURATE, "iconDesaturate", L.TIP_ICON_DESATURATE), { half = true })
 

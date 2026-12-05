@@ -47,6 +47,29 @@ end
 
 ns.CHANGELOG = {
     {
+        version = "2.2.0",
+        date = "2026-12-05",
+        highlights = {
+            { en = "Icon background: a round, square or rounded square shape behind the icon, in your color, your class color or the block's color.",
+              fr = "Fond d'icône : une forme ronde, carrée ou carrée arrondie derrière l'icône, dans ta couleur, ta couleur de classe ou celle du bloc.",
+              show = { block = "gold", label = "ICON_BG" } },
+        },
+        sections = {
+            { kind = "new",
+              en = {
+                "Icon background (Style and groups tab, Icons; Blocks and groups tab, Style and Frame): a round, square or rounded"
+                    .. " square shape behind the icon. Its color is your own, your class color or the color of the block's category"
+                    .. " (the one of the Color icons). None removes it, whatever the icons.",
+              },
+              fr = {
+                "Fond d'icône (onglet Style et groupes, Icônes ; onglet Blocs et groupes, Style et Cadre) : une forme ronde, carrée"
+                    .. " ou carrée arrondie derrière l'icône. Sa couleur est la tienne, ta couleur de classe ou celle de la catégorie"
+                    .. " du bloc (la même que les icônes Couleur). Aucun le retire, quelles que soient les icônes.",
+              },
+            },
+        },
+    },
+    {
         version = "2.1.1",
         date = "2026-12-05",
         sections = {

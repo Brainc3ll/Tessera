@@ -3037,6 +3037,30 @@ for _, step in ipairs({
         assert(not f.barThin and not f.barTrack:IsShown(), "band again")
         ns.db.blocks.bags.progressBar = false
     end,
+    -- icon background (2.2): a shape behind the icon, its color custom / class / category; None removes it
+    function()
+        local cfg = ns.db.blocks.gold
+        cfg.enabled, cfg.showIcon, cfg.iconShape, cfg.iconSet = true, true, "none", "color"
+        local f = ns.frames.gold
+        local function Apply() ns:ApplyStyle("gold") ns:UpdateBlock("gold") end
+        cfg.iconBg = nil
+        Apply()
+        if f.iconBg and f.iconBg:IsShown() then print("STEP ERROR: icon background: shown with no setting") end
+        for _, shape in ipairs({ "round", "square", "rounded" }) do
+            cfg.iconBg, cfg.iconBgColorMode, cfg.iconBgColor = shape, "custom", { r = 0.2, g = 0.4, b = 0.6, a = 0.5 }
+            Apply()
+            if not (f.iconBg and f.iconBg:IsShown()) then print("STEP ERROR: icon background: " .. shape .. " not shown") end
+        end
+        for _, mode in ipairs({ "class", "category", "custom" }) do
+            cfg.iconBgColorMode = mode
+            Apply()
+        end
+        cfg.iconBg = "none"
+        Apply()
+        if f.iconBg and f.iconBg:IsShown() then print("STEP ERROR: icon background: None did not remove it") end
+        cfg.iconBg, cfg.iconBgColorMode, cfg.iconBgColor, cfg.iconSet = nil, nil, nil, "classic"
+        Apply()
+    end,
     -- Tessera's own icons (2.1): Usual, Simple (text color or white), Color; a block without a drawing
     -- keeps its usual icon; every block that has a drawing has its file
     function()

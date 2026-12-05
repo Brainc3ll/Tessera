@@ -75,7 +75,10 @@ local palette, paletteKey
 function Skin.Palette()
     local contrast = ns.sv and ns.sv.highContrast and true or false
     local style = ns.GetTheme and ns:GetTheme() or "tessera"
-    local key = tostring(style) .. (contrast and ":contrast" or "")
+    -- (2.1) "Window look": the game's heavy bronze frame and controls, when the player chose them and the game has the art
+    local bronze = not contrast and ns.sv and ns.sv.windowLook == "bronze"
+        and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("heavybronze-frame-basic") and true or false
+    local key = tostring(style) .. (contrast and ":contrast" or "") .. (bronze and ":bronze" or "")
     if palette and paletteKey == key then return palette end
     paletteKey = key
     if contrast then
@@ -96,7 +99,7 @@ function Skin.Palette()
         box = light and { 1, 0.95, 0.82, 0.50 } or { 0, 0, 0, 0.48 },
         field = light and Mix(bg, WHITE, 0.4) or Mix(bg, BLACK, 0.45),
         line = Mix(bg, edge, 0.80), button = Mix(bg, edge, 0.18), buttonOn = Mix(bg, edge, light and 0.75 or 0.5),
-        hover = Alpha(edge, 0.16), select = Alpha(edge, 0.28), bar = edge,
+        hover = Alpha(edge, 0.16), select = Alpha(edge, 0.28), bar = edge, bronze = bronze,
     }
     return palette
 end
@@ -146,10 +149,19 @@ function Skin.Surface(f, radius, fill, edge)
     local plain = Sliced(f, "BACKGROUND", "fill" .. radius, radius + 2)
     local thick = Sliced(f, "BORDER", "frame" .. radius .. "b", radius + 2)
     local function SetFill(p, c)
+        if f.skinMode == "game" then return end
         if p.contrast then Tint(plain, c) else f:SetBackdropColor(c[1], c[2], c[3], c[4] or 1) end
     end
     Skin.Paint(function(p)
         local c = edge(p)
+        if f.gameLook and p.bronze then
+            -- the game's own drawings show: no backdrop of ours
+            f.skinMode = "game"
+            f:SetBackdrop(nil)
+            plain:Hide()
+            thick:Hide()
+            return
+        end
         plain:SetShown(p.contrast and true or false)
         thick:SetShown(p.contrast and true or false)
         -- the backdrop is only rebuilt when the mode changes
@@ -285,8 +297,7 @@ function Skin.Window(f, title)
         -- a small window (a banner, a dialog) takes a thinner metal: it keeps room for its text
         local small = (f:GetHeight() or 0) < SMALL_WINDOW
         -- (2.1) "Window look": the game's heavy bronze frame instead of the stone and metal one (Accessibility)
-        local bronze = decor and not small and ns.sv and ns.sv.windowLook == "bronze"
-            and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("heavybronze-frame-basic") and true or false
+        local bronze = decor and not small and p.bronze and true or false
         local mode = decor and (small and "small" or (bronze and "bronze" or "decor")) or "contrast"
         if f.skinMode ~= mode then
             f.skinMode = mode
@@ -404,9 +415,32 @@ function Skin.Button(b)
         if t then t:SetAlpha(0) end
     end
     local small = b.GetNormalFontObject and _G.GameFontNormalSmall and b:GetNormalFontObject() == _G.GameFontNormalSmall
+    local normal, high, off = b.GetNormalFontObject and b:GetNormalFontObject(), b.GetHighlightFontObject and b:GetHighlightFontObject(),
+        b.GetDisabledFontObject and b:GetDisabledFontObject()
     Skin.ButtonFonts(b, small)
     EnsureBackdrop(b)
+    b.gameLook = true
     if b.SetBackdrop then Pressable(b, function(p) return p.button end) end
+    -- (2.1) heavy bronze look: the template's own drawings and fonts come back
+    Skin.Paint(function(p)
+        local a = p.bronze and 1 or 0
+        HideTemplate(b, { "Left", "Middle", "Right" })
+        for _, k in ipairs({ "Left", "Middle", "Right" }) do
+            local t = b[k]
+            if type(t) == "table" and t.SetAlpha then t:SetAlpha(a) end
+        end
+        for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetHighlightTexture", "GetDisabledTexture" }) do
+            local t = b[get] and b[get](b)
+            if t then t:SetAlpha(a) end
+        end
+        if p.bronze then
+            if normal then b:SetNormalFontObject(normal) end
+            if high then b:SetHighlightFontObject(high) end
+            if off then b:SetDisabledFontObject(off) end
+        else
+            Skin.ButtonFonts(b, small)
+        end
+    end)
     return b
 end
 
@@ -432,7 +466,12 @@ function Skin.Dropdown(dd)
     dd.stoneDropdown = true
     HideTemplate(dd, { "Background" })
     EnsureBackdrop(dd)
+    dd.gameLook = true
     if dd.SetBackdrop then Pressable(dd, function(p) return p.button end) end
+    Skin.Paint(function(p)
+        local t = dd.Background
+        if type(t) == "table" and t.SetAlpha then t:SetAlpha(p.bronze and 1 or 0) end
+    end)
     return dd
 end
 
@@ -462,15 +501,29 @@ function Skin.Slider(sl)
     local bar = sl.Slider
     if type(bar) == "table" then
         HideTemplate(bar, { "Left", "Middle", "Right" })
+        local thumb = bar.GetThumbTexture and bar:GetThumbTexture()
+        -- what the game drew, kept for the heavy bronze look
+        local atlas = thumb and thumb.GetAtlas and thumb:GetAtlas()
+        local tex = thumb and not atlas and thumb:GetTexture()
+        local tw, th = 0, 0
+        if thumb then tw, th = thumb:GetSize() end
         local track = bar:CreateTexture(nil, "BACKGROUND")
         track:SetHeight(4)
         track:SetPoint("LEFT", bar, "LEFT", 0, 0)
         track:SetPoint("RIGHT", bar, "RIGHT", 0, 0)
         track:SetColorTexture(1, 1, 1, 1)
-        local thumb = bar.GetThumbTexture and bar:GetThumbTexture()
         Skin.Paint(function(p)
             Tint(track, p.line, 1)
-            if thumb then
+            track:SetShown(not p.bronze)
+            for _, k in ipairs({ "Left", "Middle", "Right" }) do
+                local t = bar[k]
+                if type(t) == "table" and t.SetAlpha then t:SetAlpha(p.bronze and 1 or 0) end
+            end
+            if thumb and p.bronze and (atlas or tex) then
+                if atlas then thumb:SetAtlas(atlas) else thumb:SetTexture(tex) end
+                thumb:SetSize(tw > 0 and tw or 16, th > 0 and th or 16)
+                Tint(thumb, WHITE, 1)
+            elseif thumb then
                 thumb:SetTexture(p.contrast and (MEDIA .. "diamond") or "Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
                 thumb:SetSize(p.contrast and 16 or 28, p.contrast and 16 or 28)
                 Tint(thumb, p.contrast and p.title or WHITE, 1)

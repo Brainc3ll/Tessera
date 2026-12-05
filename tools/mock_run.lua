@@ -5172,6 +5172,24 @@ do
     if W.side.skinMode ~= "contrast" then print("STEP ERROR: workshop: high contrast does not reach the column") end
     ns.sv.highContrast = nil
     ns.Skin.Repaint()
+    -- heavy bronze window look (2.1): the frame and the game's own controls, then back to stone and metal
+    do
+        local oldTex = C_Texture
+        C_Texture = setmetatable({ GetAtlasInfo = function(a) return a:find("^heavybronze%-") and { width = 64, height = 64 } or nil end },
+            { __index = oldTex or {} })
+        ns.sv.windowLook = "bronze"
+        local okB, errB = pcall(ns.Skin.Repaint)
+        if not okB then print("STEP ERROR: bronze window look: " .. tostring(errB)) end
+        if not ns.Skin.Palette().bronze then print("STEP ERROR: bronze window look is not on") end
+        ns.sv.highContrast = true
+        ns.Skin.Repaint()
+        if ns.Skin.Palette().bronze then print("STEP ERROR: high contrast keeps the bronze look") end
+        ns.sv.highContrast = nil
+        ns.sv.windowLook = nil
+        C_Texture = oldTex
+        okB, errB = pcall(ns.Skin.Repaint)
+        if not okB or ns.Skin.Palette().bronze then print("STEP ERROR: stone and metal look does not come back " .. tostring(errB)) end
+    end
     g:Hide()
     -- a block's page, same style, only the size: This block writes the size and nothing else
     ns.db.blocks[lockKey].styleLocked = nil

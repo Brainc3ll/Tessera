@@ -58,8 +58,8 @@ ns.CHANGELOG = {
             { en = "Launchers and DataBroker share one page.",
               fr = "Les lanceurs et DataBroker partagent une page.",
               show = { page = "PAGE_BROKER", label = "ADD_LAUNCHER" } },
-            { en = "Window look: choose the game's heavy bronze frame for Tessera's windows.",
-              fr = "Look des fenêtres : choisis le cadre bronze massif du jeu pour les fenêtres de Tessera.",
+            { en = "Window look: pick the game's heavy bronze frame, buttons and sliders.",
+              fr = "Look des fenêtres : choisis le cadre, les boutons et les curseurs bronze massif du jeu.",
               show = { page = "PAGE_ACCESS", label = "WINDOW_LOOK" } },
             { en = "Separators have a box of their own, for one block and for every block.",
               fr = "Les séparateurs ont leur propre cadre, pour un bloc et pour tous les blocs.",
@@ -80,10 +80,10 @@ ns.CHANGELOG = {
             },
             { kind = "new",
               en = {
-                "Window look (Accessibility tab): stone and metal, or the game's heavy bronze frame around Tessera's windows.",
+                "Window look (Accessibility tab): stone and metal, or the game's heavy bronze frame with its own buttons, lists and sliders.",
               },
               fr = {
-                "Look des fenêtres (onglet Accessibilité) : pierre et métal, ou le cadre bronze massif du jeu autour des fenêtres de Tessera.",
+                "Look des fenêtres (onglet Accessibilité) : pierre et métal, ou le cadre bronze massif du jeu avec ses boutons, listes et curseurs.",
               },
             },
             { kind = "improved",

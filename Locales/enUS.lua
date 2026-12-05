@@ -1483,6 +1483,7 @@ return {
     BOX_LEVELS = "Level colors and progress bar",
     BOX_ALERTS = "Alerts and thresholds",
     RESET_BOX = "Reset",
+    TIP_BOX_FOLD = "Click the title to fold or unfold this box. Tessera remembers it.",
     TIP_RESET_BOX = "Puts the settings of this box back to their default values. Tessera asks you first.",
     RESET_BOX_CONFIRM = "Reset the settings of \"%s\"?",
     QUESTS_SORT = "Sort quests",
@@ -1647,6 +1648,7 @@ return {
     HELP_SHORT_3 = "- You set up each block in the Blocks and groups tab; the look of all blocks in the Style and groups tab; moving, screen edges and blocks in front of or behind Blizzard's frames in the Placement tab; ready-made layouts in the Layouts tab.",
     HELP_SHORT_4 = "- A block lost off screen: Placement tab, \"Bring blocks back on screen\". A problem: /tessera bug.",
     HELP_SHORT_8 = "- This window: search a setting at the top; point at a setting to read its explanation on the right; the arrow next to the cross folds the window; Shift + mouse wheel changes its size.",
+    HELP_SHORT_9 = "- Boxes with a + or - sign by their title (the block tabs, Style and groups, Placement) fold when you click the title. Tessera remembers which ones you folded; a search result opens its box.",
     HELP_SHORT_7 = "- To see every block at once: \"Demo mode\" (below the topics, or /tessera demo). Your layout comes back when you leave it.",
     HELP_SHORT_5 = "Pick a topic on the left for the details, or click \"Quick tour\" below the topics.",
     HELP_T_USE = "Using blocks",
@@ -1862,7 +1864,7 @@ ns.L = BuildEnglish()
 -- Help topics in display order (Options.lua joins the lines). One key per line, so a
 -- change to one line only asks translators to redo that line.
 ns.HELP_LAYOUT = {
-    { title = "HELP_T_SHORT", lines = { "HELP_SHORT_1", "HELP_SHORT_6", "HELP_SHORT_2", "HELP_SHORT_3", "HELP_SHORT_4", "HELP_SHORT_8", "", "HELP_SHORT_7", "HELP_SHORT_5" } },
+    { title = "HELP_T_SHORT", lines = { "HELP_SHORT_1", "HELP_SHORT_6", "HELP_SHORT_2", "HELP_SHORT_3", "HELP_SHORT_4", "HELP_SHORT_8", "HELP_SHORT_9", "", "HELP_SHORT_7", "HELP_SHORT_5" } },
     { title = "HELP_T_USE", lines = { "HELP_USE_1", "HELP_USE_2", "HELP_USE_3", "HELP_USE_4", "HELP_USE_9", "HELP_USE_5", "HELP_USE_6", "", "HELP_USE_7", "", "HELP_USE_8" } },
     { title = "HELP_T_FOREVER", lines = { "HELP_FOREVER_1", "HELP_FOREVER_2", "HELP_FOREVER_3", "HELP_FOREVER_4", "HELP_FOREVER_5", "HELP_FOREVER_6", "HELP_FOREVER_10", "HELP_FOREVER_11", "HELP_FOREVER_12", "HELP_FOREVER_7", "HELP_FOREVER_8" } },
     { title = "HELP_T_PLACE", lines = { "HELP_PLACE_1", "HELP_PLACE_2", "HELP_PLACE_3", "HELP_PLACE_4", "", "HELP_PLACE_18", "HELP_PLACE_5", "HELP_PLACE_15", "HELP_PLACE_6", "HELP_PLACE_16", "HELP_PLACE_7", "HELP_PLACE_20", "HELP_PLACE_21", "HELP_PLACE_22", "HELP_PLACE_23", "HELP_PLACE_24", "HELP_PLACE_8", "HELP_PLACE_9", "HELP_PLACE_10", "HELP_PLACE_11", "HELP_PLACE_19", "HELP_PLACE_12", "HELP_PLACE_17", "HELP_PLACE_13", "HELP_PLACE_14" } },

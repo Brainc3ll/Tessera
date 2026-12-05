@@ -88,6 +88,22 @@ ns.CHANGELOG = {
                     "Look des fenêtres (onglet Général) rend la pierre et le métal.",
               },
             },
+            { kind = "new",
+              en = {
+                "Fold a box with a click on its title (block tabs, Style and groups, Placement). Tessera remembers it.",
+              },
+              fr = {
+                "Replie un encadré d'un clic sur son titre (onglets des blocs, Style et groupes, Placement). Tessera s'en souvient.",
+              },
+            },
+            { kind = "improved",
+              en = {
+                "Short lists in block settings get arrows too. A click still opens the list.",
+              },
+              fr = {
+                "Les listes courtes des réglages de bloc ont aussi des flèches. Un clic ouvre toujours la liste.",
+              },
+            },
             { kind = "improved",
               en = {
                 "The buttons in the Volume and Whispers lists follow the window look too.",

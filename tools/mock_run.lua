@@ -5172,6 +5172,24 @@ do
     if W.side.skinMode ~= "contrast" then print("STEP ERROR: workshop: high contrast does not reach the column") end
     ns.sv.highContrast = nil
     ns.Skin.Repaint()
+    -- folding a box (2.1): a click on the title hides its rows, keeps the choice, and unfolds again
+    do
+        local box
+        for _, w in ipairs(ns.optionWidgets or {}) do
+            if w.box and w.box.fold and w.box.SetFolded and w.frame and w.frame ~= w.box.head and w.frame:IsShown() then box = w.box break end
+        end
+        if not box then print("STEP ERROR: no box that folds is on screen") else
+            box.SetFolded(true)
+            local hidden = 0
+            for _, w in ipairs(box.rows) do if w.boxHidden then hidden = hidden + 1 end end
+            if hidden == 0 then print("STEP ERROR: a folded box keeps its rows") end
+            if not (ns.sv.boxFold and ns.sv.boxFold[box.foldKey]) then print("STEP ERROR: the fold is not kept") end
+            if not box.head:IsShown() then print("STEP ERROR: a folded box loses its title") end
+            box.SetFolded(false)
+            for _, w in ipairs(box.rows) do if w.boxHidden then print("STEP ERROR: an unfolded box keeps a row hidden") break end end
+            if ns.sv.boxFold and ns.sv.boxFold[box.foldKey] then print("STEP ERROR: the unfold is not kept") end
+        end
+    end
     -- heavy bronze window look (2.1): the frame and the game's own controls, then back to stone and metal
     do
         local oldTex = C_Texture

@@ -270,6 +270,13 @@ local function NewBox(flow, title, opts)
         box.frame:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
     end
     box.framed = title ~= nil
+    -- (2.1) a box of a page that folds: a click on its title folds or unfolds it; the choice is kept
+    box.fold = title ~= nil and flow.fold and true or false
+    if box.fold then
+        ns.sv.boxFold = ns.sv.boxFold or {}
+        box.foldKey = tostring(content.pageIndex or 0) .. ":" .. tostring(content.subIndex or content.tabName or "") .. ":" .. title
+        box.collapsed = ns.sv.boxFold[box.foldKey] and true or false
+    end
     if title then
         local head = CreateFrame("Frame", nil, content)
         head:SetSize(INNER_W, 22)
@@ -280,6 +287,32 @@ local function NewBox(flow, title, opts)
         fs:SetText(title)
         box.titleFS, box.head = fs, head
         head.isHeader, head.headerText = true, title
+        if box.fold then
+            -- a sign (minus: open, plus: folded) and the whole title is the button
+            local sign = head:CreateTexture(nil, "OVERLAY")
+            sign:SetSize(16, 16)
+            sign:SetPoint("TOPLEFT", head, "TOPLEFT", 0, -6)
+            fs:ClearAllPoints()
+            fs:SetPoint("TOPLEFT", head, "TOPLEFT", 22, -7)
+            local function Paint()
+                sign:SetTexture("Interface\\Buttons\\UI-" .. (box.collapsed and "Plus" or "Minus") .. "Button-Up")
+            end
+            box.SetFolded = function(v)
+                v = v and true or false
+                if box.collapsed == v then return end
+                box.collapsed = v
+                ns.sv.boxFold[box.foldKey] = v or nil
+                Paint()
+                flow.Reflow()
+            end
+            Paint()
+            head:EnableMouse(true)
+            head:SetScript("OnMouseUp", function(_, button)
+                if button == "LeftButton" then box.SetFolded(not box.collapsed) end
+            end)
+            head.Activate = function() box.SetFolded(not box.collapsed) end
+            AttachTip(head, title, L.TIP_BOX_FOLD)
+        end
         if opts.reset then
             local b = CreateFrame("Button", nil, head)
             b.label = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -294,9 +327,9 @@ local function NewBox(flow, title, opts)
             b.Activate = function(self) if self:IsEnabled() then self:Click() end end
             AttachTip(b, L.RESET_BOX, L.TIP_RESET_BOX)
             box.reset = b
-            fs:SetWidth(INNER_W - b:GetWidth() - 8)
+            fs:SetWidth(INNER_W - b:GetWidth() - 8 - (box.fold and 22 or 0))
         else
-            fs:SetWidth(INNER_W)
+            fs:SetWidth(INNER_W - (box.fold and 22 or 0))
         end
         -- (tools/mock_run.lua: the title takes its place among the rows, nothing overlaps it)
         ns.optionWidgets = ns.optionWidgets or {}
@@ -367,6 +400,14 @@ local function NewFlow(content)
                 if box.head then box.head:Hide() end
                 box.top = nil
             else
+                -- folded: only the title stays
+                if box.fold and box.collapsed then
+                    for _, w in ipairs(shown) do
+                        w.boxHidden = true
+                        SetRowShown(w, false)
+                    end
+                    shown = {}
+                end
                 local top = y
                 box.top = top
                 if box.head then
@@ -443,6 +484,7 @@ end
 
 -- Scrolls a page to a box (after the next frame: positions are known then)
 local function ScrollToBox(content, box)
+    if box and box.collapsed and box.SetFolded then box.SetFolded(false) end -- a folded box opens when something points at it
     C_Timer.After(0, function()
         local scroll = content.scroll
         if not (scroll and scroll.SetVerticalScroll) then return end

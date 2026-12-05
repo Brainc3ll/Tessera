@@ -72,6 +72,7 @@ end
 local function BuildPlacePage(page)
     local F, D
     page, F, D = NewPage(page)
+    F.fold = true -- (2.1) its boxes fold
 
     local move = F.Box(L.SECTION_MOVE, { reset = true })
     move.Add(CreateCheck(page, L.LOCKED,
@@ -726,6 +727,7 @@ end
 local function BuildLookPage(page)
     page = ScrollArea(page, 16)
     local F = NewFlow(page)
+    F.fold = true -- (2.1) its boxes fold
 
     -- style
     local theme = F.Box(L.SECTION_THEME, { reset = true })

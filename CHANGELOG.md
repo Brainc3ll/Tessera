@@ -11,6 +11,14 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 - Windows look like the game: a heavy bronze frame with the game's own buttons, lists and sliders. Window look (General tab) brings back stone and metal.
 
+### New
+
+- Fold a box with a click on its title (block tabs, Style and groups, Placement). Tessera remembers it.
+
+### Improvements
+
+- Short lists in block settings get arrows too. A click still opens the list.
+
 ### Improvements
 
 - The buttons in the Volume and Whispers lists follow the window look too.

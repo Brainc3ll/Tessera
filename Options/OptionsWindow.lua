@@ -409,6 +409,7 @@ function ns.GoToOption(r, showPage)
     -- the tab the setting is in (Blocks: Content, Appearance, Behaviour; DataBroker: its parts)
     if r.page == PAGE_BROKER and r.sub and ns.ShowBrokerSub then ns.ShowBrokerSub(r.sub) end
     if r.page == PAGE_BLOCKS and r.sub and ns.ShowBlockTab then ns.ShowBlockTab(r.sub) end
+    if r.box and r.box.collapsed and r.box.SetFolded then r.box.SetFolded(false) end -- (2.1) the setting is in a folded box
     ns:RefreshOptions()
     ns:ShowOptionHelp(r.label, r.tip)
     -- positions are known on the next frame

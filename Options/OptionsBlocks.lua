@@ -501,6 +501,7 @@ local function BuildBlockPage(page)
         local sub = ScrollArea(body)
         sub.tabName = names[i]
         bodies[i], flows[i] = body, NewFlow(sub)
+        flows[i].fold = true -- (2.1) the boxes of a block's tabs fold
     end
     local C, A, D, B = flows[1], flows[2], flows[3], flows[4]
     local c, a, d, b = C.content, A.content, D.content, B.content

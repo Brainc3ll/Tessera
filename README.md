@@ -214,6 +214,7 @@ Help tab inside the game explains everything.
   use LibSharedMedia can pick them too.
 - Share only a style or only a layout as text; the import lists what is missing on your computer
   (other addons' blocks, media, WoW Forever blocks) before applying anything.
+- Foldable boxes: click a box title (block tabs, Style and groups, Placement) to fold it; Tessera remembers it.
 - Window look (General tab): the game's heavy bronze frame with its own buttons, lists and sliders by default, or stone and metal.
 - Tooltips your way: bigger or smaller, with or without blank lines between their parts, or only while holding Alt (Tooltips tab).
 - A quick tour on first launch (again from the Help tab), where the ready-made layouts can be

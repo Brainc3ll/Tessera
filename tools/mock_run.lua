@@ -4466,6 +4466,51 @@ for _, step in ipairs({
         local missing = ns.TextWidth(fs, text)
         if missing < alone + 24 then print("STEP ERROR: coin width: the game ignores the icons, Tessera measured " .. tostring(missing)) end
     end,
+    -- the Gold tooltip's amounts in columns (5/12): "1" is narrower than the other digits and some
+    -- amounts have no gold, yet the coins stand under each other (a fake font: "1" 3 px, other
+    -- characters 6 px, an inline texture as wide as it says)
+    function()
+        local fs = { SetText = function(self, t) self.t = t end }
+        function fs:GetStringWidth()
+            local w = 0
+            local plain = self.t:gsub("|T[^|]*|t", function(tex)
+                local _, width = tex:match("^|T[^:]*:(%d+):(%d+)")
+                w = w + (tonumber(width) or 0)
+                return ""
+            end):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+            for ch in plain:gmatch(".") do w = w + (ch == "1" and 3 or 6) end
+            return w
+        end
+        local rows = { { money = 0, signed = true }, { money = 11158, signed = true }, { money = 3873, signed = true },
+            { money = -2007, signed = true }, { money = 1122087 }, { money = 21700 } }
+        local texts = ns.MoneyColumns(rows, nil, fs)
+        -- the right edge of every coin, measured from the right of the text
+        local function Coins(text)
+            local edges, total = {}, (function() fs:SetText(text) return fs:GetStringWidth() end)()
+            local pos = 0
+            text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+            for piece in text:gmatch("[^|]*|T[^|]*|t") do
+                fs:SetText(piece) pos = pos + fs:GetStringWidth()
+                local coin = piece:match("UI%-(%a+)Icon")
+                if coin then edges[coin] = total - pos end
+            end
+            return edges
+        end
+        local want
+        for i, text in ipairs(texts) do
+            local e = Coins(text)
+            want = want or {}
+            for coin, x in pairs(e) do
+                if want[coin] and math.abs(want[coin] - x) > 0.5 then
+                    print(("STEP ERROR: gold columns: %s coin of amount %d at %s, others at %s"):format(coin, i, x, want[coin]))
+                end
+                want[coin] = want[coin] or x
+            end
+        end
+        -- signed amounts start with their sign in the same column, so they are all as wide
+        fs:SetText(texts[1]) local w1 = fs:GetStringWidth()
+        for i = 2, 4 do fs:SetText(texts[i]) if math.abs(fs:GetStringWidth() - w1) > 0.5 then print("STEP ERROR: gold columns: signed amount " .. i .. " not as wide") end end
+    end,
     -- after a font change the game can still measure with the previous font for a moment:
     -- every block is measured again later (14/11, blocks stayed too narrow, so looked empty)
     function()

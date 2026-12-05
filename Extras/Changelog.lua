@@ -54,10 +54,14 @@ ns.CHANGELOG = {
               en = {
                 "Blocks with coin icons (Gold, repair and junk amounts) are no longer too wide: the icons were counted twice, so the"
                     .. " text sat shifted inside the block.",
+                "The Gold tooltip lines up its amounts: gold under gold, silver under silver, copper under copper, with the + and -"
+                    .. " signs in one column.",
               },
               fr = {
                 "Les blocs avec des pièces (Or, coûts de réparation et de déchets) ne sont plus trop larges : les pièces étaient"
                     .. " comptées deux fois, et le texte se retrouvait décalé dans le bloc.",
+                "L'infobulle Or aligne ses montants : or sous or, argent sous argent, cuivre sous cuivre, et les signes + et -"
+                    .. " dans une même colonne.",
               },
             },
         },

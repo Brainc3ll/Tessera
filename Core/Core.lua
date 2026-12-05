@@ -4028,6 +4028,18 @@ local function ShowButtonTooltip(owner, draggable)
     GameTooltip:Show()
 end
 
+-- Tessera's own button as a launcher block (2.1): a data object the launcher blocks read like any other
+ns.TesseraLauncherObject = {
+    icon = "Interface\\AddOns\\Tessera\\Media\\Icon.png",
+    label = "Tessera",
+    OnClick = function(_, button) ButtonClick(button) end,
+    OnTooltipShow = function(tip)
+        tip:AddLine("Tessera", 1, 0.82, 0)
+        tip:AddLine(L.MINIMAP_TT_LEFT, 1, 1, 1)
+        tip:AddLine(ns:IsLocked() and L.MINIMAP_TT_RIGHT_UNLOCK or L.MINIMAP_TT_RIGHT_LOCK, 1, 1, 1)
+    end,
+}
+
 local function CreateMinimapButton()
     local b = CreateFrame("Button", "TesseraMinimapButton", Minimap)
     b:SetSize(31, 31)

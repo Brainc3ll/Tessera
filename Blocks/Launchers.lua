@@ -8,6 +8,7 @@ local L = ns.L
 --   "libdbicon"   standard minimap buttons (LibDBIcon), read through their data object
 --   "frame"       other buttons placed on the minimap, used as they are
 --   "compartment" entries in Blizzard's addon compartment (the minimap addon menu)
+--   "tessera"     Tessera's own button (opens the options)
 -- Launchers store only the source name and look it up again each time (see Resolve),
 -- because the original buttons may be created late or disappear when an addon is disabled.
 
@@ -128,6 +129,9 @@ function ns:GetLauncherSources()
     end
 
     table.sort(list, function(a, b) return a.label:lower() < b.label:lower() end)
+    -- Tessera's own button (2.1), first in the list: a block that opens the options
+    Add("tessera", "tessera", "Tessera")
+    table.insert(list, 1, table.remove(list))
     return list
 end
 
@@ -162,6 +166,8 @@ local function Resolve(cfg)
         local lib = LibDBIcon()
         local button = lib and lib:GetMinimapButton(l.source)
         return button, button and button.dataObject
+    elseif l.kind == "tessera" then
+        return nil, ns.TesseraLauncherObject
     elseif l.kind == "frame" then
         -- only real minimap buttons of other addons (an imported profile could name anything)
         local frame = type(l.source) == "string" and _G[l.source]

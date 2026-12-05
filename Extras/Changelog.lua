@@ -86,8 +86,8 @@ ns.CHANGELOG = {
                 "A block's page has four tabs: Content, Style (style, size, text), Frame (background, icon, border, separators, opacity, layer)"
                     .. " and Behaviour (when it shows, hover, clicks, alerts, threshold colors, progress bar).",
                 "Separators: on or off, and their shape, sit in one Separators box on a block's Frame tab and on the Style and groups page for every block.",
-                "Launchers moved into the Launchers and DataBroker page, as its first part. The parts are named Launchers,"
-                    .. " DataBroker blocks and DataBroker sharing.",
+                "Launchers (minimap buttons as blocks) offer Tessera's own button. They moved into the Launchers and DataBroker page,"
+                    .. " as its first part. The parts are named Launchers, DataBroker blocks and DataBroker sharing.",
                 "Profiles and sharing: exporting a profile, a style or a layout, and the Import button, sit in one box.",
                 "Search, Show me and the help follow the new places.",
               },
@@ -103,7 +103,8 @@ ns.CHANGELOG = {
                     .. " et Comportement (quand il s'affiche, survol, clics, alertes, couleurs de seuil, barre de progression).",
                 "Séparateurs : l'allumage et la forme sont réunis dans un cadre Séparateurs, dans l'onglet Cadre d'un bloc et sur"
                     .. " la page Style et groupes pour tous les blocs.",
-                "Les lanceurs sont passés dans la page Lanceurs et DataBroker, comme première partie. Les parties s'appellent"
+                "Les lanceurs (boutons de la minicarte en blocs) proposent le bouton de Tessera. Ils sont passés dans la page Lanceurs et DataBroker,"
+                    .. " comme première partie. Les parties s'appellent"
                     .. " Lanceurs, Blocs DataBroker et Partage DataBroker.",
                 "Profils et partage : l'export d'un profil, d'un style ou d'une disposition, et le bouton Importer, sont dans un seul cadre.",
                 "La recherche, Montre-moi et l'aide suivent les nouveaux emplacements.",

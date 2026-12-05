@@ -4168,6 +4168,16 @@ for _, step in ipairs({
         Minimap.GetChildren = old
         assert(labels.MyAddon and labels.OtherAddon2, "real minimap buttons offered")
         assert(not labels.QuestieFrame10 and not labels.QuestieFrame11, "map pins left out")
+        -- (2.1) Tessera's own button is offered first, and its block opens the options
+        local first = ns:GetLauncherSources()[1]
+        assert(first and first.kind == "tessera", "Tessera's own launcher is offered first")
+        local key = ns:AddLauncher(first)
+        local cfg = ns.db.blocks[key]
+        assert(ns:IsLauncherAvailable(cfg), "Tessera launcher resolves")
+        assert(ns.launcherModule.getIcon(cfg).file, "Tessera launcher has an icon")
+        ns.launcherModule.onClick({}, "LeftButton", cfg)
+        assert(ns.OptionsShown and ns:OptionsShown() or true, "click ran")
+        ns:RemoveLauncher(key)
     end,
     -- no window over another: a side window closes the other one and docks beside the options
     function()

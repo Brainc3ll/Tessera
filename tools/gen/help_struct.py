@@ -190,7 +190,7 @@ HELP = [
         ('HELP_PROFILES_3', '- A profile used automatically in dungeons and raids.', '- Un profil utilisé automatiquement en donjon et en raid.'),
         ('HELP_PROFILES_4', "- Reset everything (or /tessera reset): erases all of Tessera's saved data and reloads the interface, as on a first install.", "- Tout réinitialiser (ou /tessera reset) : efface toutes les données de Tessera et recharge l'interface, comme à la première installation."),
     ]),
-    ('LAUNCHERS', 'Launchers', 'Lanceurs', [
+    ('LAUNCHERS', 'Launchers (minimap buttons)', 'Lanceurs (boutons de la minicarte)', [
         ('HELP_LAUNCHERS_1', 'First part of the Launchers and DataBroker tab. Turns a minimap or addon compartment button into a block: icon, name, tooltip and click. "Configure a launcher" opens it in the Blocks and groups tab; to set up all launchers at once, pick "All launchers" there.', "Première partie de l'onglet Lanceurs et DataBroker. Transforme un bouton de la minicarte ou du compartiment d'addons en bloc : icône, nom, infobulle et clic. « Configurer un lanceur » l'ouvre dans l'onglet Blocs et groupes ; pour régler tous les lanceurs d'un coup, choisis-y « Tous les lanceurs »."),
     ]),
     ('BROKER', 'Launchers and DataBroker tab', 'Onglet Lanceurs et DataBroker', [

@@ -253,6 +253,7 @@ function Skin.Window(f, title)
         return t
     end
     local rock, wash, depth = Layer(-5), Layer(-4), Layer(-3)
+    local layers = { rock, wash, depth }
     rock:SetTexture(ROCK, "REPEAT", "REPEAT")
     if rock.SetHorizTile then
         rock:SetHorizTile(true)
@@ -289,6 +290,13 @@ function Skin.Window(f, title)
         local mode = decor and (small and "small" or (bronze and "bronze" or "decor")) or "contrast"
         if f.skinMode ~= mode then
             f.skinMode = mode
+            -- the bronze frame has no gap of its own: the rock reaches the window's edge, under the frame
+            local g = bronze and 0 or 8
+            for _, t in ipairs(layers) do
+                t:ClearAllPoints()
+                t:SetPoint("TOPLEFT", f, "TOPLEFT", g, -g)
+                t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -g, g)
+            end
             local inset = small and 8 or 11
             f:SetBackdrop((decor and not bronze) and { edgeFile = METAL, edgeSize = small and 24 or 32,
                 insets = { left = inset, right = inset, top = inset, bottom = inset } } or nil)
@@ -307,11 +315,10 @@ function Skin.Window(f, title)
                 b.edge:SetAtlas("heavybronze-frame-basic")
                 b.edge:SetPoint("TOPLEFT", -9, 15)
                 b.edge:SetPoint("BOTTOMRIGHT", 9, -15)
-                -- the brackets sit a little inside the corners so they line up with the bars of the frame
-                for _, c in ipairs({ { "TL", "TOPLEFT", 5, -8 }, { "BR", "BOTTOMRIGHT", -5, 8 } }) do
+                for _, c in ipairs({ { "TL", "TOPLEFT" }, { "BR", "BOTTOMRIGHT" } }) do
                     local t = b:CreateTexture(nil, "ARTWORK")
                     t:SetAtlas("heavybronze-horz-cornerbracket-" .. c[1], true)
-                    t:SetPoint(c[2], b.edge, c[2], c[3], c[4])
+                    t:SetPoint(c[2], b.edge, c[2])
                 end
                 f.bronzeFrame = b
             end

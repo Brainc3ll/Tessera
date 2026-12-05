@@ -177,12 +177,27 @@ local function NewRow(spec)
         -- (2.1) the list sits between two arrows, as every other list; a click on it still opens it
         local holder = CreateFrame("Frame", nil, r)
         holder:SetHeight(26)
-        local back, forward = Skin.ArrowButton(holder, false), Skin.ArrowButton(holder, true)
-        back:SetPoint("LEFT", holder, "LEFT", 0, 0)
-        forward:SetPoint("RIGHT", holder, "RIGHT", 0, 0)
-        local dd = Skin.Dropdown(CreateFrame("DropdownButton", nil, holder, "WowStyle1DropdownTemplate"))
-        dd:SetPoint("LEFT", back, "RIGHT", 4, 0)
-        dd:SetPoint("RIGHT", forward, "LEFT", -4, 0)
+        -- (2.1) the very list of the options (the game's list with its arrows); a client without it
+        -- gets our own arrows
+        local back, forward, dd
+        local arrows = Tools.TryArrows(holder)
+        if arrows then
+            arrows:SetHeight(30)
+            arrows:SetPoint("LEFT", holder, "LEFT", 0, 0)
+            if arrows.Label then arrows.Label:Hide() end
+            dd = Skin.Dropdown(arrows.Dropdown)
+            holder:SetScript("OnSizeChanged", function(_, width)
+                arrows:SetWidth(width - 10)
+                dd:SetWidth(width - 70)
+            end)
+        else
+            back, forward = Skin.ArrowButton(holder, false), Skin.ArrowButton(holder, true)
+            back:SetPoint("LEFT", holder, "LEFT", 0, 0)
+            forward:SetPoint("RIGHT", holder, "RIGHT", 0, 0)
+            dd = Skin.Dropdown(CreateFrame("DropdownButton", nil, holder, "WowStyle1DropdownTemplate"))
+            dd:SetPoint("LEFT", back, "RIGHT", 4, 0)
+            dd:SetPoint("RIGHT", forward, "LEFT", -4, 0)
+        end
         dd:SetupMenu(function(_, root)
             if root.SetScrollMode then root:SetScrollMode(400) end
             for _, opt in ipairs(Choices(spec)) do
@@ -192,9 +207,15 @@ local function NewRow(spec)
             end
         end)
         r.control = holder
-        r.Refresh = function() dd:GenerateMenu() end
-        back:SetScript("OnClick", function() r.Step(-1) end)
-        forward:SetScript("OnClick", function() r.Step(1) end)
+        if arrows then Tools.ConnectArrows(holder, dd, arrows, false) end
+        r.Refresh = function()
+            dd:GenerateMenu()
+            if dd.tesseraSync then dd.tesseraSync() end
+        end
+        if back then
+            back:SetScript("OnClick", function() r.Step(-1) end)
+            forward:SetScript("OnClick", function() r.Step(1) end)
+        end
         r.Step = function(dir)
             local list = spec.choices()
             local now, at = Read(field), 0

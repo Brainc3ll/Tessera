@@ -765,6 +765,7 @@ Tools.CreateButton = CreateButton
 Tools.CreateCheck = CreateCheck
 Tools.CreateColor = CreateColor
 Tools.CreateDropdown = CreateDropdown
+Tools.TryArrows, Tools.ConnectArrows = TryArrows, ConnectArrows -- (the style workshop builds its lists the same way)
 Tools.CreateEditBox = CreateEditBox
 Tools.CreateHeader = CreateHeader
 Tools.CreateNote = CreateNote

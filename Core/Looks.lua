@@ -211,6 +211,8 @@ local function TintColor(cfg)
     return c.r or 1, c.g or 1, c.b or 1
 end
 
+ns.TextTint = TintColor -- (the color of a block's text: Core/DrawnIcons.lua)
+
 function ns.HideHDIcon(f)
     if not f.hdIcon then return end
     f.hdIcon:Hide()

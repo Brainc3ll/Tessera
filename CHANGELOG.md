@@ -15,6 +15,10 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 - Fold a box with a click on its title (block tabs, Style and groups, Placement). Tessera remembers it.
 
+### New
+
+- Icons for every block, drawn by Tessera: simple line drawings in the text's color or in white, or in color, one per category. Pick them for all blocks or for one (Icons setting).
+
 ### Improvements
 
 - Every list has arrows, in block settings too. A click still opens the list.

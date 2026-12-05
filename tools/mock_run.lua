@@ -3037,6 +3037,39 @@ for _, step in ipairs({
         assert(not f.barThin and not f.barTrack:IsShown(), "band again")
         ns.db.blocks.bags.progressBar = false
     end,
+    -- Tessera's own icons (2.1): Usual, Simple (text color or white), Color; a block without a drawing
+    -- keeps its usual icon; every block that has a drawing has its file
+    function()
+        local cfg = ns.db.blocks.gold
+        cfg.enabled, cfg.showIcon, cfg.iconShape = true, true, "none"
+        local f = ns.frames.gold
+        local function Icon()
+            ns:ApplyStyle("gold")
+            ns:UpdateBlock("gold")
+            return tostring(f.icon:GetTexture())
+        end
+        cfg.iconSet = "classic"
+        assert(not Icon():find("Media\\Icons", 1, true), "usual icon by default")
+        cfg.iconSet = "color"
+        assert(Icon():find("Media\\Icons\\gold.tga", 1, true), "drawn icon in color")
+        local file, r = ns.DrawnIcon("gold", cfg)
+        assert(file and r > 0.9, "the color of the category")
+        cfg.iconSet = "lineWhite"
+        local _, wr, wg, wb = ns.DrawnIcon("gold", cfg)
+        assert(wr == 1 and wg == 1 and wb == 1, "white drawing")
+        cfg.iconSet = "line"
+        assert(ns.DrawnIcon("gold", cfg), "drawing in the text color")
+        assert(ns.DrawnIcon("noSuchBlock", cfg) == nil, "no drawing: the usual icon")
+        for key in pairs(ns.DRAWN_ICON_CATEGORY) do
+            local fh = io.open("Media/Icons/" .. key .. ".tga", "rb")
+            assert(fh, "drawn icon file missing: " .. key)
+            fh:close()
+        end
+        for _, key in ipairs(ns.MODULE_ORDER) do
+            if not ns.DRAWN_ICON_CATEGORY[key] then print("STEP NOTE: no drawn icon for block " .. key) end
+        end
+        cfg.iconSet = "classic"
+    end,
     -- HD icons (2.0.0): the game's drawing in a ring over the block's icon, which stays in
     -- place; a block without a drawing, or a client without the atlas, keeps its usual icon
     function()
@@ -5091,7 +5124,7 @@ do
     if W.Value("font", "hdRune", "hdRune") ~= want.font then print("STEP ERROR: workshop: the column does not show Blue rune's font") end
     if W.Value("hoverGlow", "hdRune", "hdRune") ~= true then print("STEP ERROR: workshop: Blue rune's effects are not offered") end
     if not Row("edgeShape").shown then print("STEP ERROR: workshop: no Corners for a rounded border") end
-    if Row("iconSet").shown ~= (ns.HD_ICONS_ON and true or false) then print("STEP ERROR: workshop: Icons row shown while HD icons are off") end
+    if not Row("iconSet").shown then print("STEP ERROR: workshop: no Icons row") end
     Mark("blizzard")
     if Row("edgeShape").shown then print("STEP ERROR: workshop: Corners shown without a rounded border") end
     Mark("hdRune")

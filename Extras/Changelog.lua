@@ -58,6 +58,9 @@ ns.CHANGELOG = {
             { en = "Launchers and DataBroker share one page.",
               fr = "Les lanceurs et DataBroker partagent une page.",
               show = { page = "PAGE_BROKER", label = "ADD_LAUNCHER" } },
+            { en = "Icons for every block: simple lines, or color.",
+              fr = "Des icônes pour chaque bloc : au trait, ou en couleur.",
+              show = { page = "PAGE_BLOCKS", label = "ICON_SET" } },
             { en = "Windows now wear the game's heavy bronze frame. Window look brings stone and metal back.",
               fr = "Les fenêtres prennent le cadre bronze massif du jeu. Look des fenêtres rend la pierre et le métal.",
               show = { page = "PAGE_GENERAL", label = "WINDOW_LOOK" } },
@@ -94,6 +97,16 @@ ns.CHANGELOG = {
               },
               fr = {
                 "Replie un encadré d'un clic sur son titre (onglets des blocs, Style et groupes, Placement). Tessera s'en souvient.",
+              },
+            },
+            { kind = "new",
+              en = {
+                "Icons for every block, drawn by Tessera: simple line drawings in the text's color or in white, " ..
+                    "or in color, one per category. Pick them for all blocks or for one (Icons setting).",
+              },
+              fr = {
+                "Des icônes dessinées par Tessera pour chaque bloc : au trait, dans la couleur du texte ou en blanc, " ..
+                    "ou en couleur, une par catégorie. Choisis-les pour tous les blocs ou pour un seul (réglage Icônes).",
               },
             },
             { kind = "improved",

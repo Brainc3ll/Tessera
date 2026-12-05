@@ -16,11 +16,17 @@ local function EdgeChoices()
     return { { key = "round", name = L.EDGE_SHAPE_ROUND }, { key = "pixel", name = L.EDGE_SHAPE_PIXEL } }
 end
 local function IconChoices()
-    return {
+    local list = {
         { key = "classic", name = L.ICON_SET_CLASSIC },
-        { key = "hd", name = L.ICON_SET_HD },
-        { key = "hdTint", name = L.ICON_SET_HD_TINT },
+        { key = "line", name = L.ICON_SET_LINE },
+        { key = "lineWhite", name = L.ICON_SET_LINE_WHITE },
+        { key = "color", name = L.ICON_SET_COLOR },
     }
+    if ns.HD_ICONS_ON then -- (off since 27/11: the game's own drawings)
+        list[#list + 1] = { key = "hd", name = L.ICON_SET_HD }
+        list[#list + 1] = { key = "hdTint", name = L.ICON_SET_HD_TINT }
+    end
+    return list
 end
 -- separators (27/11): the line, or an ornament in its place, for any style
 function ns.SeparatorChoices()
@@ -43,7 +49,7 @@ local function AnyHDBorder()
     end
     return false
 end
-local function HDIcons() return ns.HD_ICONS_ON end
+local function HDIcons() return true end -- (2.1) the Icons setting is back: Tessera's own drawings
 -- (27/11) the shape of the separators only matters when they are on; the shape and the color
 -- of the glow when it is on
 local function Separators(cfg) return cfg ~= nil and cfg.separators and true or false end

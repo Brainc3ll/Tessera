@@ -895,6 +895,14 @@ function ns:StyleIcon(f, cfg)
     end
     ns.HideHDIcon(f)
     if tex.SetDesaturated then tex:SetDesaturated((cfg.iconDesaturate or cfg.monochrome) and true or false) end
+    -- Tessera's own drawing (Core/DrawnIcons.lua): a white line icon the game tints; no drawing: the usual icon
+    local drawn, dr, dg, db = ns.DrawnIcon(f.key, cfg)
+    if drawn then
+        tex:SetTexture(drawn)
+        tex:SetTexCoord(0, 1, 0, 1)
+        tex:SetVertexColor(dr, dg, db)
+        if tex.SetDesaturated then tex:SetDesaturated(false) end
+    end
     -- crop the icon's own edge when it gets a frame (only if it is not cropped already)
     if shape ~= "none" and tex.GetTexCoord then
         local l, t, _, _, _, _, r, b = tex:GetTexCoord()

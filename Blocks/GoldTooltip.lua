@@ -29,9 +29,9 @@ local function Coin(icon)
     return ("|T%s:12:12|t"):format(icon)
 end
 
--- One amount (copper, never negative) as the player wants it: coins or letters, and how precise.
+-- One amount (copper, never negative) as its parts, as precise as the player wants: { n, kind }.
 -- A coin smaller than the precision is dropped only when a bigger coin is there to show.
-local function Amount(copper, cfg)
+local function Parts(copper, cfg)
     local gold, silver, rest = math.floor(copper / 10000), math.floor(copper % 10000 / 100), copper % 100
     local precision = cfg and cfg.goldTipPrecision or "full"
     if precision == "gold" and gold > 0 then
@@ -41,28 +41,159 @@ local function Amount(copper, cfg)
         if silver == 100 then gold, silver = gold + 1, 0 end
         rest = nil
     end
-    local letters = cfg and cfg.goldTipCoins == "letters"
     local parts = {}
-    local function Add(n, icon, letter)
-        if letters then
-            parts[#parts + 1] = n .. letter
-        else
-            parts[#parts + 1] = n .. Coin(icon)
-        end
-    end
     if gold > 0 then
-        Add(BreakUpLargeNumbers and BreakUpLargeNumbers(gold) or tostring(gold), GOLD_ICON, L.COIN_G)
+        parts[#parts + 1] = { n = BreakUpLargeNumbers and BreakUpLargeNumbers(gold) or tostring(gold), kind = "gold" }
     end
-    if silver and (silver > 0 or (gold > 0 and rest and rest > 0)) then Add(silver, SILVER_ICON, L.COIN_S) end
-    if rest and (rest > 0 or #parts == 0) then Add(rest, COPPER_ICON, L.COIN_C) end
-    if #parts == 0 then Add(0, COPPER_ICON, L.COIN_C) end
-    return table.concat(parts, " ")
+    if silver and (silver > 0 or (gold > 0 and rest and rest > 0)) then parts[#parts + 1] = { n = tostring(silver), kind = "silver" } end
+    if rest and (rest > 0 or #parts == 0) then parts[#parts + 1] = { n = tostring(rest), kind = "copper" } end
+    if #parts == 0 then parts[1] = { n = "0", kind = "copper" } end
+    return parts
+end
+
+local ICON = { gold = GOLD_ICON, silver = SILVER_ICON, copper = COPPER_ICON }
+local LETTER = { gold = "COIN_G", silver = "COIN_S", copper = "COIN_C" }
+
+-- The amount as text: letters, or coins inside the text (where Tessera cannot place the coins itself)
+local function Amount(copper, cfg)
+    local letters = cfg and cfg.goldTipCoins == "letters"
+    local out = {}
+    for _, p in ipairs(Parts(copper, cfg)) do
+        out[#out + 1] = p.n .. (letters and L[LETTER[p.kind]] or Coin(ICON[p.kind]))
+    end
+    return table.concat(out, " ")
 end
 
 -- A gain or a loss: a sign and the amount in the gain or loss color
+local function SignColor(copper, cfg)
+    return copper >= 0 and (cfg and cfg.goldGainColor or GAIN) or (cfg and cfg.goldLossColor or LOSS)
+end
 local function Signed(copper, cfg)
-    local color = copper >= 0 and (cfg and cfg.goldGainColor or GAIN) or (cfg and cfg.goldLossColor or LOSS)
-    return Hex(color) .. (copper >= 0 and "+ " or "- ") .. "|r" .. Amount(math.abs(copper), cfg)
+    return Hex(SignColor(copper, cfg)) .. (copper >= 0 and "+ " or "- ") .. "|r" .. Amount(math.abs(copper), cfg)
+end
+
+-- Coins placed by Tessera (2.1.1). The game draws a coin picture inside a text about 3 px wider than
+-- it measures it, and aligns the text with its measure: the more coins on a line, the further it went
+-- past the edge (letters lined up perfectly). So the line's own text only reserves the room (hidden),
+-- and Tessera draws the digits and the coins over it, in columns: copper under copper, silver under
+-- silver, gold under gold, the signs in one column. A tooltip without named lines keeps the text.
+local COIN_SIZE, DIGIT_GAP, COLUMN_GAP = 12, 2, 5
+local layers = setmetatable({}, { __mode = "k" })
+local function Layer(tt)
+    local layer = layers[tt]
+    if layer then return layer end
+    if not (tt.GetName and tt:GetName() and CreateFrame) then return nil end
+    layer = CreateFrame("Frame", nil, tt)
+    layer:SetAllPoints(tt)
+    layer:SetFrameLevel((tt.GetFrameLevel and tt:GetFrameLevel() or 0) + 2)
+    layer.texts, layer.coins, layer.hidden = {}, {}, {}
+    layer.measure = layer:CreateFontString(nil, "OVERLAY", "GameTooltipText")
+    layer.measure:Hide()
+    function layer:Reset()
+        for _, f in ipairs(self.texts) do f:Hide() end
+        for _, t in ipairs(self.coins) do t:Hide() end
+        for right in pairs(self.hidden) do right:SetAlpha(1) end
+        self.hidden, self.nText, self.nCoin = {}, 0, 0
+    end
+    function layer:Text()
+        self.nText = self.nText + 1
+        local f = self.texts[self.nText]
+        if not f then
+            f = self:CreateFontString(nil, "OVERLAY", "GameTooltipText")
+            f:SetJustifyH("RIGHT")
+            self.texts[self.nText] = f
+        end
+        return f
+    end
+    function layer:Coin()
+        self.nCoin = self.nCoin + 1
+        local t = self.coins[self.nCoin]
+        if not t then
+            t = self:CreateTexture(nil, "OVERLAY")
+            t:SetSize(COIN_SIZE, COIN_SIZE)
+            self.coins[self.nCoin] = t
+        end
+        return t
+    end
+    layer:Reset()
+    if tt.HasScript and tt:HasScript("OnTooltipCleared") then tt:HookScript("OnTooltipCleared", function() layer:Reset() end) end
+    layers[tt] = layer
+    return layer
+end
+
+-- Lays one group of amounts (the title's, or all the others together) in shared columns
+local function PlaceGroup(tt, layer, group, cfg)
+    if #group == 0 then return end
+    local name = tt:GetName()
+    local font, size, flags = _G[name .. "TextRight" .. group[1].line]:GetFont()
+    if not font then return end
+    local measure = layer.measure
+    measure:SetFont(font, size, flags)
+    local function Width(text) measure:SetText(text) return measure:GetStringWidth() or 0 end
+    local widest, signed = { gold = 0, silver = 0, copper = 0 }, false
+    for _, e in ipairs(group) do
+        e.parts = Parts(math.abs(e.copper), cfg)
+        for _, p in ipairs(e.parts) do widest[p.kind] = math.max(widest[p.kind], Width(p.n)) end
+        signed = signed or e.signed
+    end
+    -- the columns, from the right edge of the line
+    local at, x = {}, 0
+    for _, kind in ipairs({ "copper", "silver", "gold" }) do
+        if widest[kind] > 0 then
+            at[kind] = { coin = x, digits = x + COIN_SIZE + DIGIT_GAP }
+            x = x + COIN_SIZE + DIGIT_GAP + widest[kind] + COLUMN_GAP
+        end
+    end
+    local signAt = x
+    local total = signed and (x + math.max(Width("+"), Width("-"))) or (x - COLUMN_GAP)
+    local zero = math.max(1, Width("0"))
+    for _, e in ipairs(group) do
+        local right = _G[name .. "TextRight" .. e.line]
+        right:SetText(string.rep("0", math.ceil(total / zero))) -- (the room; hidden under the drawing)
+        right:SetAlpha(0)
+        layer.hidden[right] = true
+        for _, p in ipairs(e.parts) do
+            local digits = layer:Text()
+            digits:SetFont(font, size, flags)
+            digits:SetText(p.n)
+            digits:SetTextColor(1, 1, 1)
+            digits:ClearAllPoints()
+            digits:SetPoint("RIGHT", right, "RIGHT", -at[p.kind].digits, 0)
+            digits:Show()
+            local coin = layer:Coin()
+            coin.kind, coin.x = p.kind, at[p.kind].coin -- (read by the mock)
+            coin:SetTexture(ICON[p.kind])
+            coin:ClearAllPoints()
+            coin:SetPoint("RIGHT", right, "RIGHT", -at[p.kind].coin, 0)
+            coin:Show()
+        end
+        if e.signed then
+            local sign = layer:Text()
+            local c = SignColor(e.copper, cfg)
+            sign:SetFont(font, size, flags)
+            sign:SetText(e.copper >= 0 and "+" or "-")
+            sign:SetTextColor(c.r or 1, c.g or 1, c.b or 1)
+            sign:ClearAllPoints()
+            sign:SetPoint("RIGHT", right, "RIGHT", -signAt, 0)
+            sign:Show()
+        end
+    end
+end
+
+-- The amounts of this tooltip, collected line by line, then placed in one go
+local function PlaceCoins(tt, entries, cfg)
+    local layer = Layer(tt)
+    if not layer then return end
+    local name = tt:GetName()
+    local title, others = {}, {}
+    for _, e in ipairs(entries) do
+        local right = _G[name .. "TextRight" .. e.line]
+        if right and right.GetFont then
+            table.insert(e.line == 1 and title or others, e)
+        end
+    end
+    PlaceGroup(tt, layer, title, cfg)
+    PlaceGroup(tt, layer, others, cfg)
 end
 
 -- The last days of this character, newest first
@@ -149,6 +280,13 @@ local function AddBars(tt, list, cfg)
     tt:AddDoubleLine(DayLabel(list[#list].day), DayLabel(list[1].day), 0.6, 0.6, 0.6, 0.6, 0.6, 0.6)
 end
 
+-- The amounts of the tooltip being built, for Tessera to place their coins (nil with letters)
+local current
+local function MoneyLine(tt, left, copper, signed, cfg, r, g, b)
+    tt:AddDoubleLine(left, signed and Signed(copper, cfg) or Amount(copper, cfg), r or 1, g or 1, b or 1, 1, 1, 1)
+    if current then current[#current + 1] = { line = tt:NumLines(), copper = copper, signed = signed } end
+end
+
 -- The money on the title line, on its right; a tooltip with no such line gets a line of its own
 local function PocketOnTitle(tt, money, cfg)
     local name = tt.GetName and tt:GetName()
@@ -157,8 +295,9 @@ local function PocketOnTitle(tt, money, cfg)
         right:SetText(Amount(money, cfg))
         right:SetTextColor(1, 1, 1)
         right:Show()
+        if current then current[#current + 1] = { line = 1, copper = money } end
     else
-        tt:AddDoubleLine(L.TT_POCKET, Amount(money, cfg), 1, 0.82, 0, 1, 1, 1)
+        MoneyLine(tt, L.TT_POCKET, money, false, cfg, 1, 0.82, 0)
     end
 end
 
@@ -193,9 +332,9 @@ local function Characters(tt, cfg)
     Heading(tt, L.TT_CHARACTERS)
     for _, c in ipairs(chars) do
         local r, g, b = ns.BlockTools.ClassColor(c.class)
-        tt:AddDoubleLine(ns.BlockTools.Masked(ns.ShortCharName(c.name), "alts"), Amount(c.money, cfg), r, g, b, 1, 1, 1)
+        MoneyLine(tt, ns.BlockTools.Masked(ns.ShortCharName(c.name), "alts"), c.money, false, cfg, r, g, b)
     end
-    tt:AddDoubleLine(L.TT_TOTAL, Amount(total, cfg), 1, 0.82, 0, 1, 1, 1)
+    MoneyLine(tt, L.TT_TOTAL, total, false, cfg, 1, 0.82, 0)
     tt:AddLine(L.GOLD_FORGET_HINT, 0.6, 0.6, 0.6)
 end
 
@@ -204,14 +343,16 @@ function ns.GoldTooltip(tt, cfg)
         tt:AddLine(L.STREAMER_TOOLTIP, 0.8, 0.8, 0.8, true)
         return
     end
+    if layers[tt] then layers[tt]:Reset() end
+    current = not (cfg and cfg.goldTipCoins == "letters") and {} or nil
     local money = GetMoney() or 0
     if On(cfg, "goldTipHeader") then PocketOnTitle(tt, money, cfg) end
 
     local earned = money - (ns.sessionMoney or money)
-    if On(cfg, "goldTipSession") then tt:AddDoubleLine(L.TT_SESSION, Signed(earned, cfg), 1, 1, 1, 1, 1, 1) end
+    if On(cfg, "goldTipSession") then MoneyLine(tt, L.TT_SESSION, earned, true, cfg) end
     local hours = (GetTime() - (ns.BlockTools.session.gainStart or GetTime())) / 3600
     if On(cfg, "goldTipHour") and hours >= 0.1 and earned ~= 0 then
-        tt:AddDoubleLine(L.TT_GOLD_HOUR, Signed(math.floor(earned / hours), cfg), 1, 1, 1, 1, 1, 1)
+        MoneyLine(tt, L.TT_GOLD_HOUR, math.floor(earned / hours), true, cfg)
     end
 
     if On(cfg, "goldTipHistory") then
@@ -221,18 +362,21 @@ function ns.GoldTooltip(tt, cfg)
             if On(cfg, "goldTipPeriod") then
                 local sum = 0
                 for _, d in ipairs(list) do sum = sum + d.net end
-                tt:AddDoubleLine(L.TT_GOLD_PERIOD, Signed(sum, cfg), 1, 1, 1, 1, 1, 1)
+                MoneyLine(tt, L.TT_GOLD_PERIOD, sum, true, cfg)
             end
             if On(cfg, "goldTipBars") and #list > 1 then AddBars(tt, list, cfg) end
             if On(cfg, "goldTipDays") then
-                for _, d in ipairs(list) do tt:AddDoubleLine(DayLabel(d.day), Signed(d.net, cfg), 1, 1, 1, 1, 1, 1) end
+                for _, d in ipairs(list) do MoneyLine(tt, DayLabel(d.day), d.net, true, cfg) end
             end
         end
     end
 
     if On(cfg, "goldTipChars") then Characters(tt, cfg) end
+    if current then PlaceCoins(tt, current, cfg) end
+    current = nil
 end
 
 -- (for the mock: the amount text without a tooltip, and the bars a tooltip shows)
 ns.GoldTooltipAmount = Amount
 ns.GoldTooltipBars = function(tt) return holders[tt] end
+ns.GoldTooltipCoins = function(tt) return layers[tt] end

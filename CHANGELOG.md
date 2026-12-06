@@ -18,7 +18,8 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 ### Fixes
 
-- The last coin of an amount no longer sticks out of the Gold tooltip. The title says "Last days" whatever the history length.
+- Gold tooltip coins line up: copper under copper, silver under silver, gold under gold, and none sticks out. The game drew each coin picture wider than it measured it; Tessera now places the coins itself.
+- The Gold tooltip says "Last days" whatever the history length.
 
 ## 2.1.0 — 2026-12-05
 

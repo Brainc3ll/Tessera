@@ -94,12 +94,15 @@ ns.CHANGELOG = {
             },
             { kind = "fixed",
               en = {
-                "The last coin of an amount no longer sticks out of the Gold tooltip. The title says \"Last days\" whatever"
-                    .. " the history length.",
+                "Gold tooltip coins line up: copper under copper, silver under silver, gold under gold, and none sticks out."
+                    .. " The game drew each coin picture wider than it measured it; Tessera now places the coins itself.",
+                "The Gold tooltip says \"Last days\" whatever the history length.",
               },
               fr = {
-                "La dernière pièce d'un montant ne dépasse plus de l'infobulle Or. Le titre dit « Derniers jours », quelle"
-                    .. " que soit la durée de l'historique.",
+                "Les pièces de l'infobulle Or s'alignent : cuivre sous cuivre, argent sous argent, or sous or, et aucune ne"
+                    .. " dépasse. Le jeu dessinait chaque image de pièce plus large qu'il ne la mesurait ; Tessera place"
+                    .. " maintenant les pièces lui-même.",
+                "L'infobulle Or dit « Derniers jours », quelle que soit la durée de l'historique.",
               },
             },
         },

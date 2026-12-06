@@ -401,7 +401,7 @@ The Lua files sit in folders: `Core/` (engine, styles, placement, profiles), `Bl
 | `Blocks/Modules.lua` | Tools shared by the data blocks (thresholds, durations, money, item counts; `ns.BlockTools`), the order of the blocks (`ns.MODULE_ORDER`) and the guide to adding a block. |
 | `Blocks/TraitsData.lua` | Reads the talent tree and the Legacy trees (points, trees, specs) for the Talents and Legacy blocks. |
 | `Blocks/ModulesCharacter.lua` | Data blocks about your character: gold, bags, durability, experience, rested, stats, regeneration, speed, talents, item level, pet, buffs, corpse. **Add a block in the file of its category.** |
-| `Blocks/GoldTooltip.lua` | The Gold block's tooltip (`ns.GoldTooltip`, rewritten for 2.1.1): title-line gold, session, pace, last days with bars drawn on a frame of the tooltip, characters; amount formats |
+| `Blocks/GoldTooltip.lua` | The Gold block's tooltip (`ns.GoldTooltip`, rewritten for 2.1.1): title-line gold, session, pace, last days with bars drawn on a frame of the tooltip, characters; amount formats; coins and digits placed by Tessera in columns (the game draws a coin picture inside a text wider than it measures it) |
 | `Blocks/ModulesSocial.lua` | Data blocks about other players: friends, guild, group, whispers, mail, loot. |
 | `Lists/WhisperList.lua` | The Whispers block's history, shown under the mouse in place of the tooltip: the last players who whispered you, a click replies. |
 | `Lists/FriendsList.lua` | The Friends block's list (WoW and Battle.net friends online), shown under the mouse in place of the tooltip: search, scrolling, whisper and invite. |

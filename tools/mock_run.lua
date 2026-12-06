@@ -70,7 +70,8 @@ local methods = {
         end
         return 13 * lines * (MOCK_TEXT_SCALE or 1)
     end,
-    SetFont = function() return true end,
+    SetFont = function(self, f, s, fl) self.__font, self.__size, self.__flags = f, s, fl return true end,
+    GetFont = function(self) return self.__font, self.__size, self.__flags end,
     GetText = function(self) return self.__text or "" end, SetText = function(self, t) self.__text = t end,
     NumLines = function() return 3 end,
     SetAttribute = function(self, k, v) self.__attrs[k] = v end,
@@ -2712,7 +2713,14 @@ for _, step in ipairs({
                 AddLine = function(_, a) n = n + 1 lines[#lines + 1] = tostring(a)
                     if named then _G[named .. "TextLeft" .. n] = CreateFrame("Frame") end end,
                 AddDoubleLine = function(_, a, b) n = n + 1 lines[#lines + 1] = tostring(a) .. " | " .. tostring(b)
-                    if named then _G[named .. "TextLeft" .. n] = CreateFrame("Frame") end end,
+                    if named then
+                        _G[named .. "TextLeft" .. n] = CreateFrame("Frame")
+                        local right = UIParent:CreateFontString()
+                        right:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
+                        right:SetText(b)
+                        _G[named .. "TextRight" .. n] = right
+                    end
+                end,
             }, { __index = GameTooltip })
             mod.tooltip(tt, cfg)
             for k in pairs(settings or {}) do cfg[k] = saved[k] end
@@ -2771,6 +2779,29 @@ for _, step in ipairs({
             print("STEP ERROR: gold tooltip: bars " .. tostring(h and h.values and #h.values))
         elseif not (h.values[2].color.r == 1 and h.values[2].color.g == 0 and h.values[1].color.g == 1) then
             print("STEP ERROR: gold tooltip: bar colors")
+        end
+        -- coins placed by Tessera: the line's text only holds the room (hidden, no coin picture in it),
+        -- each kind of coin in one column
+        local layer = ns.GoldTooltipCoins(named)
+        if not (layer and layer.nCoin and layer.nCoin > 0) then
+            print("STEP ERROR: gold tooltip: no coin placed by Tessera")
+        else
+            local x = {}
+            for i = 1, layer.nCoin do
+                local coin = layer.coins[i]
+                if x[coin.kind] and x[coin.kind] ~= coin.x then print("STEP ERROR: gold tooltip: " .. coin.kind .. " coins not in one column") end
+                x[coin.kind] = coin.x
+            end
+            if not (x.copper and x.silver and x.gold and x.copper < x.silver and x.silver < x.gold) then
+                print("STEP ERROR: gold tooltip: coin columns out of order")
+            end
+            for right in pairs(layer.hidden) do
+                if (right:GetText() or ""):find("|T", 1, true) then print("STEP ERROR: gold tooltip: a coin picture left in the text") end
+            end
+        end
+        local _, letters = Run({ goldTipCoins = "letters" }, "MockGoldTip3")
+        if ns.GoldTooltipCoins(letters) and (ns.GoldTooltipCoins(letters).nCoin or 0) > 0 then
+            print("STEP ERROR: gold tooltip: coins placed while letters are chosen")
         end
         local _, noBars = Run({ goldTipBars = false }, "MockGoldTip2")
         if ns.GoldTooltipBars(noBars) and ns.GoldTooltipBars(noBars):IsShown() then print("STEP ERROR: gold tooltip: bars while turned off") end

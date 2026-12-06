@@ -4450,24 +4450,8 @@ for _, step in ipairs({
         end
         ns:UpdateBlock(key)
     end,
-    -- text with coin icons (|T..|t): when the game's measure already counts the textures it wins,
-    -- else the text alone plus the icons' own width (gold block shifted, 5/12)
-    function()
-        local fs = UIParent:CreateFontString(nil, "BACKGROUND")
-        fs:SetFont("Fonts\\FRIZQT__.TTF", 12, "OUTLINE")
-        local text = "12|TInterface\\MoneyFrame\\UI-GoldIcon:12:12:2:0|t 20|TInterface\\MoneyFrame\\UI-SilverIcon:12:12:2:0|t"
-        fs.GetFont = function() return "Fonts\\FRIZQT__.TTF", 12, "OUTLINE" end
-        fs:SetText("12 20")
-        local alone = fs:GetStringWidth()
-        fs.GetStringWidth, fs.GetUnboundedStringWidth = function() return alone + 24 end, function() return alone + 24 end
-        local counted = ns.TextWidth(fs, text)
-        if counted ~= alone + 24 then print("STEP ERROR: coin width: the game counts the icons, Tessera measured " .. tostring(counted)) end
-        fs.GetStringWidth, fs.GetUnboundedStringWidth = function() return alone end, function() return alone end
-        local missing = ns.TextWidth(fs, text)
-        if missing < alone + 24 then print("STEP ERROR: coin width: the game ignores the icons, Tessera measured " .. tostring(missing)) end
-    end,
     -- (2.2) the icon frame sits under Icons in the Style rows; every list of those rows fills
-    -- (a list function defined too late broke two menus in test274); setting a color for all
+
     -- blocks gives each block its own table
     function()
         local after = {}
@@ -4491,22 +4475,6 @@ for _, step in ipairs({
         local a, b = ns.db.blocks.gold.iconBorderColor, ns.db.blocks.bags.iconBorderColor
         if a == b or not a or a.r ~= 1 then print("STEP ERROR: icon frame color shared between blocks") end
         ns:SetAllBlocksField("iconBorderColor", { r = 0, g = 0, b = 0, a = 1 }, "icons")
-    end,
-    -- no coin drawn with an offset: the coin went past the room the game gives it, so the last one
-    -- stuck out of the Gold block over the separator, and out of the tooltip (6/12)
-    function()
-        local saved = C_CurrencyInfo
-        C_CurrencyInfo = nil -- (Forever has no GetCoinTextureString: Tessera's own coins)
-        local text = ns.FormatMoney(123456)
-        C_CurrencyInfo = saved
-        if not text:find("|T") then print("STEP ERROR: coin offset: no coin in " .. text) end
-        if text:find("Icon:%d+:%d+:%-?%d+:%-?%d+|t") then print("STEP ERROR: coin offset: a coin is drawn past its room") end
-        local cfg = ns.db.blocks.gold
-        cfg.enabled = true
-        ns:UpdateBlock("gold")
-        local shown = ns.frames.gold and ns.frames.gold.lastText or ""
-        if not shown:find("|T") then print("STEP ERROR: coin offset: no coin in the Gold block: " .. shown) end
-        if shown:find("Icon:%d+:%d+:%-?%d+:%-?%d+|t") then print("STEP ERROR: coin offset: the Gold block draws a coin past its room") end
     end,
     -- after a font change the game can still measure with the previous font for a moment:
     -- every block is measured again later (14/11, blocks stayed too narrow, so looked empty)

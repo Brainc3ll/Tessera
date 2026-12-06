@@ -47,24 +47,6 @@ end
 
 ns.CHANGELOG = {
     {
-        version = "2.1.1",
-        date = "2026-12-05",
-        sections = {
-            { kind = "fixed",
-              en = {
-                "Blocks with coin icons (Gold, repair and junk amounts) are no longer too wide: the icons were counted twice, so the"
-                    .. " text sat shifted inside the block.",
-                "The last coin no longer sticks out of the Gold block over the separator, nor out of its tooltip.",
-              },
-              fr = {
-                "Les blocs avec des pièces (Or, coûts de réparation et de déchets) ne sont plus trop larges : les pièces étaient"
-                    .. " comptées deux fois, et le texte se retrouvait décalé dans le bloc.",
-                "La dernière pièce ne dépasse plus du bloc Or sur la séparation, ni de son infobulle.",
-              },
-            },
-        },
-    },
-    {
         version = "2.1.0",
         date = "2026-12-05",
         highlights = {

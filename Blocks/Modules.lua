@@ -189,9 +189,7 @@ function ns.FormatMoney(money, size)
     local gold = math.floor(money / 10000)
     local silver = math.floor((money % 10000) / 100)
     local copper = money % 100
-    -- (no 2 px offset: it drew the coin past the room the game gives it, so the last coin stuck
-    -- out of the block over the separator, and out of the tooltip; 6/12)
-    local function Icon(file) return ("|T%s:%d:%d|t"):format(file, size, size) end
+    local function Icon(file) return ("|T%s:%d:%d:2:0|t"):format(file, size, size) end
 
     local parts = {}
     if gold > 0 then
@@ -217,7 +215,7 @@ local function FormatGold(money, cfg)
     local size = cfg.fontSize or 12
     local function Unit(kind)
         -- coin icons, or letters (black and white styles: the icons cannot turn grey)
-        if cfg.goldIcons ~= false and not cfg.monochrome then return ("|T%s:%d:%d|t"):format(COIN_ICONS[kind], size, size) end
+        if cfg.goldIcons ~= false and not cfg.monochrome then return ("|T%s:%d:%d:2:0|t"):format(COIN_ICONS[kind], size, size) end
         return "|cff" .. COIN_COLORS[kind] .. L["COIN_" .. kind:upper()] .. "|r"
     end
     local function Number(n)

@@ -176,6 +176,12 @@ local COIN_ICONS = {
     silver = "Interface\\MoneyFrame\\UI-SilverIcon",
     copper = "Interface\\MoneyFrame\\UI-CopperIcon",
 }
+-- A coin after its digits: a 2 px transparent gap, then the coin. The old 2 px offset drew the coin
+-- past the room the game gives it, so the last coin stuck out of the block and the tooltip (6/12)
+local function CoinIcon(file, size)
+    size = size or 12
+    return ("|TInterface\\AddOns\\Tessera\\Media\\Blank:1:2|t|T%s:%d:%d|t"):format(file, size, size)
+end
 
 -- Money as text with coin icons. Uses the game's C_CurrencyInfo API, else our own
 -- formatting. Also used by other files (ns.FormatMoney)
@@ -189,7 +195,7 @@ function ns.FormatMoney(money, size)
     local gold = math.floor(money / 10000)
     local silver = math.floor((money % 10000) / 100)
     local copper = money % 100
-    local function Icon(file) return ("|T%s:%d:%d:2:0|t"):format(file, size, size) end
+    local function Icon(file) return CoinIcon(file, size) end
 
     local parts = {}
     if gold > 0 then
@@ -212,18 +218,21 @@ local function Spacer(w)
     w = math.floor(w + 0.5)
     return w > 0 and ("|T%s:1:%d|t"):format(SPACER, w) or ""
 end
+-- The font of the tooltip's ordinary lines: line 2's, since line 1 is the title, in a bigger font
+-- that measured every space too wide (6/12)
+function ns.MoneyFontOf(tt)
+    local right = tt and tt.GetName and tt:GetName() and _G[tt:GetName() .. "TextRight2"]
+    if right and right.GetFont then return right:GetFont() end
+end
 function ns.MoneyColumns(rows, tt, fs)
     if not fs then
         measure = measure or UIParent:CreateFontString(nil, "BACKGROUND", "GameTooltipText")
         fs = measure
-        local right = tt and tt.GetName and tt:GetName() and _G[tt:GetName() .. "TextRight1"]
-        if right and right.GetFont then
-            local font, size, flags = right:GetFont()
-            if font then fs:SetFont(font, size, flags) end
-        end
+        local font, size, flags = ns.MoneyFontOf(tt)
+        if font then fs:SetFont(font, size, flags) end
     end
     local function Width(text) fs:SetText(text) return fs:GetStringWidth() or 0 end
-    local function Icon(file) return ("|T%s:12:12:2:0|t"):format(file) end
+    local function Icon(file) return CoinIcon(file, 12) end
     local space = Width("0 0") - Width("00")
     local cols = { 0, 0, 0 }
     local parts = {}
@@ -276,7 +285,7 @@ local function FormatGold(money, cfg)
     local size = cfg.fontSize or 12
     local function Unit(kind)
         -- coin icons, or letters (black and white styles: the icons cannot turn grey)
-        if cfg.goldIcons ~= false and not cfg.monochrome then return ("|T%s:%d:%d:2:0|t"):format(COIN_ICONS[kind], size, size) end
+        if cfg.goldIcons ~= false and not cfg.monochrome then return CoinIcon(COIN_ICONS[kind], size) end
         return "|cff" .. COIN_COLORS[kind] .. L["COIN_" .. kind:upper()] .. "|r"
     end
     local function Number(n)

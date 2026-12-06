@@ -2745,6 +2745,10 @@ for _, step in ipairs({
         local A = ns.GoldTooltipAmount
         local function Check(money, settings, want)
             local got = A(money, settings)
+            if settings.goldTipCoins == "letters" and not got:find("|cff", 1, true) then
+                print("STEP ERROR: gold amount: letters without their coin color")
+            end
+            got = got:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
             if got ~= want then print(("STEP ERROR: gold amount %d: \"%s\", \"%s\" expected"):format(money, got, want)) end
         end
         Check(123456, { goldTipCoins = "letters" }, "12" .. ns.L.COIN_G .. " 34" .. ns.L.COIN_S .. " 56" .. ns.L.COIN_C)

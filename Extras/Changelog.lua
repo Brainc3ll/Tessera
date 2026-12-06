@@ -63,14 +63,15 @@ ns.CHANGELOG = {
                 "The Gold tooltip, rewritten: your gold on the title line, the session, gold per hour, the last days (their"
                     .. " total, a bar per day, a line per day) and your characters. Each part has its own checkbox, and the"
                     .. " history can cover 3 days too.",
-                "Gold tooltip settings: amounts as coins or letters, how precise (all, gold and silver, gold only), gain and"
+                "Gold tooltip settings: amounts as coins or letters (each letter in its coin's color), how precise (all, gold and silver, gold only), gain and"
                     .. " loss colors, characters sorted by gold, by name or with this one first, and small amounts hidden.",
               },
               fr = {
                 "L'infobulle Or, réécrite : ton or sur la ligne du titre, la session, l'or par heure, les derniers jours"
                     .. " (leur total, une barre par jour, une ligne par jour) et tes personnages. Chaque partie a sa case, et"
                     .. " l'historique peut aussi couvrir 3 jours.",
-                "Réglages de l'infobulle Or : montants en pièces ou en lettres, précision (tout, or et argent, or seul),"
+                "Réglages de l'infobulle Or : montants en pièces ou en lettres"
+                    .. " (chaque lettre dans la couleur de sa pièce), précision (tout, or et argent, or seul),"
                     .. " couleurs des gains et des pertes, personnages triés par or, par nom ou avec celui-ci en premier, et"
                     .. " petits montants masqués.",
               },

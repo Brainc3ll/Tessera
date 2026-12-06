@@ -53,13 +53,14 @@ end
 
 local ICON = { gold = GOLD_ICON, silver = SILVER_ICON, copper = COPPER_ICON }
 local LETTER = { gold = "COIN_G", silver = "COIN_S", copper = "COIN_C" }
+local LETTER_COLOR = { gold = "|cffffd700", silver = "|cffc7c7cf", copper = "|cffeda55f" } -- (each in its coin's color)
 
 -- The amount as text: letters, or coins inside the text (where Tessera cannot place the coins itself)
 local function Amount(copper, cfg)
     local letters = cfg and cfg.goldTipCoins == "letters"
     local out = {}
     for _, p in ipairs(Parts(copper, cfg)) do
-        out[#out + 1] = p.n .. (letters and L[LETTER[p.kind]] or Coin(ICON[p.kind]))
+        out[#out + 1] = p.n .. (letters and (LETTER_COLOR[p.kind] .. L[LETTER[p.kind]] .. "|r") or Coin(ICON[p.kind]))
     end
     return table.concat(out, " ")
 end

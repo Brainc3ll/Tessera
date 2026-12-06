@@ -1418,7 +1418,7 @@ return {
     GOLD_CHAR_MIN = "Hide characters under (gold)",
     TIP_GOLD_CHAR_MIN = "Characters with less gold leave the list. They still count in the total, and this character always shows. 0 shows them all.",
     GOLD_TIP_COINS = "Amounts as",
-    TIP_GOLD_TIP_COINS = "Coin pictures, or letters (12g 20s 70c).",
+    TIP_GOLD_TIP_COINS = "Coin pictures, or letters (12g 20s 70c), each in its coin's color.",
     GOLD_TIP_COINS_ICONS = "Coins",
     GOLD_TIP_COINS_LETTERS = "Letters",
     GOLD_TIP_PRECISION = "Tooltip precision",

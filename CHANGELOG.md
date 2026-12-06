@@ -8,7 +8,7 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 ### New
 
 - The Gold tooltip, rewritten: your gold on the title line, the session, gold per hour, the last days (their total, a bar per day, a line per day) and your characters. Each part has its own checkbox, and the history can cover 3 days too.
-- Gold tooltip settings: amounts as coins or letters, how precise (all, gold and silver, gold only), gain and loss colors, characters sorted by gold, by name or with this one first, and small amounts hidden.
+- Gold tooltip settings: amounts as coins or letters (each letter in its coin's color), how precise (all, gold and silver, gold only), gain and loss colors, characters sorted by gold, by name or with this one first, and small amounts hidden.
 
 ### Improvements
 

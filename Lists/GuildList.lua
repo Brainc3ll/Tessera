@@ -271,7 +271,7 @@ end
 local function Layout(rows, scale)
     local m = Metrics()
     local showRank, showNote = On("guildTipRank"), On("guildTipNote")
-    local motd = On("guildTipMotd") and C_GuildInfo and C_GuildInfo.GetMOTD and C_GuildInfo.GetMOTD()
+    local motd = On("guildTipMotd") and ns.GuildMOTD() -- (never asked in combat: the game blocks it)
     if ns.previewMode and On("guildTipMotd") then motd = ns.PREVIEW_GUILD.motd end
     local hasMotd = type(motd) == "string" and motd ~= ""
     local iconW = ShowIcons() and m.icon or 0

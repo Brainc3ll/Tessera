@@ -47,6 +47,22 @@ end
 
 ns.CHANGELOG = {
     {
+        version = "2.1.2",
+        date = "2026-12-06",
+        sections = {
+            { kind = "fixed",
+              en = {
+                "No more blocked action when you hover the Guild block in combat: Tessera keeps the guild's message of the"
+                    .. " day and no longer asks the game for it in combat, where the game blocks it.",
+              },
+              fr = {
+                "Plus d'action bloquée quand tu survoles le bloc Guilde en combat : Tessera garde le message du jour de la"
+                    .. " guilde et ne le demande plus au jeu en combat, où le jeu le bloque.",
+              },
+            },
+        },
+    },
+    {
         version = "2.1.1",
         date = "2026-12-06",
         highlights = {

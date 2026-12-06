@@ -406,6 +406,22 @@ ns:RegisterModule("friends", {
     end,
 })
 
+-- The guild's message of the day, kept: the game blocks C_GuildInfo.GetMOTD in combat
+-- (ADDON_ACTION_BLOCKED when the Guild block was hovered in combat, 6/12). Tessera asks out of
+-- combat only, and the GUILD_MOTD event brings a new message at any time.
+local guildMotd
+function ns.GuildMOTD()
+    if not (InCombatLockdown and InCombatLockdown()) and C_GuildInfo and C_GuildInfo.GetMOTD then
+        guildMotd = C_GuildInfo.GetMOTD()
+    end
+    return guildMotd
+end
+if CreateFrame then
+    local motdWatcher = CreateFrame("Frame")
+    motdWatcher:RegisterEvent("GUILD_MOTD")
+    motdWatcher:SetScript("OnEvent", function(_, _, motd) guildMotd = motd end)
+end
+
 ns:RegisterModule("guild", {
     label = "GUILD",
     icon = "Interface\\Icons\\INV_Shirt_GuildTabard_01",
@@ -477,7 +493,7 @@ ns:RegisterModule("guild", {
             end
         end
         -- message of the day
-        local motd = On(cfg, "guildTipMotd") and C_GuildInfo and C_GuildInfo.GetMOTD and Try(C_GuildInfo.GetMOTD)
+        local motd = On(cfg, "guildTipMotd") and ns.GuildMOTD()
         if type(motd) == "string" and motd ~= "" then
             ns.TooltipGap(tt)
             tt:AddLine(Masked(motd, "guild"), 0.9, 0.9, 0.55, true)

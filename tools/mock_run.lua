@@ -4163,6 +4163,16 @@ for _, step in ipairs({
             return table.concat(lines, "\n")
         end
         local all = Tip({})
+        -- (2.1.2) in combat the game blocks C_GuildInfo.GetMOTD: Tessera shows the message it kept
+        do
+            local asked, oldCombat = 0, InCombatLockdown
+            C_GuildInfo = { GetMOTD = function() asked = asked + 1 return "Raid on Friday" end }
+            InCombatLockdown = function() return true end
+            local inCombat = Tip({})
+            InCombatLockdown = oldCombat
+            if asked ~= 0 then print("STEP ERROR: guild: the message of the day asked in combat") end
+            if not inCombat:find("Raid on Friday", 1, true) then print("STEP ERROR: guild: the kept message of the day is missing in combat") end
+        end
         assert(all:find("The Mosaic | 2/3", 1, true), "guild header counter: " .. all)
         assert(all:find("Raid on Friday", 1, true), "message of the day")
         assert(all:find("Ana-Realm|r |cffffd100Officer|r |cffffffffAlchemist|r | Orgrimmar", 1, true), "level, name, rank, note, then the zone: " .. all)

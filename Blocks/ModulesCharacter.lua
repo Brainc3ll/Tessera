@@ -11,6 +11,12 @@ local Percent, ResetSession, ShortDuration, ShortTime = Tools.Percent, Tools.Res
 local THRESHOLDS, Threshold, Try, WARN = Tools.THRESHOLDS, Tools.Threshold, Tools.Try, Tools.WARN
 local WHITE, session = Tools.WHITE, Tools.session
 
+-- Signed amount with colored + / - (tooltip lines)
+local function SignedMoney(diff)
+    local sign = diff >= 0 and "|cff4dff4d+|r " or "|cffff4d4d-|r "
+    return sign .. ns.FormatMoney(math.abs(diff))
+end
+
 -- Time left of a weapon enchant or a long buff, in seconds: orange under 5 minutes, red under 1
 -- (red is what makes "Flash to alert" react); the player changes both in the block's settings
 local TIME_LEFT = { warn = 300, bad = 60, low = true, min = 0, max = 3600, step = 30 }
@@ -83,19 +89,14 @@ ns:RegisterModule("gold", {
             tt:AddLine(L.STREAMER_TOOLTIP, 0.8, 0.8, 0.8, true)
             return
         end
-        -- the lines first, then the amounts in columns (gold under gold...) and out to the tooltip
-        local out, amounts = {}, {}
-        local function Money(left, value, signed, r, g, b)
-            amounts[#amounts + 1] = { money = value, signed = signed }
-            out[#out + 1] = { left = left, amount = #amounts, r = r or 1, g = g or 1, b = b or 1 }
-        end
-        local function Head(text) out[#out + 1] = { gap = true } out[#out + 1] = { line = text, r = 1, g = 0.82, b = 0 } end
         local money = GetMoney() or 0
         local diff = money - (ns.sessionMoney or money)
-        if On(cfg, "goldTipSession") then Money(L.TT_SESSION, diff, true) end
+        if On(cfg, "goldTipSession") then
+            tt:AddDoubleLine(L.TT_SESSION, SignedMoney(diff), 1, 1, 1, 1, 1, 1)
+        end
         local hours = (GetTime() - session.gainStart) / 3600
         if On(cfg, "goldTipHour") and hours >= 0.1 and diff ~= 0 then
-            Money(L.TT_GOLD_HOUR, math.floor(diff / hours), true)
+            tt:AddDoubleLine(L.TT_GOLD_HOUR, SignedMoney(math.floor(diff / hours)), 1, 1, 1, 1, 1, 1)
         end
 
         -- last days for this character (net gain or loss per day), newest first
@@ -105,42 +106,36 @@ ns:RegisterModule("gold", {
             for day, net in pairs(days) do table.insert(list, { day = day, net = net }) end
             table.sort(list, function(a, b) return a.day > b.day end)
             if #list > 0 then
-                Head(L.TT_GOLD_HISTORY)
+                ns.TooltipGap(tt)
+                tt:AddLine(L.TT_GOLD_HISTORY, 1, 0.82, 0)
                 for i = 1, math.min(tonumber(cfg and cfg.goldHistoryDays) or 7, #list) do
                     local m, d = list[i].day:match("%d+-(%d+)-(%d+)")
-                    Money(d and (d .. "/" .. m) or list[i].day, list[i].net, true)
+                    tt:AddDoubleLine(d and (d .. "/" .. m) or list[i].day, SignedMoney(list[i].net), 1, 1, 1, 1, 1, 1)
                 end
             end
         end
 
-        if On(cfg, "goldTipChars") then
-            -- "total" mode lists only the characters the total counts; the default lists them all
-            local onlyTraders = cfg and cfg.goldScope == "total"
-            local faction, realm = Faction(), GetRealmName and GetRealmName() or ""
-            local chars, total = {}, 0
-            for name, data in pairs(ns.sv.chars) do
-                if not onlyTraders or name == ns.charKey or IsTrader(data, faction, realm) then
-                    table.insert(chars, { name = name, money = data.money or 0, class = data.class })
-                    total = total + (data.money or 0)
-                end
-            end
-            if #chars > 1 then
-                table.sort(chars, function(a, b) return a.money > b.money end)
-                Head(L.TT_CHARACTERS)
-                for _, c in ipairs(chars) do
-                    local r, g, b = ClassColor(c.class)
-                    Money(Tools.Masked(ns.ShortCharName(c.name), "alts"), c.money, false, r, g, b)
-                end
-                Money(L.TT_TOTAL, total, false, 1, 0.82, 0)
-                out[#out + 1] = { line = L.GOLD_FORGET_HINT, r = 0.6, g = 0.6, b = 0.6 }
+        if not On(cfg, "goldTipChars") then return end
+        -- "total" mode lists only the characters the total counts; the default lists them all
+        local onlyTraders = cfg and cfg.goldScope == "total"
+        local faction, realm = Faction(), GetRealmName and GetRealmName() or ""
+        local chars, total = {}, 0
+        for name, data in pairs(ns.sv.chars) do
+            if not onlyTraders or name == ns.charKey or IsTrader(data, faction, realm) then
+                table.insert(chars, { name = name, money = data.money or 0, class = data.class })
+                total = total + (data.money or 0)
             end
         end
-
-        local texts = ns.MoneyColumns(amounts, tt)
-        for _, o in ipairs(out) do
-            if o.gap then ns.TooltipGap(tt)
-            elseif o.line then tt:AddLine(o.line, o.r, o.g, o.b)
-            else tt:AddDoubleLine(o.left, texts[o.amount], o.r, o.g, o.b, 1, 1, 1) end
+        if #chars > 1 then
+            table.sort(chars, function(a, b) return a.money > b.money end)
+            ns.TooltipGap(tt)
+            tt:AddLine(L.TT_CHARACTERS, 1, 0.82, 0)
+            for _, c in ipairs(chars) do
+                local r, g, b = ClassColor(c.class)
+                tt:AddDoubleLine(Tools.Masked(ns.ShortCharName(c.name), "alts"), ns.FormatMoney(c.money), r, g, b, 1, 1, 1)
+            end
+            tt:AddDoubleLine(L.TT_TOTAL, ns.FormatMoney(total), 1, 0.82, 0, 1, 1, 1)
+            tt:AddLine(L.GOLD_FORGET_HINT, 0.6, 0.6, 0.6)
         end
     end,
     secureMacro = "/run ToggleAllBags()",

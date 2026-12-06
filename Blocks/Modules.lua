@@ -176,12 +176,6 @@ local COIN_ICONS = {
     silver = "Interface\\MoneyFrame\\UI-SilverIcon",
     copper = "Interface\\MoneyFrame\\UI-CopperIcon",
 }
--- A coin after its digits: a 2 px transparent gap, then the coin. The old 2 px offset drew the coin
--- past the room the game gives it, so the last coin stuck out of the block and the tooltip (6/12)
-local function CoinIcon(file, size)
-    size = size or 12
-    return ("|TInterface\\AddOns\\Tessera\\Media\\Blank:1:2|t|T%s:%d:%d|t"):format(file, size, size)
-end
 
 -- Money as text with coin icons. Uses the game's C_CurrencyInfo API, else our own
 -- formatting. Also used by other files (ns.FormatMoney)
@@ -195,7 +189,9 @@ function ns.FormatMoney(money, size)
     local gold = math.floor(money / 10000)
     local silver = math.floor((money % 10000) / 100)
     local copper = money % 100
-    local function Icon(file) return CoinIcon(file, size) end
+    -- (no 2 px offset: it drew the coin past the room the game gives it, so the last coin stuck
+    -- out of the block over the separator, and out of the tooltip; 6/12)
+    local function Icon(file) return ("|T%s:%d:%d|t"):format(file, size, size) end
 
     local parts = {}
     if gold > 0 then
@@ -206,70 +202,6 @@ function ns.FormatMoney(money, size)
     end
     table.insert(parts, copper .. Icon(COIN_ICONS.copper))
     return table.concat(parts, " ")
-end
-
--- Amounts of one tooltip in columns (5/12): gold under gold, silver under silver, copper under
--- copper. Digits are not all as wide ("1" is narrow) and some amounts have no gold, so the game's
--- right alignment left the coins zigzagging. Each part gets a transparent spacer in front of it,
--- measured with the tooltip's own font. rows: { money, signed } list; returns the texts in order.
-local SPACER = "Interface\\AddOns\\Tessera\\Media\\Blank"
-local measure
-local function Spacer(w)
-    w = math.floor(w + 0.5)
-    return w > 0 and ("|T%s:1:%d|t"):format(SPACER, w) or ""
-end
--- The font of the tooltip's ordinary lines: line 2's, since line 1 is the title, in a bigger font
--- that measured every space too wide (6/12)
-function ns.MoneyFontOf(tt)
-    local right = tt and tt.GetName and tt:GetName() and _G[tt:GetName() .. "TextRight2"]
-    if right and right.GetFont then return right:GetFont() end
-end
-function ns.MoneyColumns(rows, tt, fs)
-    if not fs then
-        measure = measure or UIParent:CreateFontString(nil, "BACKGROUND", "GameTooltipText")
-        fs = measure
-        local font, size, flags = ns.MoneyFontOf(tt)
-        if font then fs:SetFont(font, size, flags) end
-    end
-    local function Width(text) fs:SetText(text) return fs:GetStringWidth() or 0 end
-    local function Icon(file) return CoinIcon(file, 12) end
-    local space = Width("0 0") - Width("00")
-    local cols = { 0, 0, 0 }
-    local parts = {}
-    for i, row in ipairs(rows) do
-        local money = math.abs(row.money or 0)
-        local gold, silver, copper = math.floor(money / 10000), math.floor((money % 10000) / 100), money % 100
-        local p = {}
-        if gold > 0 then p[1] = (BreakUpLargeNumbers and BreakUpLargeNumbers(gold) or tostring(gold)) .. Icon(COIN_ICONS.gold) end
-        if gold > 0 or silver > 0 then p[2] = silver .. Icon(COIN_ICONS.silver) end
-        p[3] = copper .. Icon(COIN_ICONS.copper)
-        for c = 1, 3 do
-            if p[c] then
-                local w = Width(p[c])
-                p[c] = { text = p[c], w = w }
-                if w > cols[c] then cols[c] = w end
-            end
-        end
-        parts[i] = p
-    end
-    local texts = {}
-    for i, row in ipairs(rows) do
-        local p, text, pending = parts[i], "", 0
-        for c = 1, 3 do
-            if p[c] then
-                local gap = text ~= "" and " " or ""
-                text = text .. gap .. Spacer(pending + cols[c] - p[c].w) .. p[c].text
-                pending = 0
-            elseif row.signed and cols[c] > 0 then
-                pending = pending + cols[c] + space -- (a signed amount keeps its sign in the first column)
-            end
-        end
-        if row.signed then
-            text = ((row.money or 0) >= 0 and "|cff4dff4d+|r " or "|cffff4d4d-|r ") .. text
-        end
-        texts[i] = text
-    end
-    return texts
 end
 
 -- Gold amount as the block's options say:
@@ -285,7 +217,7 @@ local function FormatGold(money, cfg)
     local size = cfg.fontSize or 12
     local function Unit(kind)
         -- coin icons, or letters (black and white styles: the icons cannot turn grey)
-        if cfg.goldIcons ~= false and not cfg.monochrome then return CoinIcon(COIN_ICONS[kind], size) end
+        if cfg.goldIcons ~= false and not cfg.monochrome then return ("|T%s:%d:%d|t"):format(COIN_ICONS[kind], size, size) end
         return "|cff" .. COIN_COLORS[kind] .. L["COIN_" .. kind:upper()] .. "|r"
     end
     local function Number(n)

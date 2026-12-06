@@ -20,6 +20,7 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 - Gold tooltip coins line up: copper under copper, silver under silver, gold under gold, and none sticks out. The game drew each coin picture wider than it measured it; Tessera now places the coins itself.
 - The Gold tooltip says "Last days" whatever the history length.
+- Text with coins (Gold, repair costs) sits where its alignment says: Right no longer goes over the block's edge, and Center no longer leans right.
 
 ## 2.1.0 — 2026-12-05
 

@@ -56,33 +56,37 @@ ns.LAUNCHER_PREFIX = LAUNCHER_PREFIX
 -- textures is measured without them (on a hidden string with the same font), then each
 -- texture adds its own width (w, or h when w is 0) and its horizontal offset.
 local measure
-local iconsWidth -- filled by AddIconWidth, read right after the gsub (no closure per call)
+local iconsWidth, iconsCount, lastOffset -- filled by AddIconWidth, read right after the gsub
 local function AddIconWidth(spec)
     local _, h, w, x = spec:match("^([^:]*):?(%-?%d*):?(%-?%d*):?(%-?%d*)")
     h, w, x = tonumber(h) or 0, tonumber(w) or 0, tonumber(x) or 0
     if w == 0 then w = h end
     -- measured in game (29/10): each icon takes about 3 px more than its size and offset
     iconsWidth = iconsWidth + math.max(0, w) + math.max(0, x) + 3
+    iconsCount, lastOffset = iconsCount + 1, math.max(0, x)
     return ""
 end
 function ns.TextWidth(fontString, text)
     local plain = (fontString.GetUnboundedStringWidth and fontString:GetUnboundedStringWidth())
         or fontString:GetStringWidth() or 0
-    if type(text) ~= "string" or not text:find("|T", 1, true) then return plain end
-    iconsWidth = 0
+    if type(text) ~= "string" or not text:find("|T", 1, true) then return plain, 0 end
+    iconsWidth, iconsCount, lastOffset = 0, 0, 0
     local stripped = text:gsub("|T([^|]*)|t", AddIconWidth)
     local icons = iconsWidth
+    -- the game draws each icon about 3 px wider than it measures it, and the last one past its
+    -- offset; it centers or right-aligns with its own measure, so the text goes that far right (6/12)
+    local drawnPast = iconsCount * 3 + lastOffset
     if not measure and CreateFrame and UIParent then
         measure = UIParent:CreateFontString(nil, "BACKGROUND")
         measure:Hide()
     end
     local font, size, flags
     if fontString.GetFont then font, size, flags = fontString:GetFont() end
-    if not (measure and font) then return plain + icons end
+    if not (measure and font) then return plain + icons, drawnPast end
     measure:SetFont(font, size, flags)
     measure:SetText(stripped)
     local textW = (measure.GetUnboundedStringWidth and measure:GetUnboundedStringWidth()) or measure:GetStringWidth() or 0
-    return math.max(plain, textW + icons)
+    return math.max(plain, textW + icons), drawnPast
 end
 
 -- Chat output. In quiet mode nothing is printed, except in reply to a typed
@@ -2317,6 +2321,15 @@ function ns:SkinBlockFrame(f, cfg)
     return inset
 end
 
+-- The text's right edge. Centered or right-aligned text with icons (coins) ends a few pixels to the
+-- left, as far as the game draws past its own measure: Center and Right then sit where they say
+-- (6/12: Right went over the edge, Center leaned right)
+function ns:PlaceTextRight(f, cfg)
+    if not f.textRightX then return end
+    local shift = (cfg.justify == "CENTER" or cfg.justify == "RIGHT") and (f.textDrawnPast or 0) or 0
+    f.text:SetPoint("RIGHT", f, "RIGHT", f.textRightX - shift, 0)
+end
+
 -- Applies a block's saved settings to its frame: size, strata, position
 -- (docked, default-layout anchor, saved point or default point), skin,
 -- font, icon/text layout. Then refreshes visibility and the group layout.
@@ -2375,11 +2388,11 @@ function ns:ApplyStyle(key)
         f.iconPoint = { "LEFT", 4 + inset + gap, 0 }
         f.icon:SetPoint("LEFT", f, "LEFT", 4 + inset + gap, 0)
         f.text:SetPoint("LEFT", f.icon, "RIGHT", 4, 0)
-        f.text:SetPoint("RIGHT", f, "RIGHT", -4 - inset - gap, 0)
     else
         f.text:SetPoint("LEFT", f, "LEFT", 4 + inset + gap, 0)
-        f.text:SetPoint("RIGHT", f, "RIGHT", -4 - inset - gap, 0)
     end
+    f.textRightX = -4 - inset - gap
+    self:PlaceTextRight(f, cfg)
     f.icon:SetShown(showIcon and true or false)
     self:StyleIcon(f, cfg)
     f.text:SetShown(not iconOnly)
@@ -2671,7 +2684,11 @@ function ns:UpdateBlock(key)
         -- second (FPS, latency, coordinates, clock) would otherwise rebuild every bar each
         -- time, and that garbage made Tessera look like it used tens of megabytes
         local text_ = f.text
-        local tw = ns.TextWidth(text_, text)
+        local tw, drawnPast = ns.TextWidth(text_, text)
+        if (drawnPast or 0) ~= (f.textDrawnPast or 0) then
+            f.textDrawnPast = drawnPast
+            self:PlaceTextRight(f, cfg)
+        end
         local th = text_:GetStringHeight() or 0
         tw, th = math.ceil(tw), math.ceil(th)
         -- measured on the final text; a number then counts to it (Core/Looks.lua)

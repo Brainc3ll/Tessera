@@ -100,12 +100,16 @@ ns.CHANGELOG = {
                 "Gold tooltip coins line up: copper under copper, silver under silver, gold under gold, and none sticks out."
                     .. " The game drew each coin picture wider than it measured it; Tessera now places the coins itself.",
                 "The Gold tooltip says \"Last days\" whatever the history length.",
+                "Text with coins (Gold, repair costs) sits where its alignment says: Right no longer goes over the block's"
+                    .. " edge, and Center no longer leans right.",
               },
               fr = {
                 "Les pièces de l'infobulle Or s'alignent : cuivre sous cuivre, argent sous argent, or sous or, et aucune ne"
                     .. " dépasse. Le jeu dessinait chaque image de pièce plus large qu'il ne la mesurait ; Tessera place"
                     .. " maintenant les pièces lui-même.",
                 "L'infobulle Or dit « Derniers jours », quelle que soit la durée de l'historique.",
+                "Le texte avec des pièces (Or, coûts de réparation) se place comme son alignement le dit : Droite ne"
+                    .. " dépasse plus du bord du bloc, et Centre ne penche plus à droite.",
               },
             },
         },

@@ -2690,6 +2690,25 @@ for _, step in ipairs({
         for k in pairs(cfg) do cfg[k] = nil end
         for k, v in pairs(saved) do cfg[k] = v end
     end,
+    -- (2.1.1) centered or right-aligned text with coins: the game draws each coin about 3 px past
+    -- its measure and the last one past its offset, so the text's right edge moves left that far
+    -- (6/12: Right went over the block's edge, Center leaned right); Left stays put
+    function()
+        local coin = "|TInterface\\MoneyFrame\\UI-GoldIcon:12:12:2:0|t"
+        local fs = UIParent:CreateFontString()
+        local text = "12" .. coin .. " 20" .. coin .. " 70" .. coin
+        fs:SetText(text)
+        local _, past = ns.TextWidth(fs, text)
+        if past ~= 11 then print("STEP ERROR: text with coins: drawn past by " .. tostring(past) .. ", 11 expected") end
+        local _, none = ns.TextWidth(fs, "1234")
+        if none ~= 0 then print("STEP ERROR: text without icons drawn past by " .. tostring(none)) end
+        local got = {}
+        local f = { textRightX = -6, textDrawnPast = 11, text = { SetPoint = function(_, p, _, _, x) got[p] = x end } }
+        for justify, want in pairs({ LEFT = -6, CENTER = -17, RIGHT = -17 }) do
+            ns:PlaceTextRight(f, { justify = justify })
+            if got.RIGHT ~= want then print(("STEP ERROR: text right edge for %s: %s, %s expected"):format(justify, tostring(got.RIGHT), want)) end
+        end
+    end,
     -- the Gold tooltip (rewritten for 2.1.1): every part on or off, amounts as coins or letters and
     -- as precise as chosen, no coin drawn past its room, characters sorted and filtered, bars
     function()

@@ -4466,60 +4466,21 @@ for _, step in ipairs({
         local missing = ns.TextWidth(fs, text)
         if missing < alone + 24 then print("STEP ERROR: coin width: the game ignores the icons, Tessera measured " .. tostring(missing)) end
     end,
-    -- the Gold tooltip's amounts in columns (5/12): "1" is narrower than the other digits and some
-    -- amounts have no gold, yet the coins stand under each other (a fake font: "1" 3 px, other
-    -- characters 6 px, an inline texture as wide as it says)
+    -- no coin drawn with an offset: the coin went past the room the game gives it, so the last one
+    -- stuck out of the Gold block over the separator, and out of the tooltip (6/12)
     function()
-        local fs = { SetText = function(self, t) self.t = t end }
-        function fs:GetStringWidth()
-            local w = 0
-            local plain = self.t:gsub("|T[^|]*|t", function(tex)
-                local _, width = tex:match("^|T[^:]*:(%d+):(%d+)")
-                w = w + (tonumber(width) or 0)
-                return ""
-            end):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-            for ch in plain:gmatch(".") do w = w + (ch == "1" and 3 or 6) end
-            return w
-        end
-        local rows = { { money = 0, signed = true }, { money = 11158, signed = true }, { money = 3873, signed = true },
-            { money = -2007, signed = true }, { money = 1122087 }, { money = 21700 } }
-        local texts = ns.MoneyColumns(rows, nil, fs)
-        -- the right edge of every coin, measured from the right of the text
-        local function Coins(text)
-            local edges, total = {}, (function() fs:SetText(text) return fs:GetStringWidth() end)()
-            local pos = 0
-            text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-            for piece in text:gmatch("[^|]*|T[^|]*|t") do
-                fs:SetText(piece) pos = pos + fs:GetStringWidth()
-                local coin = piece:match("UI%-(%a+)Icon")
-                if coin then edges[coin] = total - pos end
-            end
-            return edges
-        end
-        local want
-        for i, text in ipairs(texts) do
-            local e = Coins(text)
-            want = want or {}
-            for coin, x in pairs(e) do
-                if want[coin] and math.abs(want[coin] - x) > 0.5 then
-                    print(("STEP ERROR: gold columns: %s coin of amount %d at %s, others at %s"):format(coin, i, x, want[coin]))
-                end
-                want[coin] = want[coin] or x
-            end
-        end
-        -- no coin drawn with an offset: it went past its room and stuck out of the block (6/12)
-        for _, t in ipairs({ ns.FormatMoney(123456), texts[2] }) do
-            if t:find("Icon:%d+:%d+:%-?%d+:%-?%d+|t") then print("STEP ERROR: gold columns: a coin is drawn with an offset") end
-        end
-        -- the measure takes the font of an ordinary line, never the title's (line 1 is bigger, 6/12)
-        _G.MockTipTextRight1 = { GetFont = function() return "Fonts\\FRIZQT__.TTF", 99, "" end }
-        _G.MockTipTextRight2 = { GetFont = function() return "Fonts\\FRIZQT__.TTF", 12, "" end }
-        local _, used = ns.MoneyFontOf({ GetName = function() return "MockTip" end })
-        if used ~= 12 then print("STEP ERROR: gold columns measured with the title's font (" .. tostring(used) .. ")") end
-        _G.MockTipTextRight1, _G.MockTipTextRight2 = nil, nil
-        -- signed amounts start with their sign in the same column, so they are all as wide
-        fs:SetText(texts[1]) local w1 = fs:GetStringWidth()
-        for i = 2, 4 do fs:SetText(texts[i]) if math.abs(fs:GetStringWidth() - w1) > 0.5 then print("STEP ERROR: gold columns: signed amount " .. i .. " not as wide") end end
+        local saved = C_CurrencyInfo
+        C_CurrencyInfo = nil -- (Forever has no GetCoinTextureString: Tessera's own coins)
+        local text = ns.FormatMoney(123456)
+        C_CurrencyInfo = saved
+        if not text:find("|T") then print("STEP ERROR: coin offset: no coin in " .. text) end
+        if text:find("Icon:%d+:%d+:%-?%d+:%-?%d+|t") then print("STEP ERROR: coin offset: a coin is drawn past its room") end
+        local cfg = ns.db.blocks.gold
+        cfg.enabled = true
+        ns:UpdateBlock("gold")
+        local shown = ns.frames.gold and ns.frames.gold.lastText or ""
+        if not shown:find("|T") then print("STEP ERROR: coin offset: no coin in the Gold block: " .. shown) end
+        if shown:find("Icon:%d+:%d+:%-?%d+:%-?%d+|t") then print("STEP ERROR: coin offset: the Gold block draws a coin past its room") end
     end,
     -- after a font change the game can still measure with the previous font for a moment:
     -- every block is measured again later (14/11, blocks stayed too narrow, so looked empty)

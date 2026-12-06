@@ -8,8 +8,7 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 ### Fixes
 
 - Blocks with coin icons (Gold, repair and junk amounts) are no longer too wide: the icons were counted twice, so the text sat shifted inside the block.
-- The Gold tooltip lines up its amounts: gold under gold, silver under silver, copper under copper, with the + and - signs in one column.
-- The last coin no longer sticks out of the Gold block and its tooltip.
+- The last coin no longer sticks out of the Gold block over the separator, nor out of its tooltip.
 
 ## 2.1.0 — 2026-12-05
 

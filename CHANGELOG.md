@@ -14,7 +14,7 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 - Icon frame and its color sit right under Icons on the Style and groups page, for every block. The style workshop offers the frame's shape too.
 - Each icon setting sits in one place for a block: Blocks and groups tab, Frame and icon, Icon box (icons, frame, its color). The Style tab, now Style and text, no longer repeats Icons; the Frame tab is now Frame and icon.
-- The Level colors and progress bar box moves from the Behaviour tab to the Style and text tab.
+- The Level colors and progress bar box moves from the Behaviour tab to the Style and text tab. Color by threshold shows only on blocks with thresholds (not on Gold or the clock).
 
 ### Fixes
 

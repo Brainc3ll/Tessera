@@ -4863,6 +4863,23 @@ do
                 print("STEP ERROR: two tooltip checkboxes share a line: " .. al .. "," .. at .. " / " .. bl .. "," .. bt)
             end
         end
+        -- (2.1.1) "Color by threshold" only on a block that has thresholds: not on Gold, on Durability
+        do
+            local function Shown()
+                for _, r in ipairs(ns.optionRows) do
+                    if r.label == L.COLORIZE and r.tabName == L.BLOCK_TAB_STYLE then
+                        return not r.frame.isShown or r.frame.isShown()
+                    end
+                end
+            end
+            if Shown() ~= false then print("STEP ERROR: Color by threshold shown on the Gold block: " .. tostring(Shown())) end
+            ns:OpenOptionsFor("durability")
+            ns:RefreshOptions()
+            if Shown() ~= true then print("STEP ERROR: Color by threshold missing on the Durability block") end
+            ns:OpenOptionsFor("gold")
+            ns.ShowBlockSub(1)
+            ns:RefreshOptions()
+        end
         -- a setting that depends on another: greyed while that one is off
         ns.db.blocks.gold.fadeOut = false
         ns.ShowBlockSub(4)

@@ -802,7 +802,13 @@ local function BuildBlockPage(page)
     -- colors by level (green, yellow, red) and the progress bar, only for blocks that have a
     -- progress (or a group selection): in the Style and text tab, after Text (5/12)
     local levelBox = A.Box(L.BOX_LEVELS, { reset = true })
-    levelBox.Add(Check(a, L.COLORIZE, "colorize", L.TIP_COLORIZE), { half = true })
+    -- only where the value can take a level color: a block with thresholds (or one that gave a
+    -- level once), or a group; the Gold block or the clock have none (6/12)
+    levelBox.Add(Check(a, L.COLORIZE, "colorize", L.TIP_COLORIZE, function()
+        if IsGroup() then return true end
+        local mod, f = ns:GetModule(S.selected), ns.frames[S.selected]
+        return (mod and mod.thresholds ~= nil) or (f and f.lastLevel ~= nil) or false
+    end), { half = true })
     levelBox.Add(Check(a, L.PROGRESS_BAR, "progressBar", L.TIP_PROGRESS_BAR, function()
         if IsGroup() then return true end
         local mod = ns:GetModule(S.selected)

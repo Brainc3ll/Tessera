@@ -82,7 +82,8 @@ ns.CHANGELOG = {
                     .. " workshop offers the frame's shape too.",
                 "Each icon setting sits in one place for a block: Blocks and groups tab, Frame and icon, Icon box (icons, frame,"
                     .. " its color). The Style tab, now Style and text, no longer repeats Icons; the Frame tab is now Frame and icon.",
-                "The Level colors and progress bar box moves from the Behaviour tab to the Style and text tab.",
+                "The Level colors and progress bar box moves from the Behaviour tab to the Style and text tab. Color by"
+                    .. " threshold shows only on blocks with thresholds (not on Gold or the clock).",
               },
               fr = {
                 "Le cadre de l'icône et sa couleur sont juste sous Icônes dans la page Style et groupes, pour tous les blocs."
@@ -90,7 +91,8 @@ ns.CHANGELOG = {
                 "Chaque réglage d'icône est à un seul endroit pour un bloc : onglet Blocs et groupes, Cadre et icône, cadre Icône"
                     .. " (icônes, cadre, sa couleur). L'onglet Style, devenu Style et texte, ne répète plus Icônes ; l'onglet"
                     .. " Cadre devient Cadre et icône.",
-                "Le cadre Couleur selon le seuil et barre de progression passe de l'onglet Comportement à l'onglet Style et texte.",
+                "Le cadre Couleur selon le seuil et barre de progression passe de l'onglet Comportement à l'onglet Style et"
+                    .. " texte. Couleur selon le seuil n'apparaît que sur les blocs qui ont des seuils (pas sur l'Or ni l'horloge).",
               },
             },
             { kind = "fixed",

@@ -48,7 +48,7 @@ end
 ns.CHANGELOG = {
     {
         version = "2.1.1",
-        date = "2026-12-05",
+        date = "2026-12-06",
         highlights = {
             { en = "A new Gold tooltip: your gold on the title line, the last days in bars, every part and amount your way.",
               fr = "Nouvelle infobulle Or : ton or sur la ligne du titre, les derniers jours en barres, chaque partie à ton goût.",

@@ -3,7 +3,7 @@
 All notable changes to Tessera. The in-game **About** tab (Changelog topic) shows the same list
 (from `Extras/Changelog.lua`), in English or French depending on the game language.
 
-## 2.1.1 — 2026-12-05
+## 2.1.1 — 2026-12-06
 
 ### New
 

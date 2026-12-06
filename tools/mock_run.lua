@@ -4507,6 +4507,16 @@ for _, step in ipairs({
                 want[coin] = want[coin] or x
             end
         end
+        -- no coin drawn with an offset: it went past its room and stuck out of the block (6/12)
+        for _, t in ipairs({ ns.FormatMoney(123456), texts[2] }) do
+            if t:find("Icon:%d+:%d+:%-?%d+:%-?%d+|t") then print("STEP ERROR: gold columns: a coin is drawn with an offset") end
+        end
+        -- the measure takes the font of an ordinary line, never the title's (line 1 is bigger, 6/12)
+        _G.MockTipTextRight1 = { GetFont = function() return "Fonts\\FRIZQT__.TTF", 99, "" end }
+        _G.MockTipTextRight2 = { GetFont = function() return "Fonts\\FRIZQT__.TTF", 12, "" end }
+        local _, used = ns.MoneyFontOf({ GetName = function() return "MockTip" end })
+        if used ~= 12 then print("STEP ERROR: gold columns measured with the title's font (" .. tostring(used) .. ")") end
+        _G.MockTipTextRight1, _G.MockTipTextRight2 = nil, nil
         -- signed amounts start with their sign in the same column, so they are all as wide
         fs:SetText(texts[1]) local w1 = fs:GetStringWidth()
         for i = 2, 4 do fs:SetText(texts[i]) if math.abs(fs:GetStringWidth() - w1) > 0.5 then print("STEP ERROR: gold columns: signed amount " .. i .. " not as wide") end end

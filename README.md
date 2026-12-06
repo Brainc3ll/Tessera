@@ -237,7 +237,7 @@ Blocks and groups tab, then turn on "Enabled".
 
 | Block | What it shows | Click |
 |---|---|---|
-| Gold *(shown at first)* | Your gold; tooltip: session gain, history of 7, 14 or 30 days, your characters' gold and their total | Open your bags |
+| Gold *(shown at first)* | Your gold; tooltip: gold on the title line, session gain, gold per hour, the last 3, 7, 14 or 30 days (total, bars, one line per day), your characters' gold (sorted, small amounts hidden) and their total; coins or letters, precision and gain and loss colors to choose | Open your bags |
 | Bags *(shown at first)* | Free (or used) bag slots; tooltip: junk value, profession bags apart | Open your bags |
 | Durability *(shown at first)* | Your lowest durability; tooltip: each item and the repair cost (worn items and damaged ones in the bags) | Character sheet |
 | XP | XP to the next level; tooltip: rested XP, time to level, quests to hand in | |
@@ -401,6 +401,7 @@ The Lua files sit in folders: `Core/` (engine, styles, placement, profiles), `Bl
 | `Blocks/Modules.lua` | Tools shared by the data blocks (thresholds, durations, money, item counts; `ns.BlockTools`), the order of the blocks (`ns.MODULE_ORDER`) and the guide to adding a block. |
 | `Blocks/TraitsData.lua` | Reads the talent tree and the Legacy trees (points, trees, specs) for the Talents and Legacy blocks. |
 | `Blocks/ModulesCharacter.lua` | Data blocks about your character: gold, bags, durability, experience, rested, stats, regeneration, speed, talents, item level, pet, buffs, corpse. **Add a block in the file of its category.** |
+| `Blocks/GoldTooltip.lua` | The Gold block's tooltip (`ns.GoldTooltip`, rewritten for 2.1.1): title-line gold, session, pace, last days with bars drawn on a frame of the tooltip, characters; amount formats |
 | `Blocks/ModulesSocial.lua` | Data blocks about other players: friends, guild, group, whispers, mail, loot. |
 | `Lists/WhisperList.lua` | The Whispers block's history, shown under the mouse in place of the tooltip: the last players who whispered you, a click replies. |
 | `Lists/FriendsList.lua` | The Friends block's list (WoW and Battle.net friends online), shown under the mouse in place of the tooltip: search, scrolling, whisper and invite. |

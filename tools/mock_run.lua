@@ -1643,8 +1643,8 @@ for _, step in ipairs({
         local n170 = #ns.ChangelogHighlights(e170, "en") + (e171 and #ns.ChangelogHighlights(e171, "en") or 0)
             + (e180 and #ns.ChangelogHighlights(e180, "en") or 0)
             + (e200 and #ns.ChangelogHighlights(e200, "en") or 0)
-        for _, e in ipairs(ns.CHANGELOG) do if e.version == "2.1.0" or e.version == "2.2.0" then n170 = n170 + #ns.ChangelogHighlights(e, "en") end end
-        assert(#ns.WhatsNewItems("1.6.0") == n161 + n170, "1.6.0 -> now: the 1.6.1, 1.7.0, 1.7.1, 1.8.0, 2.0.0, 2.1.0 and 2.2.0 news")
+        for _, e in ipairs(ns.CHANGELOG) do if e.version == "2.1.0" or e.version == "2.1.1" then n170 = n170 + #ns.ChangelogHighlights(e, "en") end end
+        assert(#ns.WhatsNewItems("1.6.0") == n161 + n170, "1.6.0 -> now: the 1.6.1, 1.7.0, 1.7.1, 1.8.0, 2.0.0, 2.1.0 and 2.1.1 news")
         assert(#ns.WhatsNewItems("1.6.1-test184") > 0 and #ns.WhatsNewItems("1.6.1-test184") <= n161 + n170 + 7, "a test build counts as its version")
         assert(#ns.WhatsNewItems("1.5.1") > n161 + n170, "1.5.1 -> 1.6.1: the 1.6.0 news too")
         assert(ns.WhatsNewIsNewer("1.10.0", "1.9.2") and not ns.WhatsNewIsNewer("1.6.0", "1.6.0"), "versions compare as numbers")
@@ -2686,6 +2686,95 @@ for _, step in ipairs({
         assert(noBags:find(ns.FormatMoney(796), 1, true) and not noBags:find(ns.FormatMoney(829), 1, true),
             "items in bags left out of the cost when the checkbox is cleared")
         C_TooltipInfo = savedInfo
+        for k in pairs(cfg) do cfg[k] = nil end
+        for k, v in pairs(saved) do cfg[k] = v end
+    end,
+    -- the Gold tooltip (rewritten for 2.1.1): every part on or off, amounts as coins or letters and
+    -- as precise as chosen, no coin drawn past its room, characters sorted and filtered, bars
+    function()
+        local mod, cfg = ns.modules.gold, ns.db.blocks.gold
+        local saved, savedChars, savedHist = {}, ns.sv.chars, ns.sv.goldHistory
+        for k, v in pairs(cfg) do saved[k] = v end
+        ns.sv.chars = {
+            [ns.charKey] = { money = 122070, class = "MAGE" },
+            ["Alt-One"] = { money = 21700, class = "ROGUE" },
+            ["Alt-Two"] = { money = 50, class = "WARRIOR" },
+        }
+        ns.sv.goldHistory = { [ns.charKey] = {
+            [date("%Y-%m-%d")] = 11158, [date("%Y-%m-%d", time() - 86400)] = -13735,
+            [date("%Y-%m-%d", time() - 2 * 86400)] = 3873, [date("%Y-%m-%d", time() - 20 * 86400)] = 999 } }
+        local function Run(settings, named)
+            for k, v in pairs(settings or {}) do cfg[k] = v end
+            local lines, n = {}, 0
+            local tt = setmetatable({
+                NumLines = function() return n end,
+                GetName = function() return named end,
+                AddLine = function(_, a) n = n + 1 lines[#lines + 1] = tostring(a)
+                    if named then _G[named .. "TextLeft" .. n] = CreateFrame("Frame") end end,
+                AddDoubleLine = function(_, a, b) n = n + 1 lines[#lines + 1] = tostring(a) .. " | " .. tostring(b)
+                    if named then _G[named .. "TextLeft" .. n] = CreateFrame("Frame") end end,
+            }, { __index = GameTooltip })
+            mod.tooltip(tt, cfg)
+            for k in pairs(settings or {}) do cfg[k] = saved[k] end
+            return table.concat(lines, "\n"), tt, lines
+        end
+        local function Has(text, part) return text:find(part, 1, true) ~= nil end
+        local all = Run()
+        for _, part in ipairs({ ns.L.TT_POCKET, ns.L.TT_SESSION, ns.L.TT_GOLD_HISTORY, ns.L.TT_GOLD_PERIOD, ns.L.TT_CHARACTERS, ns.L.TT_TOTAL }) do
+            if not Has(all, part) then print("STEP ERROR: gold tooltip: missing \"" .. part .. "\"\n" .. all) end
+        end
+        if all:find("Icon:%d+:%d+:%-?%d+:%-?%d+|t") then print("STEP ERROR: gold tooltip: a coin drawn past its room") end
+        -- 7 days kept: the day 20 days ago stays out; three day lines
+        local dayLines = 0
+        for line in all:gmatch("[^\n]+") do if line:match("^%d%d/%d%d |") then dayLines = dayLines + 1 end end
+        if dayLines ~= 3 then print("STEP ERROR: gold tooltip: " .. dayLines .. " day lines, 3 expected") end
+        local off = Run({ goldTipHeader = false, goldTipPeriod = false, goldTipDays = false, goldTipSession = false })
+        if Has(off, ns.L.TT_POCKET) or Has(off, ns.L.TT_SESSION) or Has(off, ns.L.TT_GOLD_PERIOD) or off:match("\n%d%d/%d%d |") then
+            print("STEP ERROR: gold tooltip: a part shows while turned off\n" .. off)
+        end
+        local noHistory = Run({ goldTipHistory = false })
+        if Has(noHistory, ns.L.TT_GOLD_HISTORY) then print("STEP ERROR: gold tooltip: history shows while turned off") end
+        local A = ns.GoldTooltipAmount
+        local function Check(money, settings, want)
+            local got = A(money, settings)
+            if got ~= want then print(("STEP ERROR: gold amount %d: \"%s\", \"%s\" expected"):format(money, got, want)) end
+        end
+        Check(123456, { goldTipCoins = "letters" }, "12" .. ns.L.COIN_G .. " 34" .. ns.L.COIN_S .. " 56" .. ns.L.COIN_C)
+        Check(123456, { goldTipCoins = "letters", goldTipPrecision = "goldSilver" }, "12" .. ns.L.COIN_G .. " 35" .. ns.L.COIN_S)
+        Check(123456, { goldTipCoins = "letters", goldTipPrecision = "gold" }, "12" .. ns.L.COIN_G)
+        Check(5634, { goldTipCoins = "letters", goldTipPrecision = "gold" }, "56" .. ns.L.COIN_S .. " 34" .. ns.L.COIN_C)
+        Check(0, { goldTipCoins = "letters" }, "0" .. ns.L.COIN_C)
+        Check(129999, { goldTipCoins = "letters", goldTipPrecision = "goldSilver" }, "13" .. ns.L.COIN_G)
+        if not A(123456, {}):find("UI%-GoldIcon:12:12|t") then print("STEP ERROR: gold amount: coins expected by default") end
+        -- characters: sorted by name, the small ones hidden but counted; this character first
+        local _, _, byName = Run({ goldCharSort = "name", goldCharMin = 1 })
+        local names = {}
+        for _, line in ipairs(byName) do
+            for _, who in ipairs({ "Alt-One", "Alt-Two", ns.ShortCharName(ns.charKey) }) do
+                if line:find(ns.ShortCharName(who) .. " |", 1, true) == 1 then names[#names + 1] = who end
+            end
+        end
+        if #names ~= 2 or names[1] ~= "Alt-One" then print("STEP ERROR: gold tooltip: characters " .. table.concat(names, ", ")) end
+        local totalLine
+        for _, line in ipairs(byName) do if line:find(ns.L.TT_TOTAL .. " |", 1, true) == 1 then totalLine = line end end
+        if not (totalLine and totalLine:find(A(143820, cfg), 1, true)) then print("STEP ERROR: gold tooltip: total " .. tostring(totalLine)) end
+        local _, _, current = Run({ goldCharSort = "current" })
+        local firstChar
+        for i, line in ipairs(current) do if line == ns.L.TT_CHARACTERS then firstChar = current[i + 1] break end end
+        if not (firstChar and firstChar:find(ns.ShortCharName(ns.charKey), 1, true) == 1) then
+            print("STEP ERROR: gold tooltip: this character not first: " .. tostring(firstChar))
+        end
+        -- bars: one per day kept, oldest first, a loss in the loss color
+        local _, named = Run({ goldGainColor = { r = 0, g = 1, b = 0 }, goldLossColor = { r = 1, g = 0, b = 0 } }, "MockGoldTip")
+        local h = ns.GoldTooltipBars(named)
+        if not (h and h.values and #h.values == 3) then
+            print("STEP ERROR: gold tooltip: bars " .. tostring(h and h.values and #h.values))
+        elseif not (h.values[2].color.r == 1 and h.values[2].color.g == 0 and h.values[1].color.g == 1) then
+            print("STEP ERROR: gold tooltip: bar colors")
+        end
+        local _, noBars = Run({ goldTipBars = false }, "MockGoldTip2")
+        if ns.GoldTooltipBars(noBars) and ns.GoldTooltipBars(noBars):IsShown() then print("STEP ERROR: gold tooltip: bars while turned off") end
+        ns.sv.chars, ns.sv.goldHistory = savedChars, savedHist
         for k in pairs(cfg) do cfg[k] = nil end
         for k, v in pairs(saved) do cfg[k] = v end
     end,
@@ -4450,7 +4539,7 @@ for _, step in ipairs({
         end
         ns:UpdateBlock(key)
     end,
-    -- (2.2) the icon frame sits under Icons in the Style rows; every list of those rows fills
+    -- (2.1.1) the icon frame sits under Icons in the Style rows; every list of those rows fills
 
     -- blocks gives each block its own table
     function()
@@ -4728,8 +4817,8 @@ do
         ns.ShowBlockSub(1)
         ns:RefreshOptions()
         local tipTitle = Find(L.SECTION_TOOLTIP)
-        local a, ra = Find(L.GOLD_TIP_SESSION)
-        local b = Find(L.GOLD_TIP_HOUR)
+        local a, ra = Find(L.GOLD_TIP_HEADER) -- (2.1.1: the title line comes first, then the session)
+        local b = Find(L.GOLD_TIP_SESSION)
         if not (tipTitle and a and b and ra.box and ra.box.title == L.BOX_OWN) then
             print("STEP ERROR: gold: the Tooltip box and its checkboxes are shown")
         else

@@ -3,13 +3,22 @@
 All notable changes to Tessera. The in-game **About** tab (Changelog topic) shows the same list
 (from `Extras/Changelog.lua`), in English or French depending on the game language.
 
-## 2.2.0 — 2026-12-05
+## 2.1.1 — 2026-12-05
+
+### New
+
+- The Gold tooltip, rewritten: your gold on the title line, the session, gold per hour, the last days (their total, a bar per day, a line per day) and your characters. Each part has its own checkbox, and the history can cover 3 days too.
+- Gold tooltip settings: amounts as coins or letters, how precise (all, gold and silver, gold only), gain and loss colors, characters sorted by gold, by name or with this one first, and small amounts hidden.
 
 ### Improvements
 
 - Icon frame and its color sit right under Icons on the Style and groups page, for every block. The style workshop offers the frame's shape too.
 - Each icon setting sits in one place for a block: Blocks and groups tab, Frame and icon, Icon box (icons, frame, its color). The Style tab, now Style and text, no longer repeats Icons; the Frame tab is now Frame and icon.
 - The Level colors and progress bar box moves from the Behaviour tab to the Style and text tab.
+
+### Fixes
+
+- The last coin of an amount no longer sticks out of the Gold tooltip. The title says "Last days" whatever the history length.
 
 ## 2.1.0 — 2026-12-05
 

@@ -4,18 +4,12 @@ local L = ns.L
 -- Blocks about your character: gold, bags, durability, experience, stats, pet, buffs.
 -- Shared tools come from Modules.lua (ns.BlockTools); see its header for how to add a block.
 local Tools = ns.BlockTools
-local AtMaxLevel, BAD, COIN_ICONS, ClassColor = Tools.AtMaxLevel, Tools.BAD, Tools.COIN_ICONS, Tools.ClassColor
+local AtMaxLevel, BAD, COIN_ICONS = Tools.AtMaxLevel, Tools.BAD, Tools.COIN_ICONS
 local FormatDuration, FormatGold = Tools.FormatDuration, Tools.FormatGold
 local GOOD, GetItemInfoFn, LevelColor, MicroButtonMacro = Tools.GOOD, Tools.GetItemInfoFn, Tools.LevelColor, Tools.MicroButtonMacro
 local Percent, ResetSession, ShortDuration, ShortTime = Tools.Percent, Tools.ResetSession, Tools.ShortDuration, Tools.ShortTime
 local THRESHOLDS, Threshold, Try, WARN = Tools.THRESHOLDS, Tools.Threshold, Tools.Try, Tools.WARN
 local WHITE, session = Tools.WHITE, Tools.session
-
--- Signed amount with colored + / - (tooltip lines)
-local function SignedMoney(diff)
-    local sign = diff >= 0 and "|cff4dff4d+|r " or "|cffff4d4d-|r "
-    return sign .. ns.FormatMoney(math.abs(diff))
-end
 
 -- Time left of a weapon enchant or a long buff, in seconds: orange under 5 minutes, red under 1
 -- (red is what makes "Flash to alert" react); the player changes both in the block's settings
@@ -36,6 +30,7 @@ end
 local function Faction()
     return UnitFactionGroup and UnitFactionGroup("player") or nil
 end
+ns.GoldIsTrader, ns.GoldFaction = IsTrader, Faction -- (the Gold tooltip, Blocks/GoldTooltip.lua)
 
 local function ShownMoney(cfg)
     local mine = GetMoney() or 0
@@ -63,7 +58,10 @@ ns:RegisterModule("gold", {
         return L.CHAT_MONEY:format(math.floor(money / 10000), math.floor(money % 10000 / 100), money % 100)
     end,
     defaults = { goldIcons = true, goldRound = false, goldSeparator = true, goldScope = "character", goldHistoryDays = "7",
-                 goldTipSession = true, goldTipHour = true, goldTipHistory = true, goldTipChars = true },
+                 goldTipSession = true, goldTipHour = true, goldTipHistory = true, goldTipChars = true,
+                 goldTipHeader = true, goldTipPeriod = true, goldTipBars = true, goldTipDays = true,
+                 goldCharSort = "money", goldCharMin = 0, goldTipCoins = "coins", goldTipPrecision = "full",
+                 goldGainColor = { r = 0.3, g = 1, b = 0.3 }, goldLossColor = { r = 1, g = 0.3, b = 0.3 } },
     -- extra click action (Shift / middle click list): gains and rates start again from now
     extraAction = { key = "resetSession", label = "ACTION_RESET_SESSION", run = ResetSession },
     options = {
@@ -76,68 +74,36 @@ ns:RegisterModule("gold", {
         { kind = "check", field = "goldRound", tab = "text", label = "GOLD_ROUND", tip = "TIP_GOLD_ROUND",
           shown = function(cfg) return cfg.goldFormat == "gold" or cfg.goldFormat == "goldSilver" end },
         { kind = "check", field = "goldSeparator", tab = "text", label = "GOLD_SEPARATOR", tip = "TIP_GOLD_SEPARATOR" },
+        { kind = "check", field = "goldTipHeader", section = "tooltip", tab = "text", label = "GOLD_TIP_HEADER", tip = "TIP_GOLD_TIP_HEADER" },
         { kind = "check", field = "goldTipSession", section = "tooltip", tab = "text", label = "GOLD_TIP_SESSION", tip = "TIP_GOLD_TIP_SESSION" },
         { kind = "check", field = "goldTipHour", section = "tooltip", tab = "text", label = "GOLD_TIP_HOUR", tip = "TIP_GOLD_TIP_HOUR" },
         { kind = "check", field = "goldTipHistory", section = "tooltip", tab = "text", label = "GOLD_TIP_HISTORY", tip = "TIP_GOLD_TIP_HISTORY" },
         { kind = "dropdown", field = "goldHistoryDays", section = "tooltip", tab = "text", label = "GOLD_HISTORY_DAYS", tip = "TIP_GOLD_HISTORY_DAYS",
           shown = function(cfg) return cfg.goldTipHistory ~= false end,
-          values = { { key = "7", label = "DAYS_7" }, { key = "14", label = "DAYS_14" }, { key = "30", label = "DAYS_30" } } },
+          values = { { key = "3", label = "DAYS_3" }, { key = "7", label = "DAYS_7" }, { key = "14", label = "DAYS_14" },
+                     { key = "30", label = "DAYS_30" } } },
+        { kind = "check", field = "goldTipPeriod", section = "tooltip", tab = "text", label = "GOLD_TIP_PERIOD", tip = "TIP_GOLD_TIP_PERIOD",
+          shown = function(cfg) return cfg.goldTipHistory ~= false end },
+        { kind = "check", field = "goldTipBars", section = "tooltip", tab = "text", label = "GOLD_TIP_BARS", tip = "TIP_GOLD_TIP_BARS",
+          shown = function(cfg) return cfg.goldTipHistory ~= false end },
+        { kind = "check", field = "goldTipDays", section = "tooltip", tab = "text", label = "GOLD_TIP_DAYS", tip = "TIP_GOLD_TIP_DAYS",
+          shown = function(cfg) return cfg.goldTipHistory ~= false end },
         { kind = "check", field = "goldTipChars", section = "tooltip", tab = "text", label = "GOLD_TIP_CHARS", tip = "TIP_GOLD_TIP_CHARS" },
+        { kind = "dropdown", field = "goldCharSort", section = "tooltip", tab = "text", label = "GOLD_CHAR_SORT", tip = "TIP_GOLD_CHAR_SORT",
+          shown = function(cfg) return cfg.goldTipChars ~= false end,
+          values = { { key = "money", label = "GOLD_SORT_MONEY" }, { key = "name", label = "GOLD_SORT_NAME" },
+                     { key = "current", label = "GOLD_SORT_CURRENT" } } },
+        { kind = "number", field = "goldCharMin", section = "tooltip", tab = "text", label = "GOLD_CHAR_MIN", tip = "TIP_GOLD_CHAR_MIN",
+          min = 0, shown = function(cfg) return cfg.goldTipChars ~= false end },
+        { kind = "dropdown", field = "goldTipCoins", section = "tooltip", tab = "text", label = "GOLD_TIP_COINS", tip = "TIP_GOLD_TIP_COINS",
+          values = { { key = "coins", label = "GOLD_TIP_COINS_ICONS" }, { key = "letters", label = "GOLD_TIP_COINS_LETTERS" } } },
+        { kind = "dropdown", field = "goldTipPrecision", section = "tooltip", tab = "text", label = "GOLD_TIP_PRECISION", tip = "TIP_GOLD_TIP_PRECISION",
+          values = { { key = "full", label = "GOLD_FULL" }, { key = "goldSilver", label = "GOLD_SILVER" }, { key = "gold", label = "GOLD_ONLY" } } },
+        { kind = "color", field = "goldGainColor", section = "tooltip", tab = "text", label = "GOLD_GAIN_COLOR", tip = "TIP_GOLD_GAIN_COLOR" },
+        { kind = "color", field = "goldLossColor", section = "tooltip", tab = "text", label = "GOLD_LOSS_COLOR", tip = "TIP_GOLD_LOSS_COLOR" },
     },
-    tooltip = function(tt, cfg)
-        if ns:IsStreamer("gold") then
-            tt:AddLine(L.STREAMER_TOOLTIP, 0.8, 0.8, 0.8, true)
-            return
-        end
-        local money = GetMoney() or 0
-        local diff = money - (ns.sessionMoney or money)
-        if On(cfg, "goldTipSession") then
-            tt:AddDoubleLine(L.TT_SESSION, SignedMoney(diff), 1, 1, 1, 1, 1, 1)
-        end
-        local hours = (GetTime() - session.gainStart) / 3600
-        if On(cfg, "goldTipHour") and hours >= 0.1 and diff ~= 0 then
-            tt:AddDoubleLine(L.TT_GOLD_HOUR, SignedMoney(math.floor(diff / hours)), 1, 1, 1, 1, 1, 1)
-        end
-
-        -- last days for this character (net gain or loss per day), newest first
-        local days = On(cfg, "goldTipHistory") and ns.sv.goldHistory and ns.sv.goldHistory[ns.charKey]
-        if days then
-            local list = {}
-            for day, net in pairs(days) do table.insert(list, { day = day, net = net }) end
-            table.sort(list, function(a, b) return a.day > b.day end)
-            if #list > 0 then
-                ns.TooltipGap(tt)
-                tt:AddLine(L.TT_GOLD_HISTORY, 1, 0.82, 0)
-                for i = 1, math.min(tonumber(cfg and cfg.goldHistoryDays) or 7, #list) do
-                    local m, d = list[i].day:match("%d+-(%d+)-(%d+)")
-                    tt:AddDoubleLine(d and (d .. "/" .. m) or list[i].day, SignedMoney(list[i].net), 1, 1, 1, 1, 1, 1)
-                end
-            end
-        end
-
-        if not On(cfg, "goldTipChars") then return end
-        -- "total" mode lists only the characters the total counts; the default lists them all
-        local onlyTraders = cfg and cfg.goldScope == "total"
-        local faction, realm = Faction(), GetRealmName and GetRealmName() or ""
-        local chars, total = {}, 0
-        for name, data in pairs(ns.sv.chars) do
-            if not onlyTraders or name == ns.charKey or IsTrader(data, faction, realm) then
-                table.insert(chars, { name = name, money = data.money or 0, class = data.class })
-                total = total + (data.money or 0)
-            end
-        end
-        if #chars > 1 then
-            table.sort(chars, function(a, b) return a.money > b.money end)
-            ns.TooltipGap(tt)
-            tt:AddLine(L.TT_CHARACTERS, 1, 0.82, 0)
-            for _, c in ipairs(chars) do
-                local r, g, b = ClassColor(c.class)
-                tt:AddDoubleLine(Tools.Masked(ns.ShortCharName(c.name), "alts"), ns.FormatMoney(c.money), r, g, b, 1, 1, 1)
-            end
-            tt:AddDoubleLine(L.TT_TOTAL, ns.FormatMoney(total), 1, 0.82, 0, 1, 1, 1)
-            tt:AddLine(L.GOLD_FORGET_HINT, 0.6, 0.6, 0.6)
-        end
-    end,
+    -- the tooltip lives in Blocks/GoldTooltip.lua (rewritten for 2.1.1)
+    tooltip = function(tt, cfg) ns.GoldTooltip(tt, cfg) end,
     secureMacro = "/run ToggleAllBags()",
     clickHintKey = "HINT_BAGS",
 })

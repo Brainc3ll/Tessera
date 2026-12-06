@@ -50,7 +50,7 @@ local function AnyHDBorder()
     return false
 end
 ns.IconChoices = IconChoices -- (the Frame tab's Icon box offers the same choice)
--- (2.2) the icon frame sits next to the icons: its shape, then its color when there is a frame
+-- (2.1.1) the icon frame sits next to the icons: its shape, then its color when there is a frame
 local function IconShapeChoices()
     return {
         { key = "none", name = L.ICON_SHAPE_NONE },

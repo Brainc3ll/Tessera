@@ -47,14 +47,34 @@ end
 
 ns.CHANGELOG = {
     {
-        version = "2.2.0",
+        version = "2.1.1",
         date = "2026-12-05",
         highlights = {
+            { en = "A new Gold tooltip: your gold on the title line, the last days in bars, every part and amount your way.",
+              fr = "Nouvelle infobulle Or : ton or sur la ligne du titre, les derniers jours en barres, chaque partie à ton goût.",
+              show = { block = "gold", label = "GOLD_TIP_BARS" } },
             { en = "The icon frame (square or round, and its color) sits right under Icons, for every block.",
               fr = "Le cadre de l'icône (carré ou rond, et sa couleur) est juste sous Icônes, pour tous les blocs.",
               show = { page = "PAGE_BLOCKS", label = "ICON_SHAPE" } },
         },
         sections = {
+            { kind = "new",
+              en = {
+                "The Gold tooltip, rewritten: your gold on the title line, the session, gold per hour, the last days (their"
+                    .. " total, a bar per day, a line per day) and your characters. Each part has its own checkbox, and the"
+                    .. " history can cover 3 days too.",
+                "Gold tooltip settings: amounts as coins or letters, how precise (all, gold and silver, gold only), gain and"
+                    .. " loss colors, characters sorted by gold, by name or with this one first, and small amounts hidden.",
+              },
+              fr = {
+                "L'infobulle Or, réécrite : ton or sur la ligne du titre, la session, l'or par heure, les derniers jours"
+                    .. " (leur total, une barre par jour, une ligne par jour) et tes personnages. Chaque partie a sa case, et"
+                    .. " l'historique peut aussi couvrir 3 jours.",
+                "Réglages de l'infobulle Or : montants en pièces ou en lettres, précision (tout, or et argent, or seul),"
+                    .. " couleurs des gains et des pertes, personnages triés par or, par nom ou avec celui-ci en premier, et"
+                    .. " petits montants masqués.",
+              },
+            },
             { kind = "improved",
               en = {
                 "Icon frame and its color sit right under Icons on the Style and groups page, for every block. The style"
@@ -70,6 +90,16 @@ ns.CHANGELOG = {
                     .. " (icônes, cadre, sa couleur). L'onglet Style, devenu Style et texte, ne répète plus Icônes ; l'onglet"
                     .. " Cadre devient Cadre et icône.",
                 "Le cadre Couleur selon le seuil et barre de progression passe de l'onglet Comportement à l'onglet Style et texte.",
+              },
+            },
+            { kind = "fixed",
+              en = {
+                "The last coin of an amount no longer sticks out of the Gold tooltip. The title says \"Last days\" whatever"
+                    .. " the history length.",
+              },
+              fr = {
+                "La dernière pièce d'un montant ne dépasse plus de l'infobulle Or. Le titre dit « Derniers jours », quelle"
+                    .. " que soit la durée de l'historique.",
               },
             },
         },

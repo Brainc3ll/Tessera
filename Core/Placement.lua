@@ -784,6 +784,26 @@ function ns:OpenQuickMenu(key)
                     function() self:PushUndo(); self:SetGroupOwnLook(key, look) end)
             end
         end
+        -- (2.2.0) the group's fixed point, and this block left out of it
+        do
+            local sub = root:CreateButton(L.GROUP_PIN)
+            local function Chosen()
+                local c = self.db.blocks[self:GetRoot(key)]
+                return ns.PinPointIndex(c and c.pinH, c and c.pinV)
+            end
+            for i, p in ipairs(ns.PIN_POINTS) do
+                sub:CreateRadio(L[p.name], function() return Chosen() == i end, function()
+                    self:PushUndo()
+                    local h, v = p.h, p.v
+                    if h == "left" and v == "top" then h, v = nil, nil end -- (the old behaviour)
+                    self:SetGroupPin(key, h, v)
+                end)
+            end
+            if self:IsInGroup(key) and sub.CreateCheckbox then
+                sub:CreateCheckbox(L.PIN_IGNORE, function() return self.db.blocks[key].pinIgnore and true or false end,
+                    function() self:SetPinIgnore(key, not self.db.blocks[key].pinIgnore) end)
+            end
+        end
         -- this block's look on the rest of its group (the bar and its rows)
         if #self:GetStyleGroup(key) >= 2 then
             root:CreateButton(L.MENU_COPY_STYLE_GROUP, function() self:CopyStyleToGroup(key) end)

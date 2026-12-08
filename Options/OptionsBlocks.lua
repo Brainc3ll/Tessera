@@ -628,31 +628,6 @@ local function BuildBlockPage(page)
         end,
         function(v) if not IsGroup() then ns:SetGroupScale(S.selected, v / 100) end end,
         single, L.TIP_GROUP_SCALE))
-    -- (2.2.0) the group's anchor: the point that stays put when a block grows (stored on
-    -- its root; nothing chosen = left and top, as before)
-    local function PinRoot()
-        local key = IsGroup() and GroupHead() or S.selected
-        return key and ns.db.blocks[ns:GetRoot(key)], key
-    end
-    local function PinChoices(list)
-        local out = {}
-        for _, v in ipairs(list) do out[#out + 1] = { key = v, name = L["PIN_" .. v:upper()] } end
-        return out
-    end
-    sizeBox.Add(CreateDropdown(a, L.GROUP_PIN_H, PinChoices(ns.PIN_H),
-        function() local root = PinRoot() return root and root.pinH or "left" end,
-        function(v)
-            local root, key = PinRoot()
-            if root and key then ns:SetGroupPin(key, v ~= "left" and v or (root.pinV and "left") or nil, root.pinV) end
-        end, nil, nil, L.TIP_GROUP_PIN_H), { half = true })
-    sizeBox.Add(CreateDropdown(a, L.GROUP_PIN_V, PinChoices(ns.PIN_V),
-        function() local root = PinRoot() return root and root.pinV or "top" end,
-        function(v)
-            local root, key = PinRoot()
-            if root and key then ns:SetGroupPin(key, root.pinH, v ~= "top" and v or (root.pinH and "top") or nil) end
-        end, nil, nil, L.TIP_GROUP_PIN_V), { half = true })
-    -- a block left out of the anchor (one block at a time, not on a group page)
-    sizeBox.Add(Check(a, L.PIN_IGNORE, "pinIgnore", L.TIP_PIN_IGNORE, function() return not IsGroup() end))
 
     local textBox = A.Box(L.SECTION_TEXT, { reset = true })
     textBox.Add(Dropdown(a, L.OUTLINE, {
@@ -767,7 +742,29 @@ local function BuildBlockPage(page)
         { key = "HIGH", name = L.STRATA_HIGH },
     }, "strata", L.TIP_STRATA))
 
-    -- 4. Behaviour: when to show it, hover fade, clicks, alerts, thresholds, colors by level and progress bar
+    -- 4. Behaviour: the group's fixed point, when to show it, hover fade, clicks, alerts and thresholds
+    -- (2.2.0) the group's fixed point: the point that stays put when the group changes size
+    -- (stored on its root; top left = as before), and this block left out of it
+    local pinBox = B.Box(L.BOX_GROUP_PIN)
+    local function PinKey() return IsGroup() and GroupHead() or S.selected end
+    pinBox.Add(Tools.CreatePinGrid(b, L.GROUP_PIN,
+        function()
+            local key = PinKey()
+            local root = key and ns.db.blocks[ns:GetRoot(key)]
+            return root and root.pinH, root and root.pinV
+        end,
+        function(h, v)
+            local key = PinKey()
+            if not key then return end
+            if h == "left" and v == "top" then h, v = nil, nil end -- (the old behaviour)
+            ns:SetGroupPin(key, h, v)
+        end, nil, L.TIP_GROUP_PIN))
+    pinBox.Add(CreateNote(b, L.GROUP_PIN_NOTE))
+    pinBox.Add(CreateCheck(b, L.PIN_IGNORE,
+        function() local own = not IsGroup() and ns.db.blocks[S.selected] return own and own.pinIgnore end,
+        function(v) if not IsGroup() then ns:SetPinIgnore(S.selected, v) end end,
+        function() return not IsGroup() end, L.TIP_PIN_IGNORE))
+
     local whenBox = B.Box(L.SECTION_WHEN, { reset = true })
     whenBox.Add(Check(b, L.HIDE_COMBAT, "hideInCombat", L.TIP_HIDE_COMBAT), { half = true })
     whenBox.Add(Check(b, L.HIDE_INSTANCE, "hideInInstance", L.TIP_HIDE_INSTANCE), { half = true })

@@ -5815,6 +5815,25 @@ do
             for _, r in ipairs(ns.optionRows) do if r.label == label and r.box == blockRow.box then n = n + 1 end end
             if n ~= 1 then print("STEP ERROR: look box: \"" .. label .. "\" found " .. n .. " times in the block's Style box") end
         end
+        -- (2.2.0) the fixed point of the group: a 3 x 3 grid at the top of the Behaviour tab, with
+        -- its note and the per-block box; nowhere in the Style and text tab; left / right steps
+        do
+            local grid, inStyle
+            for _, r in ipairs(ns.optionRows) do
+                if r.label == L.GROUP_PIN and r.tabName == L.BLOCK_TAB_BEHAVIOUR then grid = r.frame end
+                if (r.label == L.GROUP_PIN or r.label == L.PIN_IGNORE) and r.tabName == L.BLOCK_TAB_STYLE then inStyle = true end
+            end
+            if not grid then print("STEP ERROR: fixed point grid missing from the Behaviour tab") end
+            if inStyle then print("STEP ERROR: fixed point settings still in the Style and text tab") end
+            if grid and grid.Step then
+                local root = ns.db.blocks[ns:GetRoot("gold")]
+                local h, v = root.pinH, root.pinV
+                grid:Step(1)
+                if not (root.pinH == "center" and root.pinV == "top") then print("STEP ERROR: fixed point grid: Step did not pick the next point") end
+                root.pinH, root.pinV, root.pinAt = h, v, nil
+            end
+            if #ns.PIN_POINTS ~= 9 then print("STEP ERROR: fixed point: nine points expected") end
+        end
         -- (5/12) each icon setting once in the block page: in the Frame tab, none in the Style tab
         for _, label in ipairs({ L.ICON_SET, L.ICON_SHAPE, L.ICON_BORDER_COLOR }) do
             local frame, style = 0, 0

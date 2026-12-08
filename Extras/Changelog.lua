@@ -50,30 +50,30 @@ ns.CHANGELOG = {
         version = "2.2.0",
         date = "2026-12-08",
         highlights = {
-            { en = "Group anchor: a centered bar stays centered when a block grows or shows up, a corner stays put.",
-              fr = "Ancrage d'un groupe : une barre centrée reste centrée quand un bloc grandit ou apparaît, un coin reste en place.",
-              show = { page = "PAGE_BLOCKS", label = "GROUP_PIN_H" } },
+            { en = "Fixed point of a group: a centered bar stays centered when a block grows or shows up.",
+              fr = "Point fixe d'un groupe : une barre centrée reste centrée quand un bloc grandit ou apparaît.",
+              show = { page = "PAGE_BLOCKS", label = "GROUP_PIN" } },
         },
         sections = {
             { kind = "new",
               en = {
-                "Group anchor (Blocks and groups tab, Style and text, Size): the point of a group that stays put when a block"
-                    .. " grows or a hidden block shows up. Left, center or right, and top, middle or bottom: a centered bar grows"
-                    .. " on both sides, a group in a corner grows away from it. A small diamond shows the point while the"
-                    .. " blocks are unlocked. Groups keep their old behaviour until you pick an anchor.",
-                "\"Not counted in the group anchor\", per block: when this block shows up or grows, the rest of the group"
+                "Fixed point of the group (Blocks and groups tab, Behaviour, or right-click a block while placing): pick one"
+                    .. " of nine points on a small grid, and that point stays put when a block grows or a hidden block shows up."
+                    .. " A centered bar grows on both sides, a group in a corner grows away from it. A small diamond marks the"
+                    .. " point while the blocks are unlocked. Groups keep their old behaviour (top left) until you pick a point.",
+                "\"This block does not move the group\", per block: when this block shows up or grows, the rest of the group"
                     .. " stays put. A block hidden when empty at the end of a centered bar no longer moves it.",
                 "Dropped against a screen edge, a group can stick there and stay centered (or grow to one side) in one click,"
                     .. " or go to the middle of that edge.",
               },
               fr = {
-                "Ancrage d'un groupe (onglet Blocs et groupes, Style et texte, Taille) : le point du groupe qui reste en place"
-                    .. " quand un bloc grandit ou qu'un bloc masqué apparaît. Gauche, centre ou droite, et haut, milieu ou bas :"
-                    .. " une barre centrée grandit des deux côtés, un groupe dans un coin grandit en s'en écartant. Un petit"
-                    .. " losange montre le point quand les blocs sont déverrouillés. Les groupes gardent leur comportement tant"
-                    .. " que tu ne choisis pas d'ancrage.",
-                "« Ne compte pas dans l'ancrage du groupe », par bloc : quand ce bloc apparaît ou grandit, le reste du groupe"
-                    .. " ne bouge pas. Un bloc masqué si vide au bout d'une barre centrée ne la décale plus.",
+                "Point fixe du groupe (onglet Blocs et groupes, Comportement, ou clic droit sur un bloc pendant le placement) :"
+                    .. " choisis un des neuf points d'une petite grille, et ce point reste en place quand un bloc grandit ou"
+                    .. " qu'un bloc masqué apparaît. Une barre centrée grandit des deux côtés, un groupe dans un coin grandit en"
+                    .. " s'en écartant. Un petit losange marque le point quand les blocs sont déverrouillés. Les groupes gardent"
+                    .. " leur comportement (haut gauche) tant que tu ne choisis pas de point.",
+                "« Ce bloc ne déplace pas le groupe », par bloc : quand ce bloc apparaît ou grandit, le reste du groupe ne"
+                    .. " bouge pas. Un bloc masqué si vide au bout d'une barre centrée ne la décale plus.",
                 "Lâché contre un bord de l'écran, un groupe peut s'y coller et rester centré (ou grandir d'un côté) en un clic,"
                     .. " ou aller au milieu de ce bord.",
               },

@@ -20,6 +20,37 @@ local VFRACTION = { bottom = 0, middle = 0.5, top = 1 }
 ns.PIN_H = { "left", "center", "right" }
 ns.PIN_V = { "top", "middle", "bottom" }
 ns.PIN_HSET = { left = true, center = true, right = true }
+
+-- The nine points, row by row from the top; each has its name text (PIN_POINT_*)
+ns.PIN_POINTS = {
+    { h = "left", v = "top", name = "PIN_POINT_TOPLEFT" },
+    { h = "center", v = "top", name = "PIN_POINT_TOP" },
+    { h = "right", v = "top", name = "PIN_POINT_TOPRIGHT" },
+    { h = "left", v = "middle", name = "PIN_POINT_LEFT" },
+    { h = "center", v = "middle", name = "PIN_POINT_CENTER" },
+    { h = "right", v = "middle", name = "PIN_POINT_RIGHT" },
+    { h = "left", v = "bottom", name = "PIN_POINT_BOTTOMLEFT" },
+    { h = "center", v = "bottom", name = "PIN_POINT_BOTTOM" },
+    { h = "right", v = "bottom", name = "PIN_POINT_BOTTOMRIGHT" },
+}
+
+-- Index of a point in ns.PIN_POINTS (no anchor = top left, as before)
+function ns.PinPointIndex(h, v)
+    h, v = h or "left", v or "top"
+    for i, p in ipairs(ns.PIN_POINTS) do
+        if p.h == h and p.v == v then return i end
+    end
+    return 1
+end
+
+-- Leaves a block out of its group's anchor (or puts it back); the anchor is saved again where it
+-- is, so nothing moves when the box is ticked
+function ns:SetPinIgnore(key, on)
+    local cfg = self.db.blocks[key]
+    if not cfg then return end
+    cfg.pinIgnore = on and true or nil
+    self:RecordPin(self:GetRoot(key))
+end
 ns.PIN_VSET = { top = true, middle = true, bottom = true }
 
 function ns:HasGroupAnchor(cfg)
@@ -28,7 +59,7 @@ end
 
 -- Rectangle (UIParent units) of the visible blocks of a group: a block hidden when empty
 -- takes no room, even when it is the group's first block. A block the player left out of
--- the anchor (cfg.pinIgnore: "Not counted in the group anchor") does not count either: a
+-- the anchor (cfg.pinIgnore: "This block does not move the group") does not count either: a
 -- block at the end of a centered bar shows up without moving the rest.
 function ns:VisibleGroupRect(rootKey)
     local l, b, r, t

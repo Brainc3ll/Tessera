@@ -184,9 +184,10 @@ Help tab inside the game explains everything.
   with the arrow keys (Shift: 10 pixels) or the arrows of the banner, or to the X and Y you type;
   click another block to place it instead; Enter (or "Keep") keeps the place, Escape puts the groups back.
   A group stuck to a screen edge stays stuck: it moves along that edge only.
-- Group anchor: the point of a group that stays put when a block grows or a hidden block shows up (left, center or
-  right; top, middle or bottom: nine points). A centered bar stays centered, a corner stays in its corner. Each block
-  can stay out of the anchor (a block hidden when empty at the end of a centered bar shows up without moving the rest).
+- Fixed point of a group (Behaviour tab, or right-click a block while placing): one of nine points on a small grid
+  stays put when a block grows or a hidden block shows up. A centered bar stays centered, a corner stays in its corner.
+  A block can stay out of it ("This block does not move the group"): a block hidden when empty at the end of a centered
+  bar shows up without moving the rest.
 - Groups: each bar of merged blocks has its entry in the Blocks and groups tab, so its settings apply to the
   whole bar and its rows; "Copy style to group" (options or quick menu) gives one block's look to
   the rest of its group.
@@ -398,7 +399,7 @@ The Lua files sit in folders: `Core/` (engine, styles, placement, profiles), `Bl
 | `Core/DrawnIcons.lua` | Tessera's own block icons (`Media/Icons`, drawn by `tools/make_block_icons.py`): which blocks have one, the color of each category, `ns.DrawnIcon` (Icons setting: Blizzard, Simple, Color). |
 | `Core/Merge.lua` | Docking blocks into groups, group layout (sizes, equal heights/widths, shared widths, second row placed once, hidden blocks keeping their place), unlock-mode name tags, border seams and corner joins. |
 | `Core/Placement.lua` | Coordinates and scale, relative positions, undo, alignment guides, snapping to Blizzard frames, frozen groups, quick menu, click actions, key bindings. |
-| `Core/GroupPin.lua` | Group anchor (`cfg.pinH`, `cfg.pinV`, saved point `cfg.pinAt` on the group's root; `cfg.pinIgnore` per block): `ns:PinGroups` after each layout pass, `ns:RecordPin` after a drop, a nudge or a stick, the diamond markers while unlocked |
+| `Core/GroupPin.lua` | Fixed point of a group (`ns.PIN_POINTS`, `cfg.pinH`, `cfg.pinV`, saved point `cfg.pinAt` on the group's root; `cfg.pinIgnore` per block): `ns:PinGroups` after each layout pass, `ns:RecordPin` after a drop, a nudge or a stick, the diamond markers while unlocked |
 | `Core/Layers.lua` | Blocks in front of or behind Blizzard's frames: which frames the blocks cover, the question when locking, the temporary switch of placement mode; Edit Mode copies left by older test versions (back to the player's layout, cleanup). |
 | `Core/Profiles.lua` | Profile export / import (compact text; older texts still read), style and layout sharing with the check of what is missing, duplicate, automatic dungeon / raid profile. |
 | `Core/SecureClicks.lua` | Invisible secure buttons over blocks, so clicks open Blizzard windows without tainting them. |
@@ -428,6 +429,7 @@ The Lua files sit in folders: `Core/` (engine, styles, placement, profiles), `Bl
 | `Options/OptionsSkin.lua` | The 2.0 "stone and metal" skin of Tessera's windows (`ns.Skin`): colors of each style, the rock and metal frame, boxes, the light behind list lines; plain in high contrast. Its white drawings are in `Media/Skin`, made by `tools/gen_skin_media.py` (icons at 128 px). The logo `Media/Icon.png` (256 px) is redrawn from `tools/logo-source-128.png` by `tools/gen_logo.py`. |
 | `Options/OptionsDialog.lua` | Tessera's own confirmation window in stone and metal (`ns:ShowDialog`, `ns:IsDialogShown`, `ns:HideDialog`), in place of the game's shared StaticPopup. Dialogs keep the game's shape in `ns.Dialogs` (Core.lua), plus `defaultButton`. One at a time (a queue), at the top of the screen, keyboard and gamepad (`ns.DialogKey`), Escape only when `hideOnEscape`. |
 | `Options/OptionsWidgets.lua` | The widget factory (rows, checkbox, slider, dropdown, color, edit box, button) and the small stack that places the head of the Blocks and groups tab. Every widget has a `Refresh()` method and is registered so `ns:RefreshOptions()` can update them all. |
+| `Options/OptionsPinGrid.lua` | The 3 x 3 grid that picks a group's fixed point (`Tools.CreatePinGrid`, Behaviour tab) |
 | `Options/OptionsBoxes.lua` | Pages laid out in boxes, as in FlareUI's settings panel (1.5): each section in its own box with a Reset button, two short settings per line, indented settings that grey out under the one they depend on, only the shown rows placed; tabs at the top of a page; the keyboard order of the rows. |
 | `Options/OptionsLookBox.lua` | The rows of the Style box under the style (`ns.LOOK_ROWS`: font, text size, corners, icons, effects), built in the same order in the Style and groups tab (every block, locked ones left alone) and at the top of a block's Style and text tab (`Tools.AddLookRows`; the separator rows have their own box); the separator shapes (`ns.SeparatorChoices`). |
 | `Options/OptionsBlocks.lua` | The Blocks and groups tab: its head, its four tabs (Content, Style and text, Frame and icon, Behaviour), the options of the selection and of every block, style targets. |

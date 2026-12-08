@@ -5833,6 +5833,16 @@ do
                 root.pinH, root.pinV, root.pinAt = h, v, nil
             end
             if #ns.PIN_POINTS ~= 9 then print("STEP ERROR: fixed point: nine points expected") end
+            -- not on "All blocks" (each group has its own point)
+            do
+                local Tools = ns.OptionsTools
+                local sel = Tools.S.selected
+                Tools.S.selected = Tools.ALL
+                ns:RefreshOptions()
+                if grid and grid:IsShown() then print("STEP ERROR: fixed point shown on All blocks") end
+                Tools.S.selected = sel
+                ns:RefreshOptions()
+            end
             -- top left is a real fixed point too (its diamond shows)
             ns:SetGroupPin("gold", "left", "top")
             local r = ns.db.blocks[ns:GetRoot("gold")]

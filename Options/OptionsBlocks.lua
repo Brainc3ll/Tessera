@@ -747,6 +747,8 @@ local function BuildBlockPage(page)
     -- (stored on its root; top left = as before), and this block left out of it
     local pinBox = B.Box(L.BOX_GROUP_PIN)
     local function PinKey() return IsGroup() and GroupHead() or S.selected end
+    -- one block or one group: not on "All blocks" nor "Launchers" (each group has its own point)
+    local function PinShown() return not IsGroup() or GroupHead() ~= nil end
     pinBox.Add(Tools.CreatePinGrid(b, L.GROUP_PIN,
         function()
             local key = PinKey()
@@ -757,8 +759,8 @@ local function BuildBlockPage(page)
             local key = PinKey()
             if not key then return end
             ns:SetGroupPin(key, h, v) -- (top left too: a real fixed point, with its diamond)
-        end, nil, L.TIP_GROUP_PIN))
-    pinBox.Add(CreateNote(b, L.GROUP_PIN_NOTE))
+        end, PinShown, L.TIP_GROUP_PIN))
+    pinBox.Add(CreateNote(b, L.GROUP_PIN_NOTE)).isShown = PinShown
     pinBox.Add(CreateCheck(b, L.PIN_IGNORE,
         function() local own = not IsGroup() and ns.db.blocks[S.selected] return own and own.pinIgnore end,
         function(v) if not IsGroup() then ns:SetPinIgnore(S.selected, v) end end,

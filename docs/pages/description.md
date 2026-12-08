@@ -1,76 +1,49 @@
-# Tessera: little info blocks you put anywhere
+# Tessera: info blocks you build into your own bar
 
-Gold, bags, FPS, Legacy points... each in its own little block. Put a block anywhere on your screen, or drop it against another one and they stick together into a bar. A bar shows up at first launch, so you can start from there.
+Gold, bags, FPS, Legacy points... each in its own block. Drop blocks against each other and they join into a bar, of any shape, anywhere on your screen. Then give it the look you want.
 
-Made by a player who can't code and an AI that can't play (yet). So I test it a lot.
+## Make it yours
 
-## At a glance
+- **Shape**: build bars, rows or columns, place them to the pixel, swap one block for another without moving the rest. A fixed point keeps a centered bar centered when a block grows.
+- **Look**: 33 styles that match Blizzard, FlareUI, ElvUI, EllesmereUI or DaylightUI, picked in a gallery of real blocks. Then change the font, text size, corners, glow, separators, icons and their frame, for every block, one bar or a single block.
+- **Content**: choose what each block shows and each part of its tooltip. Rename a block, hide it when empty, in combat or in instances.
+- **Profiles**: one per character or shared. Export your style or your layout on its own and share it as text.
 
-- Over 50 blocks: gold, bags, durability, FPS and latency, time, XP, quests, reputation, professions and more. Most let you choose what they show, in the block and in its tooltip.
-- Made for WoW Forever, with blocks for its own systems: Legacy points, talents (points per tree, change spec), Comprehension, camping, honor, weapon skills.
-- 33 styles to match your UI: Blizzard, FlareUI, ElvUI, EllesmereUI, DaylightUI, fantasy looks made from the game's own frames and six new styles with rounded corners. Pick yours in a gallery of real blocks, sorted by family. The whole look sits in one box.
-- Place a bar to the exact pixel with the arrow keys. Style a whole bar at once.
-- Give a group a fixed point: a centered bar stays centered when a block grows or shows up.
-- DataBroker both ways: your Data Broker plugins become blocks, or Tessera's blocks go into Titan Panel, Bazooka or Arcana (formerly ChocolateBar).
-- Guild member list: hover the Guild block to see who is online, in a list that looks like a tooltip. Click a name to whisper, right-click to invite. Search field and scroll bar for big guilds.
-- What's new: one line per new thing in the About tab, with a Show me button that opens the setting.
-- Group list: hover the Group block to see your party or raid members. Click a name to whisper.
-- Friends list: hover the Friends block to see your WoW and Battle.net friends online. Click a name to whisper, right-click to invite.
-- Volume list: set every sound channel with a click and keep up to four named presets.
-- Whispers history: the last 5, 10 or 20 whispers in a list you can click to reply. Right-click pins one, Ctrl + click deletes it, Clear removes the loose ones.
-- Streamer mode hides, as you choose, other players' names, your other characters, your guild and your gold.
-- Accessibility: high contrast, fewer animations, a window shadow you can turn off, a minimum text size and six reading fonts.
-- Language list: Tessera follows your game language, or you pick English, French, German, Spanish or Portuguese.
-- An options window in the game's heavy bronze (or stone and metal in your style's colors), with foldable boxes, a search and a help panel for each setting. Its confirmation windows match, and answer to the keyboard and a gamepad. The list on the left groups the pages, and each block's settings sit in four tabs: Content, Style and text, Frame and icon, Behaviour. English, French, German, Spanish and Brazilian Portuguese.
-- Your layouts and profiles carry over between versions.
+## What sets it apart
 
-Type **/tessera** for the options, or **/tessera demo** to see every block at once. The [README on GitHub](https://github.com/Brainc3ll/Tessera#readme) lists every block, command and setting.
+- Blocks for WoW Forever's own systems: Legacy points, Comprehension, camping, weapon skills, hunter pet, weapon enchants.
+- Lists on hover: guild, friends, group, whispers and volume open as a list you click. Whisper, invite or set a sound channel from there.
+- DataBroker both ways: your Data Broker plugins become blocks, or Tessera's blocks go into Titan Panel, Bazooka or Arcana.
+- Accessibility: six reading fonts (OpenDyslexic, Atkinson Hyperlegible...), high contrast, fewer animations, a minimum text size.
 
-## Memory, FPS and refresh rates
-
-An addon manager counts live data plus garbage that Lua has not collected yet, so the figure for Tessera rises and falls. The game never frees a window an addon has built, so the options window stays in memory once you open it. Memory use does not lower your frame rate by itself; you feel the pauses when a lot of garbage is collected at once, and 1.5.1 removes the main ones. Each block updates at its own pace, from four times a second (coordinates) to once a minute (honor, Legacy), or only on a game event. Hidden blocks do not update. The README lists every block.
+Type **/tessera** for the options, or **/tessera demo** to see every block at once. The [README on GitHub](https://github.com/Brainc3ll/Tessera#readme) lists the 50+ blocks and every setting.
 
 ## Made by a player and an AI
 
-I don't write code. Claude (an AI by Anthropic) writes all of it, from my instructions, along with the tests and most texts. I decide what Tessera does, I test it in game and I review the French. No human programmer reads the code line by line ([AI Code Rating](https://aicoderating.com): E4d), so bugs can remain. Claude translated the German, Spanish and Brazilian Portuguese texts and nobody has reviewed them yet: you can [correct them or add your language](https://github.com/Brainc3ll/Tessera/blob/main/docs/TRANSLATING.md).
-
-Type **/tessera bug**, copy the report and post it on [GitHub](https://github.com/Brainc3ll/Tessera/issues) or in the comments here. Tessera is free and open source (MIT), with no premium version.
+I don't code: Claude (an AI by Anthropic) writes Tessera from my ideas, and I test it in game. No human reads the code line by line ([AI Code Rating](https://aicoderating.com): E4d), so bugs can remain. Type **/tessera bug** and post the report on [GitHub](https://github.com/Brainc3ll/Tessera/issues) or in the comments. Claude translated the German, Spanish and Brazilian Portuguese texts: [corrections welcome](https://github.com/Brainc3ll/Tessera/blob/main/docs/TRANSLATING.md). Free and open source (MIT).
 
 ---
 
-# Tessera : des petits blocs d'infos à placer où tu veux (français)
+# Tessera : des blocs d'infos pour construire ta propre barre (français)
 
-Or, sacs, FPS, points d'Héritage... chacun dans son petit bloc. Pose un bloc où tu veux sur ton écran, ou colle-le contre un autre : ils forment une barre. Une barre s'affiche au premier lancement, tu peux partir de là.
+Or, sacs, FPS, points d'Héritage... chacun dans son bloc. Colle les blocs les uns contre les autres : ils forment une barre, de la forme que tu veux, où tu veux sur l'écran. Ensuite, donne-lui l'allure que tu veux.
 
-Fait par un joueur qui ne sait pas coder et une IA qui ne sait pas jouer (pour le moment). Alors je teste beaucoup.
+## À ta façon
 
-## En un coup d'œil
+- **Forme** : des barres, des rangées ou des colonnes, placées au pixel près. Remplace un bloc par un autre sans bouger le reste. Un point fixe garde une barre centrée quand un bloc grandit.
+- **Allure** : 33 styles assortis à Blizzard, FlareUI, ElvUI, EllesmereUI ou DaylightUI, à choisir dans une galerie de vrais blocs. Puis change la police, la taille du texte, les coins, la lueur, les séparateurs, les icônes et leur cadre, pour tous les blocs, une barre ou un seul bloc.
+- **Contenu** : choisis ce que montre chaque bloc et chaque partie de son infobulle. Renomme un bloc, cache-le quand il est vide, en combat ou en instance.
+- **Profils** : un par personnage ou commun. Exporte ton style ou ta disposition à part et partage-les en texte.
 
-- Plus de 50 blocs : or, sacs, durabilité, FPS et latence, heure, XP, quêtes, réputation, métiers et plus encore. La plupart te laissent choisir ce qu'ils affichent, dans le bloc et dans leur infobulle.
-- Fait pour WoW Forever, avec des blocs pour ses systèmes à lui : points d'Héritage, Compréhension, Camping, honneur, compétences d'armes.
-- 33 styles assortis à ton interface : Blizzard, FlareUI, ElvUI, EllesmereUI, DaylightUI, des looks fantasy du jeu, six styles arrondis. Choisis-le dans une galerie de vrais blocs. Toute l'allure en un cadre.
-- Place une barre au pixel près avec les flèches. Donne un style à toute une barre d'un coup.
-- Un point fixe par groupe : une barre centrée le reste quand un bloc grandit ou apparaît.
-- DataBroker dans les deux sens : tes plugins Data Broker deviennent des blocs, ou les blocs de Tessera vont dans Titan Panel, Bazooka ou Arcana (ex-ChocolateBar).
-- Liste des membres de la guilde : survole le bloc Guilde pour voir qui est en ligne. Clique sur un nom pour chuchoter, clic droit pour inviter. Recherche et défilement pour les grosses guildes.
-- « Quoi de neuf ? » : une ligne par nouveauté dans l'onglet À propos, avec un bouton Montre-moi qui ouvre le réglage.
-- Liste du groupe : survole le bloc Groupe pour voir les membres de ton groupe ou raid. Clique sur un nom pour chuchoter.
-- Liste des amis : survole le bloc Amis pour voir tes amis du jeu et Battle.net en ligne. Clique sur un nom pour chuchoter, clic droit pour inviter.
-- Liste du volume : règle chaque canal d'un clic et garde jusqu'à quatre préréglages nommés.
-- Historique des chuchotements : les 5, 10 ou 20 derniers dans une liste pour répondre. Clic droit épingle, Ctrl + clic supprime, Vider retire les autres.
-- Le mode streamer cache, au choix, les noms des autres joueurs, tes personnages, ta guilde et ton or.
-- Accessibilité : contraste élevé, moins d'animations, ombre des fenêtres à couper, texte minimal, six polices. Langue au choix.
-- Une fenêtre d'options en bronze massif (ou pierre et métal), avec une recherche et un panneau d'aide pour chaque réglage. Une liste de pages par groupes, et quatre onglets par bloc : Contenu, Style et texte, Cadre et icône, Comportement. Anglais, français, allemand, espagnol et portugais du Brésil.
-- Tes dispositions et tes profils passent d'une version à l'autre.
+## Ce qui le distingue
 
-Tape **/tessera** pour les options, ou **/tessera demo** pour voir tous les blocs d'un coup. Le [README sur GitHub](https://github.com/Brainc3ll/Tessera#readme) liste chaque bloc, commande et réglage.
+- Des blocs pour les systèmes propres à WoW Forever : points d'Héritage, Compréhension, camping, compétences d'armes, familier du chasseur, enchantements d'arme.
+- Des listes au survol : guilde, amis, groupe, chuchotements et volume s'ouvrent en liste cliquable. Chuchote, invite ou règle un canal de son de là.
+- DataBroker dans les deux sens : tes plugins Data Broker deviennent des blocs, ou les blocs de Tessera vont dans Titan Panel, Bazooka ou Arcana.
+- Accessibilité : six polices de lecture (OpenDyslexic, Atkinson Hyperlegible...), contraste élevé, moins d'animations, taille minimale du texte.
 
-## Mémoire, FPS et rythmes de mise à jour
-
-Un gestionnaire d'addons compte les données vivantes et les déchets que Lua n'a pas encore ramassés : le chiffre de Tessera monte et descend. Le jeu ne libère jamais une fenêtre construite par un addon, donc la fenêtre d'options reste en mémoire une fois ouverte. La mémoire seule ne fait pas baisser les FPS ; ce sont les gros ramassages de déchets qui créent des pauses, et la 1.5.1 supprime les principales. Chaque bloc se met à jour à son rythme, de quatre fois par seconde (coordonnées) à une fois par minute, ou sur un événement du jeu. Un bloc masqué ne se met pas à jour. Le README liste les blocs.
+Tape **/tessera** pour les options, ou **/tessera demo** pour voir tous les blocs d'un coup. Le [README sur GitHub](https://github.com/Brainc3ll/Tessera#readme) liste les plus de 50 blocs et chaque réglage.
 
 ## Fait par un joueur et une IA
 
-Je ne code pas. Claude (une IA d'Anthropic) écrit tout le code à partir de mes consignes, ainsi que les tests et la plupart des textes. Je décide de ce que fait Tessera, je le teste en jeu et je relis le français. Aucun programmeur humain ne relit le code ligne par ligne ([AI Code Rating](https://aicoderating.com) : E4d), donc des bugs peuvent rester. Claude a traduit l'allemand, l'espagnol et le portugais du Brésil et personne ne les a encore relus : tu peux [les corriger ou ajouter ta langue](https://github.com/Brainc3ll/Tessera/blob/main/docs/TRANSLATING.md).
-
-Tape **/tessera bug**, copie le rapport et poste-le sur [GitHub](https://github.com/Brainc3ll/Tessera/issues) ou dans les commentaires ici. Tessera est gratuit et open source (MIT), sans version premium.
+Je ne code pas : Claude (une IA d'Anthropic) écrit Tessera à partir de mes idées, et je le teste en jeu. Aucun humain ne relit le code ligne par ligne ([AI Code Rating](https://aicoderating.com) : E4d), donc des bugs peuvent rester. Tape **/tessera bug** et poste le rapport sur [GitHub](https://github.com/Brainc3ll/Tessera/issues) ou dans les commentaires. Claude a traduit l'allemand, l'espagnol et le portugais du Brésil : [les corrections sont les bienvenues](https://github.com/Brainc3ll/Tessera/blob/main/docs/TRANSLATING.md). Gratuit et open source (MIT).

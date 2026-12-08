@@ -161,7 +161,7 @@ Idée de Braincell1980 : WoW Forever va attirer beaucoup de joueurs de 35 ans et
 - Logement (housing) : maison, décorations, quartier.
 - 29/10 : Braincell1980 a acheté Midnight : les blocs de saison (clé et cote M+, Grande Chambre forte, écus, renom, gouffres, concentration) et le logement deviennent testables par lui. Plan d'une première version Retail : blocs actuels, blocs Forever cachés, puis spécialisation, or du bataillon, voyage, puis blocs de saison et logement. Toujours après Forever, la 1.1 et l'accessibilité.
 
-## Fenêtre d'options à trier (4 décembre 2026, Sonnet 5.5, rien codé)
+## Fenêtre d'options à trier (4 décembre 2026, Sonnet 5.5) : [Fait] dans la 2.1.0 (5/12), aide rangée par tâche dans la 2.2.0
 Décision de Braincell1980 : **avant la manette et avant le reste, rationaliser les options** : un nouveau joueur peut se sentir noyé, et tout doit rester à peu de clics. Maquette (rien de codé) : https://claude.ai/artifact/NBVf9eKnr2L2m5j2Eh7pKP
 - **Liste de gauche groupée** : MES BLOCS (Blocs, Placement, Dispositions), ALLURE (Style, Groupes et bords), RÉGLAGES (Général, Infobulles, Accessibilité), PARTAGE (Profils, Extensions), AIDE (Aide, À propos). Bouton « Déplacer les blocs » en haut, toujours visible. Ni page d'accueil ni mode Simple / Complet (ils ajoutent des clics).
 - **Page d'un bloc : 4 onglets** Contenu, Style, Cadre, Comportement (l'onglet Apparence, trop long, est coupé en deux ; « Seuils et barre » rejoint les alertes).

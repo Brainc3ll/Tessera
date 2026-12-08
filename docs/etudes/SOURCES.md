@@ -166,7 +166,7 @@ Serveur des créateurs d'addons (WowAce, WoWInterface) ; Braincell1980 y est. No
 - Controller Forever (CurseForge) : couche manette qui travaille avec l'interface manette de Forever au lieu de la remplacer ; demande l'alpha activée. https://www.curseforge.com/wow/addons/controllerforever
 
 ### FlareUI 6.5.1 (14 novembre 2026)
-- Fenêtre de réglages (`Settings/Panel.lua`, `Settings/Registry.lua`) : onglets par module, chaque section dans son cadre avec Réinitialiser, lignes « half » deux par ligne, lignes enfants indentées. Modèle de la réorganisation des options de Tessera 1.5.0 (`docs/etudes/PLAN-reorganisation-options.md`).
+- Fenêtre de réglages (`Settings/Panel.lua`, `Settings/Registry.lua`) : onglets par module, chaque section dans son cadre avec Réinitialiser, lignes « half » deux par ligne, lignes enfants indentées. Modèle de la réorganisation des options de Tessera 1.5.0 (`docs/archive/PLAN-reorganisation-options.md`).
 
 ### FlareUI 7.0.16 : comment la fenêtre de réglages obtient son rendu (25 novembre 2026, Sonnet 5.5)
 Zip envoyé par Braincell1980. TOC 16001, licence MIT. Code lu : `Settings/Panel.lua`, `Preview.lua`, `Dialog.lua` (début). Aucun code ni image repris ; rien testé en jeu.

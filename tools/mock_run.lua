@@ -5843,6 +5843,38 @@ do
                 Tools.S.selected = sel
                 ns:RefreshOptions()
             end
+            -- (2.2.0) settings with no meaning on a page of several blocks or on launchers stay hidden
+            do
+                local Tools = ns.OptionsTools
+                local sel = Tools.S.selected
+                local blockTabs = { [L.BLOCK_TAB_CONTENT] = true, [L.BLOCK_TAB_STYLE] = true, [L.BLOCK_TAB_FRAME] = true,
+                    [L.BLOCK_TAB_BEHAVIOUR] = true }
+                local function Shown(label)
+                    for _, r in ipairs(ns.optionRows) do
+                        if r.label == label and blockTabs[r.tabName] and r.frame:IsShown() and (not r.frame.isShown or r.frame.isShown()) then return true end
+                    end
+                end
+                Tools.S.selected = Tools.ALL
+                ns:RefreshOptions()
+                if Shown(L.STYLE_LOCK) then print("STEP ERROR: style lock of one block shown on All blocks") end
+                -- one launcher (Tessera's own button) and the Launchers page
+                local launcher = ns:AddLauncher(ns:GetLauncherSources()[1])
+                for _, pick in ipairs({ Tools.LAUNCHERS, launcher }) do
+                    Tools.S.selected = pick
+                    ns:RefreshOptions()
+                    if Tools.S.selected == pick then
+                        for _, label in ipairs({ L.COLORIZE, L.PROGRESS_BAR, L.SHOW_VALUE, L.ALERT }) do
+                            if Shown(label) then print("STEP ERROR: a launcher page shows " .. label .. " (" .. tostring(pick) .. ")") end
+                        end
+                    else
+                        print("STEP ERROR: the launcher selection did not hold in the test")
+                    end
+                end
+                if launcher then ns:RemoveLauncher(launcher) end
+                Tools.S.selected = sel
+                ns:RefreshOptions()
+                if not Shown(L.STYLE_LOCK) then print("STEP ERROR: style lock missing on one block") end
+            end
             -- top left is a real fixed point too (its diamond shows)
             ns:SetGroupPin("gold", "left", "top")
             local r = ns.db.blocks[ns:GetRoot("gold")]

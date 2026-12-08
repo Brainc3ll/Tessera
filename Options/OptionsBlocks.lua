@@ -380,6 +380,8 @@ end
 local function BuildBlockPage(page)
     local single = function() return not IsGroup() end
     local isLauncher = function() return ns.IsLauncherKey(S.selected) end
+    -- (2.2.0) a launcher shows no value and no level: one launcher or the Launchers page
+    local notLauncher = function() return S.selected ~= LAUNCHERS and not ns.IsLauncherKey(S.selected) end
     local notSpacer = function() return not ns.IsSpacerKey(S.selected) end
 
     -- shortcuts: a widget bound to a block field, with its help tooltip (the field: for Reset)
@@ -527,7 +529,7 @@ local function BuildBlockPage(page)
         SetField("customName", v ~= "" and v or nil)
     end, named, L.TIP_CUSTOM_NAME), { field = "customName" })
     valueBox.Add(Check(c, L.SHOW_LABEL, "showLabel", L.TIP_SHOW_LABEL), { half = true })
-    valueBox.Add(Check(c, L.SHOW_VALUE, "showValue", L.TIP_SHOW_VALUE), { half = true })
+    valueBox.Add(Check(c, L.SHOW_VALUE, "showValue", L.TIP_SHOW_VALUE, notLauncher), { half = true })
     valueBox.Add(Check(c, L.SHOW_ICON, "showIcon", L.TIP_SHOW_ICON), { half = true })
 
     local tipBox = C.Box(L.SECTION_TOOLTIP, { reset = true })
@@ -607,7 +609,7 @@ local function BuildBlockPage(page)
         local keys = Tools.Targets()
         SetField("styleLocked", v and true or nil)
         if not v then ns:ShowDialog("TESSERA_STYLE_UNLOCK", nil, nil, keys) end
-    end, nil, L.TIP_STYLE_LOCK))
+    end, function() return not IsGroup() end, L.TIP_STYLE_LOCK)) -- (one block at a time, 2.2.0)
     lockCheck.field = "styleLocked"
     lockCheck.noReset = true -- Reset of the box puts the look back, it does not unlock
     Tools.AddLookRows(styleBox, a, false, Cfg)
@@ -820,7 +822,7 @@ local function BuildBlockPage(page)
     end, clickShown, nil, L.TIP_MIDDLE_CLICK), { field = "middleClick" })
 
     local alertBox = B.Box(L.BOX_ALERTS, { reset = true })
-    alertBox.Add(Check(b, L.ALERT, "alert", L.TIP_ALERT, notSpacer))
+    alertBox.Add(Check(b, L.ALERT, "alert", L.TIP_ALERT, function() return notSpacer() and notLauncher() end))
 
     -- colors by level (green, yellow, red) and the progress bar, only for blocks that have a
     -- progress (or a group selection): in the Style and text tab, after Text (5/12)
@@ -828,11 +830,13 @@ local function BuildBlockPage(page)
     -- only where the value can take a level color: a block with thresholds (or one that gave a
     -- level once), or a group; the Gold block or the clock have none (6/12)
     levelBox.Add(Check(a, L.COLORIZE, "colorize", L.TIP_COLORIZE, function()
+        if not notLauncher() then return false end
         if IsGroup() then return true end
         local mod, f = ns:GetModule(S.selected), ns.frames[S.selected]
         return (mod and mod.thresholds ~= nil) or (f and f.lastLevel ~= nil) or false
     end), { half = true })
     levelBox.Add(Check(a, L.PROGRESS_BAR, "progressBar", L.TIP_PROGRESS_BAR, function()
+        if not notLauncher() then return false end
         if IsGroup() then return true end
         local mod = ns:GetModule(S.selected)
         return mod and mod.progress ~= nil or false

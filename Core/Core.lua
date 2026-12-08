@@ -1642,8 +1642,10 @@ function ns:SnapAndSave(f)
     local grid = self.db.grid or 0
     if grid > 0 and self.db.gridSnap ~= false then
         local root = members[f.key]
-        if not snappedX then dx = math.floor(root.left / grid + 0.5) * grid - root.left end
-        if not snappedY then dy = math.floor(root.top / grid + 0.5) * grid - root.top end
+        -- (2.2.0) on the lines as drawn: from the middle of the screen
+        local ox, oy = self:GridOffset(grid)
+        if not snappedX then dx = math.floor((root.left - ox) / grid + 0.5) * grid + ox - root.left end
+        if not snappedY then dy = math.floor((root.top - oy) / grid + 0.5) * grid + oy - root.top end
     end
 
     -- Merging: the group's block closest to another block becomes the group head
@@ -1760,6 +1762,12 @@ end
 
 -- Draws (or hides) the placement grid; only visible while blocks are unlocked.
 -- Line textures are reused between redraws.
+-- Where the grid starts (UIParent units): its lines run through the middle of the screen
+function ns:GridOffset(grid)
+    local w, h = UIParent:GetWidth(), UIParent:GetHeight()
+    return (w / 2) % grid, (h / 2) % grid
+end
+
 function ns:UpdateGrid()
     if self.UpdatePinMarkers then self:UpdatePinMarkers() end
     local grid = self.db.grid or 0
@@ -1776,28 +1784,33 @@ function ns:UpdateGrid()
         g.lines = {}
         self.gridFrame = g
     end
-    if g.size ~= grid then
+    local w, h = UIParent:GetWidth(), UIParent:GetHeight()
+    if g.size ~= grid or g.w ~= w or g.h ~= h then
         for _, t in ipairs(g.lines) do t:Hide() end
-        local w, h = UIParent:GetWidth(), UIParent:GetHeight()
         local n = 0
-        local function Line(vertical, pos)
+        local function Line(vertical, pos, center)
             n = n + 1
             local t = g.lines[n] or g:CreateTexture(nil, "BACKGROUND")
             g.lines[n] = t
-            t:SetColorTexture(1, 1, 1, 0.12)
+            -- the middle of the screen: a red cross through it (2.2.0)
+            if center then t:SetColorTexture(1, 0.15, 0.15, 0.55) else t:SetColorTexture(1, 1, 1, 0.12) end
             t:ClearAllPoints()
+            local thick = center and 2 or 1
             if vertical then
-                t:SetPoint("BOTTOMLEFT", g, "BOTTOMLEFT", pos, 0)
-                t:SetSize(1, h)
+                t:SetPoint("BOTTOMLEFT", g, "BOTTOMLEFT", pos - (thick - 1) / 2, 0)
+                t:SetSize(thick, h)
             else
-                t:SetPoint("BOTTOMLEFT", g, "BOTTOMLEFT", 0, pos)
-                t:SetSize(w, 1)
+                t:SetPoint("BOTTOMLEFT", g, "BOTTOMLEFT", 0, pos - (thick - 1) / 2)
+                t:SetSize(w, thick)
             end
             t:Show()
         end
-        for x = 0, w, grid do Line(true, x) end
-        for y = 0, h, grid do Line(false, y) end
-        g.size = grid
+        -- the lines start from the middle of the screen, whatever the size: one always runs
+        -- through the middle (ns.GridOffset, also used by the grid magnet)
+        local ox, oy = self:GridOffset(grid)
+        for x = ox, w, grid do Line(true, x, math.abs(x - w / 2) < 0.5) end
+        for y = oy, h, grid do Line(false, y, math.abs(y - h / 2) < 0.5) end
+        g.size, g.w, g.h = grid, w, h
     end
     g:Show()
 end

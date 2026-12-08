@@ -1232,6 +1232,16 @@ function ns:StickToEdges(rootKey, edges, align, pin)
     local W, H = UIParent:GetWidth(), UIParent:GetHeight()
     local dx = (edges.LEFT and -l) or (edges.RIGHT and W - r) or 0
     local dy = (edges.BOTTOM and -b) or (edges.TOP and H - t) or 0
+    -- "Stick to the middle of the edge" (2.2.0): the visible blocks' middle goes to the middle
+    -- of that edge, and the group stays centered there
+    if pin == "screen" then
+        local vl, vb, vr, vt = self:VisibleGroupRect(rootKey)
+        if vl and (edges.TOP or edges.BOTTOM) then
+            dx, pin = dx + W / 2 - (vl + vr) / 2, "center"
+        elseif vl then
+            dy, pin = dy + H / 2 - (vb + vt) / 2, "middle"
+        end
+    end
     local rl, rb, rr, rt = self:GetRectUI(f)
     local stretch = align and (edges.TOP or edges.BOTTOM) and self:IsSingleRow(rootKey)
     if stretch then
@@ -1274,6 +1284,9 @@ function ns:CheckScreenEdges(rootKey)
             or ((edges.LEFT or edges.RIGHT) and not (edges.TOP or edges.BOTTOM) and ns.PIN_V)
         for _, pin in ipairs(along or {}) do
             menu:CreateButton(L["EDGE_PIN_" .. pin:upper()], function() self:StickToEdges(rootKey, edges, nil, pin) end)
+        end
+        if along then
+            menu:CreateButton(L.EDGE_PIN_SCREEN, function() self:StickToEdges(rootKey, edges, nil, "screen") end)
         end
         if (edges.TOP or edges.BOTTOM) and self:IsSingleRow(rootKey) then
             for _, align in ipairs(ns.STRETCH_ALIGNS) do

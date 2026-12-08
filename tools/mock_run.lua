@@ -2366,6 +2366,14 @@ for _, step in ipairs({
         if not Near((pl + pr) / 2, (sl + sr) / 2) then
             print(("STEP ERROR: stick centered: the bar moved from %.1f to %.1f"):format((pl + pr) / 2, (sl + sr) / 2))
         end
+        -- "Stick to the middle of the edge": the middle of the bar on the middle of the screen
+        ns:StickToEdges(root, { BOTTOM = true }, nil, "screen")
+        ns:UpdateLayout()
+        local ml, mb, mr = Rect()
+        if not (Near((ml + mr) / 2, UIParent:GetWidth() / 2) and b[root].pinH == "center") then
+            print(("STEP ERROR: stick to the middle: the bar's middle at %.1f, screen middle %.1f"):format((ml + mr) / 2, UIParent:GetWidth() / 2))
+        end
+        if not (b[root].edges and b[root].edges.BOTTOM) then print("STEP ERROR: stick to the middle: not stuck") end
         if not (b[root].pinH == "center" and b[root].pinV == "bottom") then print("STEP ERROR: stick centered: anchor not set") end
         local _, sb0 = Rect() -- (a row hanging below the bar keeps it a little above the edge)
         local x, y = ns:GetNudgePosition(root)
@@ -4652,6 +4660,14 @@ for _, step in ipairs({
     function()
         assert(ns.PROFILE_DEFAULTS.dropMerge == true, "blocks merge when dropped together by default")
         assert(ns.PROFILE_DEFAULTS.gridSnap == true, "blocks snap to the grid by default")
+        -- (2.2.0) the grid runs through the middle of the screen, whatever its size
+        for _, size in ipairs({ 8, 16, 25, 50, 64, 100 }) do
+            local ox, oy = ns:GridOffset(size)
+            local W, H = UIParent:GetWidth(), UIParent:GetHeight()
+            local onX = math.abs(((W / 2 - ox) / size) - math.floor((W / 2 - ox) / size + 0.5)) < 0.001
+            local onY = math.abs(((H / 2 - oy) / size) - math.floor((H / 2 - oy) / size + 0.5)) < 0.001
+            assert(onX and onY and ox >= 0 and ox < size, "grid of " .. size .. " misses the middle of the screen")
+        end
         local key = ns:GetBlockKeys()[1]
         ns:SetFrozen(key, true)
         assert(ns:IsFrozen(key), "the group is frozen")

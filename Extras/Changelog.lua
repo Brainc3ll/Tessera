@@ -63,7 +63,8 @@ ns.CHANGELOG = {
                     .. " blocks are unlocked. Groups keep their old behaviour until you pick an anchor.",
                 "\"Not counted in the group anchor\", per block: when this block shows up or grows, the rest of the group"
                     .. " stays put. A block hidden when empty at the end of a centered bar no longer moves it.",
-                "Dropped against a screen edge, a group can stick there and stay centered (or grow to one side) in one click.",
+                "Dropped against a screen edge, a group can stick there and stay centered (or grow to one side) in one click,"
+                    .. " or go to the middle of that edge.",
               },
               fr = {
                 "Ancrage d'un groupe (onglet Blocs et groupes, Style et texte, Taille) : le point du groupe qui reste en place"
@@ -73,7 +74,18 @@ ns.CHANGELOG = {
                     .. " que tu ne choisis pas d'ancrage.",
                 "« Ne compte pas dans l'ancrage du groupe », par bloc : quand ce bloc apparaît ou grandit, le reste du groupe"
                     .. " ne bouge pas. Un bloc masqué si vide au bout d'une barre centrée ne la décale plus.",
-                "Lâché contre un bord de l'écran, un groupe peut s'y coller et rester centré (ou grandir d'un côté) en un clic.",
+                "Lâché contre un bord de l'écran, un groupe peut s'y coller et rester centré (ou grandir d'un côté) en un clic,"
+                    .. " ou aller au milieu de ce bord.",
+              },
+            },
+            { kind = "improved",
+              en = {
+                "The grid starts from the middle of the screen, whatever its size, and a red cross marks that middle. The"
+                    .. " grid magnet snaps to the same lines.",
+              },
+              fr = {
+                "La grille part du milieu de l'écran, quelle que soit sa taille, et une croix rouge marque ce milieu."
+                    .. " L'aimant de la grille suit les mêmes lignes.",
               },
             },
             { kind = "fixed",

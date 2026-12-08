@@ -9,7 +9,11 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 - Group anchor (Blocks and groups tab, Style and text, Size): the point of a group that stays put when a block grows or a hidden block shows up. Left, center or right, and top, middle or bottom: a centered bar grows on both sides, a group in a corner grows away from it. A small diamond shows the point while the blocks are unlocked. Groups keep their old behaviour until you pick an anchor.
 - "Not counted in the group anchor", per block: when this block shows up or grows, the rest of the group stays put. A block hidden when empty at the end of a centered bar no longer moves it.
-- Dropped against a screen edge, a group can stick there and stay centered (or grow to one side) in one click.
+- Dropped against a screen edge, a group can stick there and stay centered (or grow to one side) in one click, or go to the middle of that edge.
+
+### Improvements
+
+- The grid starts from the middle of the screen, whatever its size, and a red cross marks that middle. The grid magnet snaps to the same lines.
 
 ### Fixes
 

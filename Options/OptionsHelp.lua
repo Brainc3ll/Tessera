@@ -121,11 +121,12 @@ end
 -- The help topics with their chapters: a topic's lines are cut at each "" of the layout, and
 -- each chapter is drawn apart, with a thin line between (BuildTopicPage). Topics that end a
 -- group of the list (the list shows a line under them) are named here.
--- Groups: getting started (in short, using blocks, WoW Forever) / placing (place, replace,
--- Blizzard's frames) / the settings tabs (Blocks, Look, General, Accessibility, Profiles) /
--- other addons (Launchers, DataBroker) / Help, About and commands
-local HELP_GROUP_END = { HELP_T_FOREVER = true, HELP_T_EDITMODE = true, HELP_T_PROFILES = true,
-    HELP_T_BROKER = true }
+-- Groups: getting started (in short, first steps, the options window) / placing (place and group,
+-- replace or hide, Blizzard's frames) / what blocks look like and show (look, content, lists,
+-- WoW Forever) / other settings (launchers and DataBroker, accessibility, profiles, general) /
+-- Help, About and commands
+local HELP_GROUP_END = { HELP_T_WINDOW = true, HELP_T_EDITMODE = true, HELP_T_FOREVER = true,
+    HELP_T_GENERAL = true }
 local function HelpSections(layout)
     local sections = {}
     for _, topic in ipairs(layout or {}) do

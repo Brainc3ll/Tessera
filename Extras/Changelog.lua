@@ -83,10 +83,19 @@ ns.CHANGELOG = {
               en = {
                 "The grid starts from the middle of the screen, whatever its size, and a red cross marks that middle. The"
                     .. " grid magnet snaps to the same lines.",
+                "The help is sorted by task: first steps, the options window, placing and grouping, replacing or hiding a"
+                    .. " block, look, what a block shows, lists on hover and more. Unclear lines are rewritten.",
+                "The pages for all blocks, a group and the launchers no longer show settings that only make sense for one"
+                    .. " block (style lock, value, alerts, threshold color, progress bar, DataBroker sharing of this block).",
               },
               fr = {
                 "La grille part du milieu de l'écran, quelle que soit sa taille, et une croix rouge marque ce milieu."
                     .. " L'aimant de la grille suit les mêmes lignes.",
+                "L'aide est rangée par tâche : premiers pas, la fenêtre d'options, placer et grouper, remplacer ou cacher"
+                    .. " un bloc, allure, ce que montre un bloc, listes au survol, etc. Les lignes floues sont réécrites.",
+                "Les pages de tous les blocs, d'un groupe et des lanceurs ne montrent plus les réglages qui n'ont de sens"
+                    .. " que pour un bloc (verrou du style, valeur, alertes, couleur selon le seuil, barre de progression,"
+                    .. " partage DataBroker de ce bloc).",
               },
             },
             { kind = "fixed",

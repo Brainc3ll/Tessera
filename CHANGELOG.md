@@ -14,6 +14,8 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 ### Improvements
 
 - The grid starts from the middle of the screen, whatever its size, and a red cross marks that middle. The grid magnet snaps to the same lines.
+- The help is sorted by task: first steps, the options window, placing and grouping, replacing or hiding a block, look, what a block shows, lists on hover and more. Unclear lines are rewritten.
+- The pages for all blocks, a group and the launchers no longer show settings that only make sense for one block (style lock, value, alerts, threshold color, progress bar, DataBroker sharing of this block).
 
 ### Fixes
 

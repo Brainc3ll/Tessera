@@ -2303,6 +2303,49 @@ for _, step in ipairs({
         b[mid].width = b[mid].width + 40
         ns:UpdateLayout()
         if not Near(ol, (Rect())) then print("STEP ERROR: no anchor: the left edge moved") end
+        -- a group dropped onto the anchored bar (merged): the bar's point moves to where it was
+        -- dropped, the bar does not jump back to its old place
+        do
+            ns:SetGroupPin(root, "center", nil)
+            local other
+            for k, c in pairs(b) do
+                local f = ns.frames[k]
+                if c.enabled and f and f:IsShown() and ns:GetRoot(k) ~= root and not c.anchor and not ns.IsSpacerKey(k) then
+                    other = k
+                    break
+                end
+            end
+            if not other then
+                -- a block of its own, away from the bar
+                for _, k in ipairs(ns.MODULE_ORDER) do
+                    local c = b[k]
+                    if c and not c.enabled and ns.frames[k] and not ns:GetModule(k).isEmpty then
+                        c.enabled, c.dock, c.anchor, c.hideEmpty = true, nil, nil, false
+                        c.point = { "CENTER", "CENTER", 0, 200 }
+                        other = k
+                        break
+                    end
+                end
+                ns:RefreshAllBlocks()
+                ns:UpdateLayout()
+            end
+            if other then
+                local realDock = ns.FindDock
+                ns.FindDock = function() return { to = last, side = "RIGHT" }, 1 end
+                ns:SnapAndSave(ns.frames[ns:GetRoot(other)])
+                ns.FindDock = realDock
+                local mergedRoot = ns:GetRoot(last)
+                local dl, _, dr = ns:VisibleGroupRect(mergedRoot)
+                ns:UpdateLayout()
+                local ml, _, mr = ns:VisibleGroupRect(mergedRoot)
+                if not Near((dl + dr) / 2, (ml + mr) / 2) then
+                    print(("STEP ERROR: anchor: the merged bar jumped from %.1f to %.1f"):format((dl + dr) / 2, (ml + mr) / 2))
+                end
+            else
+                print("STEP ERROR: anchor: no other block to merge in the test")
+            end
+            root = ns:GetRoot(last)
+        end
         -- stuck to the bottom, centered: placing to the pixel keeps it on the edge
         ns:SetLocked(false)
         ns:StickToEdges(root, { BOTTOM = true }, nil, "center")

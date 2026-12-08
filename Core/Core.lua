@@ -1748,7 +1748,9 @@ function ns:SnapAndSave(f)
         end
     end
     if pushed then self:ReanchorAll() end
-    if not dock then self:RecordPin(headKey) end -- (an anchored group keeps its point here)
+    -- an anchored group keeps its point where it was dropped; merged into another group, that
+    -- group's point moves here too (8/12: it kept the old one and pulled the bar back there)
+    self:RecordPin(self:GetRoot(headKey))
     self:RequestLayout()
     -- dropped against a screen edge: offer to stick it there (once the layout settled)
     if not dock then

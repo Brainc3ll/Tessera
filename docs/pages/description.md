@@ -10,6 +10,7 @@ Made by a player who can't code and an AI that can't play (yet). So I test it a 
 - Made for WoW Forever, with blocks for its own systems: Legacy points, talents (points per tree, change spec), Comprehension, camping, honor, weapon skills.
 - 33 styles to match your UI: Blizzard, FlareUI, ElvUI, EllesmereUI, DaylightUI, fantasy looks made from the game's own frames and six new styles with rounded corners. Pick yours in a gallery of real blocks, sorted by family. The whole look sits in one box.
 - Place a bar to the exact pixel with the arrow keys. Style a whole bar at once.
+- Anchor a group: a centered bar stays centered when a block grows or shows up, a corner stays in its corner.
 - DataBroker both ways: your Data Broker plugins become blocks, or Tessera's blocks go into Titan Panel, Bazooka or Arcana (formerly ChocolateBar).
 - Guild member list: hover the Guild block to see who is online, in a list that looks like a tooltip. Click a name to whisper, right-click to invite. Search field and scroll bar for big guilds.
 - What's new: one line per new thing in the About tab, with a Show me button that opens the setting.
@@ -48,7 +49,8 @@ Fait par un joueur qui ne sait pas coder et une IA qui ne sait pas jouer (pour l
 - Plus de 50 blocs : or, sacs, durabilité, FPS et latence, heure, XP, quêtes, réputation, métiers et plus encore. La plupart te laissent choisir ce qu'ils affichent, dans le bloc et dans leur infobulle.
 - Fait pour WoW Forever, avec des blocs pour ses systèmes à lui : points d'Héritage, Compréhension, Camping, honneur, compétences d'armes.
 - 33 styles assortis à ton interface : Blizzard, FlareUI, ElvUI, EllesmereUI, DaylightUI, des looks fantasy du jeu, six styles arrondis. Choisis-le dans une galerie de vrais blocs. Toute l'allure en un cadre.
-- Place une barre au pixel près avec les flèches du clavier. Donne un style à toute une barre d'un coup.
+- Place une barre au pixel près avec les flèches. Donne un style à toute une barre d'un coup.
+- Ancre un groupe : une barre centrée le reste quand un bloc grandit ou apparaît.
 - DataBroker dans les deux sens : tes plugins Data Broker deviennent des blocs, ou les blocs de Tessera vont dans Titan Panel, Bazooka ou Arcana (ex-ChocolateBar).
 - Liste des membres de la guilde : survole le bloc Guilde pour voir qui est en ligne. Clique sur un nom pour chuchoter, clic droit pour inviter. Recherche et défilement pour les grosses guildes.
 - « Quoi de neuf ? » : une ligne par nouveauté dans l'onglet À propos, avec un bouton Montre-moi qui ouvre le réglage.
@@ -65,7 +67,7 @@ Tape **/tessera** pour les options, ou **/tessera demo** pour voir tous les bloc
 
 ## Mémoire, FPS et rythmes de mise à jour
 
-Un gestionnaire d'addons compte les données vivantes et les déchets que Lua n'a pas encore ramassés : le chiffre de Tessera monte et descend. Le jeu ne libère jamais une fenêtre construite par un addon, donc la fenêtre d'options reste en mémoire une fois ouverte. La mémoire utilisée ne fait pas baisser les FPS à elle seule ; tu sens les pauses quand beaucoup de déchets sont ramassés d'un coup, et la 1.5.1 supprime les principales. Chaque bloc se met à jour à son rythme, de quatre fois par seconde (coordonnées) à une fois par minute (honneur, Legacy), ou seulement sur un événement du jeu. Les blocs masqués ne se mettent pas à jour. Le README liste chaque bloc.
+Un gestionnaire d'addons compte les données vivantes et les déchets que Lua n'a pas encore ramassés : le chiffre de Tessera monte et descend. Le jeu ne libère jamais une fenêtre construite par un addon, donc la fenêtre d'options reste en mémoire une fois ouverte. La mémoire seule ne fait pas baisser les FPS ; ce sont les gros ramassages de déchets qui créent des pauses, et la 1.5.1 supprime les principales. Chaque bloc se met à jour à son rythme, de quatre fois par seconde (coordonnées) à une fois par minute, ou sur un événement du jeu. Un bloc masqué ne se met pas à jour. Le README liste les blocs.
 
 ## Fait par un joueur et une IA
 

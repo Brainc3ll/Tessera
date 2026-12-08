@@ -218,7 +218,7 @@ do
         end
     end
     code = table.concat(code, "\n")
-    local BUILT = { "HELP_", "TUTORIAL_", "PAGE_HINT_", "PRESET_", "TIP_PRESET_", "EDGE_STRETCH_", "SPACER_SIDE_",
+    local BUILT = { "HELP_", "TUTORIAL_", "PAGE_HINT_", "PRESET_", "TIP_PRESET_", "EDGE_STRETCH_", "EDGE_PIN_", "PIN_", "SPACER_SIDE_",
         "COIN_", "ABOUT_" }
     for key in pairs(EN) do
         local built = false

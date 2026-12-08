@@ -327,13 +327,15 @@ function ns:GetNudgePosition(key)
 end
 
 -- The group's head gets a plain saved point (as a mouse drag does): no longer tied to
--- the default layout, nor stuck to a screen edge
+-- the default layout. A group stuck to a screen edge stays stuck (2.2.0: placing to the
+-- pixel unstuck the bottom bar); it moves along that edge only (see SetNudgePosition).
+-- A bar stretched over the screen width is set free (it cannot move along its edge).
 local function FreeGroup(self, rootKey)
     local cfg, f = self.db.blocks[rootKey], self.frames[rootKey]
     local tied = not cfg.point
     for key in pairs(self:GetSubtree(rootKey)) do
         local c = self.db.blocks[key]
-        if c and (c.anchor or c.edges or c.stretch) then tied = true end
+        if c and (c.anchor or c.stretch) then tied = true end
     end
     if not tied then return end
     local l, b, r, t = self:GetRectUI(f)
@@ -367,11 +369,17 @@ function ns:SetNudgePosition(key, x, y)
     local W, H = UIParent:GetWidth(), UIParent:GetHeight()
     dx = math.max(-al, math.min(W - ar, dx))
     dy = math.max(-ab, math.min(H - at, dy))
+    -- stuck to a screen edge: it slides along that edge only (even when a row hanging
+    -- from it reaches past the edge)
+    local edges = cfg.edges
+    if edges and (edges.LEFT or edges.RIGHT) then dx = 0 end
+    if edges and (edges.TOP or edges.BOTTOM) then dy = 0 end
     if math.abs(dx) < px / 4 and math.abs(dy) < px / 4 then return false end
     local ratio = UnitRatio(f)
     cfg.point[3] = Round3((cfg.point[3] or 0) + dx / ratio)
     cfg.point[4] = Round3((cfg.point[4] or 0) + dy / ratio)
     self:ApplyStyle(rootKey)
+    self:RecordPin(rootKey) -- (an anchored group keeps its point at the new place)
     self:RequestLayout()
     if self.nudge then self.nudge.moved = true end
     return true
@@ -1213,7 +1221,9 @@ end
 
 -- Sticks a group to the given edges; align ("left", "center", "right", "spread")
 -- also stretches a one-row bar along the top or bottom edge
-function ns:StickToEdges(rootKey, edges, align)
+-- pin (2.2.0): the group's anchor along that edge ("left", "center", "right" along the top
+-- or bottom; "top", "middle", "bottom" along a side); the edge sets the other one
+function ns:StickToEdges(rootKey, edges, align, pin)
     local f, cfg = self.frames[rootKey], self.db.blocks[rootKey]
     local l, b, r, t = self:GroupRectUI(rootKey)
     if not (f and cfg and l) or InCombatLockdown() then return end
@@ -1232,6 +1242,13 @@ function ns:StickToEdges(rootKey, edges, align)
     cfg.edges = edges
     cfg.stretch = stretch and (edges.TOP and "TOP" or "BOTTOM") or nil
     self:RefreshAllBlocks()
+    if not stretch then
+        -- the edge it is stuck to is its anchor on that side; a corner is its anchor
+        cfg.pinH = (edges.LEFT and "left") or (edges.RIGHT and "right") or (pin and ns.PIN_HSET[pin] and pin) or cfg.pinH
+        cfg.pinV = (edges.TOP and "top") or (edges.BOTTOM and "bottom") or (pin and ns.PIN_VSET[pin] and pin) or cfg.pinV
+        cfg.pinAt = nil
+        self:RecordPin(rootKey)
+    end
     self:RequestLayout()
 end
 
@@ -1249,6 +1266,12 @@ function ns:CheckScreenEdges(rootKey)
     MenuUtil.CreateContextMenu(UIParent, function(_, menu)
         menu:CreateTitle(L.EDGE_TITLE)
         menu:CreateButton(L.EDGE_STICK, function() self:StickToEdges(rootKey, edges) end)
+        -- (2.2.0) stuck along one edge: where the group stays when it grows
+        local along = ((edges.TOP or edges.BOTTOM) and not (edges.LEFT or edges.RIGHT) and ns.PIN_H)
+            or ((edges.LEFT or edges.RIGHT) and not (edges.TOP or edges.BOTTOM) and ns.PIN_V)
+        for _, pin in ipairs(along or {}) do
+            menu:CreateButton(L["EDGE_PIN_" .. pin:upper()], function() self:StickToEdges(rootKey, edges, nil, pin) end)
+        end
         if (edges.TOP or edges.BOTTOM) and self:IsSingleRow(rootKey) then
             for _, align in ipairs(ns.STRETCH_ALIGNS) do
                 menu:CreateButton(L["EDGE_STRETCH_" .. align:upper()],

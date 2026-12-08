@@ -539,6 +539,7 @@ function ns:Reroot(newRoot)
         table.insert(path, target)
         cur = target
     end
+    self:MovePin(path[#path], newRoot) -- (the old head's anchor goes to the new head)
     local sides = {}
     for i = 1, #path - 1 do sides[i] = self.db.blocks[path[i]].dock.side end
     self.db.blocks[newRoot].dock = nil
@@ -820,6 +821,7 @@ function ns:UpdateLayout()
     end
     self:CenterAnchoredGroups(width)
     self:PlaceStretchedGroups(width)
+    self:PinGroups() -- (2.2.0) anchored groups keep their point (Core/GroupPin.lua)
     self:ClampGroupsToScreen(need)
     self:UpdateSeams(need)
     -- second pass a little later, once all positions have settled

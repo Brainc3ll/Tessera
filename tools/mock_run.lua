@@ -1644,7 +1644,7 @@ for _, step in ipairs({
         local n170 = #ns.ChangelogHighlights(e170, "en") + (e171 and #ns.ChangelogHighlights(e171, "en") or 0)
             + (e180 and #ns.ChangelogHighlights(e180, "en") or 0)
             + (e200 and #ns.ChangelogHighlights(e200, "en") or 0)
-        for _, e in ipairs(ns.CHANGELOG) do if e.version == "2.1.0" or e.version == "2.1.1" then n170 = n170 + #ns.ChangelogHighlights(e, "en") end end
+        for _, e in ipairs(ns.CHANGELOG) do if e.version == "2.1.0" or e.version == "2.1.1" or e.version == "2.2.0" then n170 = n170 + #ns.ChangelogHighlights(e, "en") end end
         assert(#ns.WhatsNewItems("1.6.0") == n161 + n170, "1.6.0 -> now: the 1.6.1, 1.7.0, 1.7.1, 1.8.0, 2.0.0, 2.1.0 and 2.1.1 news")
         assert(#ns.WhatsNewItems("1.6.1-test184") > 0 and #ns.WhatsNewItems("1.6.1-test184") <= n161 + n170 + 7, "a test build counts as its version")
         assert(#ns.WhatsNewItems("1.5.1") > n161 + n170, "1.5.1 -> 1.6.1: the 1.6.0 news too")
@@ -2224,6 +2224,100 @@ for _, step in ipairs({
         assert(math.abs(c1 - c0) <= 1 and math.abs(c2 - c0) <= 1,
             string.format("free bar moved when a block changed: %.1f, %.1f, %.1f", c0, c1, c2))
         assert(math.abs(left1 - left0) <= 1, string.format("bar on the left moved: %.1f, %.1f", left0, left1))
+        ns:ResetProfile("top")
+    end,
+    -- (2.2.0) group anchor: the chosen point stays put when a block grows, a block left out of
+    -- the anchor moves nothing, a hidden first block does not shift it, a corner holds both
+    -- ways; placing to the pixel keeps a group stuck to its edge
+    function()
+        MOCK_GEOMETRY = true
+        ns:ResetProfile("top")
+        ns:SetLocked(true)
+        ns:UpdateLayout()
+        ns:FreezeAnchoredGroups()
+        ns:UpdateLayout()
+        local b = ns.db.blocks
+        local root = ns:GetRoot("bags")
+        local function Rect() return ns:VisibleGroupRect(root) end
+        ns.dragging = nil -- (left over by an earlier drag scenario)
+        local function Near(x, y) return math.abs(x - y) <= 1 end
+        -- the block at the right end of the bar, and one in the middle
+        local members, last, mid = {}, nil, nil
+        for k in pairs(ns:GetSubtree(root)) do
+            local f = ns.frames[k]
+            if f and f:IsShown() then members[#members + 1] = { k = k, l = ns:GetRectUI(f) } end
+        end
+        table.sort(members, function(x, y) return x.l < y.l end)
+        last, mid = members[#members].k, members[math.max(2, math.floor(#members / 2))].k
+        ns:SetGroupPin(root, "center", nil)
+        local l0, _, r0 = Rect()
+        b[mid].autoWidth, b[mid].width = false, ns.frames[mid]:GetWidth() + 100
+        ns:UpdateLayout()
+        local l1, _, r1 = Rect()
+        if not Near((l0 + r0) / 2, (l1 + r1) / 2) then
+            print(("STEP ERROR: anchor center: the middle moved from %.1f to %.1f"):format((l0 + r0) / 2, (l1 + r1) / 2))
+        end
+        if not (l1 < l0 - 40 and r1 > r0 + 40) then print("STEP ERROR: anchor center: the bar did not grow on both sides") end
+        -- a block left out of the anchor: it grows at the end, the rest stays put
+        b[last].pinIgnore = true
+        ns:SetGroupPin(root, "center", nil)
+        local lA = Rect()
+        b[last].autoWidth, b[last].width = false, ns.frames[last]:GetWidth() + 80
+        ns:UpdateLayout()
+        local lB = Rect()
+        if not Near(lA, lB) then print(("STEP ERROR: anchor: a block left out moved the bar (%.1f to %.1f)"):format(lA, lB)) end
+        b[last].pinIgnore = nil
+        -- the same with the group's first block (Camping at the left end of a centered bar):
+        -- it grows on the left, the other blocks stay put
+        b[root].pinIgnore = true
+        ns:SetGroupPin(root, "center", nil)
+        local _, _, rA = Rect()
+        b[root].autoWidth, b[root].width = false, ns.frames[root]:GetWidth() + 70
+        ns:UpdateLayout()
+        local _, _, rB = Rect()
+        local fl = ns:GetRectUI(ns.frames[root])
+        local ol = ns:GetRectUI(ns.frames[members[2].k])
+        if not Near(rA, rB) then print(("STEP ERROR: anchor: the first block, left out, moved the bar (%.1f to %.1f)"):format(rA, rB)) end
+        if not (fl and ol and fl < ol) then print("STEP ERROR: anchor: the first block left out is not on the left") end
+        b[root].pinIgnore, b[root].autoWidth = nil, true
+        -- the first block hidden: the visible blocks keep their middle
+        ns:SetGroupPin(root, "center", nil)
+        local hl, _, hr = Rect()
+        ns.frames[root]:Hide()
+        ns:UpdateLayout()
+        local vl, _, vr = Rect()
+        if not Near((hl + hr) / 2, (vl + vr) / 2) then
+            print(("STEP ERROR: anchor: hiding the first block moved the middle (%.1f to %.1f)"):format((hl + hr) / 2, (vl + vr) / 2))
+        end
+        ns.frames[root]:Show()
+        -- a corner: right and top stay
+        ns:SetGroupPin(root, "right", "top")
+        local _, _, cr, ct = Rect()
+        b[mid].width = b[mid].width + 60
+        ns:UpdateLayout()
+        local _, _, cr2, ct2 = Rect()
+        if not (Near(cr, cr2) and Near(ct, ct2)) then print("STEP ERROR: anchor corner: the top right corner moved") end
+        -- no anchor: the old behaviour (the left edge stays)
+        ns:SetGroupPin(root, nil, nil)
+        local ol = Rect()
+        b[mid].width = b[mid].width + 40
+        ns:UpdateLayout()
+        if not Near(ol, (Rect())) then print("STEP ERROR: no anchor: the left edge moved") end
+        -- stuck to the bottom, centered: placing to the pixel keeps it on the edge
+        ns:SetLocked(false)
+        ns:StickToEdges(root, { BOTTOM = true }, nil, "center")
+        ns:UpdateLayout()
+        if not (b[root].pinH == "center" and b[root].pinV == "bottom") then print("STEP ERROR: stick centered: anchor not set") end
+        local _, sb0 = Rect() -- (a row hanging below the bar keeps it a little above the edge)
+        local x, y = ns:GetNudgePosition(root)
+        ns:SetNudgePosition(root, x + 7, y + 25)
+        ns:UpdateLayout()
+        local _, sb = Rect()
+        if not (b[root].edges and b[root].edges.BOTTOM) then print("STEP ERROR: place to the pixel unstuck the bar") end
+        if not Near(sb, sb0) then print(("STEP ERROR: place to the pixel lifted the bar off the bottom (%.1f to %.1f)"):format(sb0, sb)) end
+        ns:SetLocked(true)
+        MOCK_GEOMETRY = false
+        b[mid].autoWidth = true
         ns:ResetProfile("top")
     end,
     -- a block that shows up at the end of a free bar (a whisper arrives) and goes away again:

@@ -1748,6 +1748,7 @@ function ns:SnapAndSave(f)
         end
     end
     if pushed then self:ReanchorAll() end
+    if not dock then self:RecordPin(headKey) end -- (an anchored group keeps its point here)
     self:RequestLayout()
     -- dropped against a screen edge: offer to stick it there (once the layout settled)
     if not dock then
@@ -1758,6 +1759,7 @@ end
 -- Draws (or hides) the placement grid; only visible while blocks are unlocked.
 -- Line textures are reused between redraws.
 function ns:UpdateGrid()
+    if self.UpdatePinMarkers then self:UpdatePinMarkers() end
     local grid = self.db.grid or 0
     local g = self.gridFrame
     -- (Blizzard's Edit Mode draws its own grid)

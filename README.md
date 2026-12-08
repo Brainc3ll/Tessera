@@ -183,6 +183,10 @@ Help tab inside the game explains everything.
 - Place to the pixel: "Place by pixel" (Blocks and groups tab or placement banner) moves a block's group one screen pixel at a time
   with the arrow keys (Shift: 10 pixels) or the arrows of the banner, or to the X and Y you type;
   click another block to place it instead; Enter (or "Keep") keeps the place, Escape puts the groups back.
+  A group stuck to a screen edge stays stuck: it moves along that edge only.
+- Group anchor: the point of a group that stays put when a block grows or a hidden block shows up (left, center or
+  right; top, middle or bottom: nine points). A centered bar stays centered, a corner stays in its corner. Each block
+  can stay out of the anchor (a block hidden when empty at the end of a centered bar shows up without moving the rest).
 - Groups: each bar of merged blocks has its entry in the Blocks and groups tab, so its settings apply to the
   whole bar and its rows; "Copy style to group" (options or quick menu) gives one block's look to
   the rest of its group.
@@ -394,6 +398,7 @@ The Lua files sit in folders: `Core/` (engine, styles, placement, profiles), `Bl
 | `Core/DrawnIcons.lua` | Tessera's own block icons (`Media/Icons`, drawn by `tools/make_block_icons.py`): which blocks have one, the color of each category, `ns.DrawnIcon` (Icons setting: Blizzard, Simple, Color). |
 | `Core/Merge.lua` | Docking blocks into groups, group layout (sizes, equal heights/widths, shared widths, second row placed once, hidden blocks keeping their place), unlock-mode name tags, border seams and corner joins. |
 | `Core/Placement.lua` | Coordinates and scale, relative positions, undo, alignment guides, snapping to Blizzard frames, frozen groups, quick menu, click actions, key bindings. |
+| `Core/GroupPin.lua` | Group anchor (`cfg.pinH`, `cfg.pinV`, saved point `cfg.pinAt` on the group's root; `cfg.pinIgnore` per block): `ns:PinGroups` after each layout pass, `ns:RecordPin` after a drop, a nudge or a stick, the diamond markers while unlocked |
 | `Core/Layers.lua` | Blocks in front of or behind Blizzard's frames: which frames the blocks cover, the question when locking, the temporary switch of placement mode; Edit Mode copies left by older test versions (back to the player's layout, cleanup). |
 | `Core/Profiles.lua` | Profile export / import (compact text; older texts still read), style and layout sharing with the check of what is missing, duplicate, automatic dungeon / raid profile. |
 | `Core/SecureClicks.lua` | Invisible secure buttons over blocks, so clicks open Blizzard windows without tainting them. |

@@ -1,55 +1,57 @@
-# Tessera: your info bar, the way you want it
+# Tessera
 
-Gold, bags, FPS, Legacy points... each one gets its own little block. Put them anywhere, push them against each other and you have a bar. One is waiting for you at first launch, so you can start from there.
+Tessera shows your info (gold, bags, FPS, Legacy points and 50 more) in small blocks you place anywhere on the screen. Blocks dropped against each other join into a bar. A ready-made bar shows up at first launch.
 
 Made by a player who can't code and an AI that can't play (yet). So I test it a lot.
 
-## You set everything
+## Customization
 
-Pick the shape: one bar at the top, two rows, a column, placed to the pixel. Pick the style: 33 of them, from Blizzard to FlareUI, ElvUI, EllesmereUI or DaylightUI, and you can try one on your blocks before you keep it. Then change the details you care about (font, corners, glow, separators, icons) for every block, one bar or a single block.
+- Shape: one bar, several rows or a column, placed to the pixel with the arrow keys. A block can replace another without moving the rest of the bar.
+- Fixed point: pick which point of a bar stays in place when a block gets wider, for example its center.
+- Style: 33 styles, including Blizzard, FlareUI, ElvUI, EllesmereUI and DaylightUI looks. A gallery shows them on real blocks, and you can try one in game before you keep it.
+- Details: font, text size, corners, glow, separators, icons and icon frame, for all blocks, one bar or one block.
+- Content: each block has its own settings for what it shows and for each part of its tooltip. You can rename a block, or hide it when it is empty, in combat or in an instance.
+- Sharing: export your style, your layout or your whole profile as text.
 
-Each block lets you choose what it shows and what its tooltip says. Rename it, hide it when it's empty or in combat, or swap it for another block without moving anything. Your bar is centered? It stays centered when a block gets wider.
+## Other features
 
-Share your style or your layout as text, on its own or together.
+- Blocks for WoW Forever systems: Legacy, Comprehension, camping, weapon skills, hunter pet.
+- Guild, Friends, Group and Whispers open a clickable list on hover: click a name to whisper or invite.
+- DataBroker both ways: Data Broker plugins become blocks, and Tessera's blocks work in Titan Panel, Bazooka or Arcana.
+- Accessibility: six reading fonts (OpenDyslexic among them), high contrast, fewer animations.
 
-## Things you won't find everywhere
+**/tessera** opens the options, **/tessera demo** shows every block. The [README](https://github.com/Brainc3ll/Tessera#readme) lists every block and setting.
 
-- Blocks for WoW Forever: Legacy, Comprehension, camping, weapon skills, hunter pet.
-- Hover Guild, Friends, Group or Whispers and a list opens. Click a name to whisper or invite.
-- DataBroker both ways, with Titan Panel, Bazooka or Arcana.
-- Six easy-to-read fonts (OpenDyslexic among them), high contrast, fewer animations.
+## Development
 
-**/tessera** opens the options, **/tessera demo** shows every block at once. The rest is in the [README](https://github.com/Brainc3ll/Tessera#readme).
-
-## The code? Claude writes it
-
-I don't code: Claude (an AI by Anthropic) writes all of it, I decide what goes in and I test in game. Nobody reads the code line by line ([AI Code Rating](https://aicoderating.com): E4d), so bugs can slip through. Type **/tessera bug** and post the report on [GitHub](https://github.com/Brainc3ll/Tessera/issues) or here. Claude did the German, Spanish and Portuguese translations too: [fix them](https://github.com/Brainc3ll/Tessera/blob/main/docs/TRANSLATING.md) if something sounds off. Free and open source (MIT).
+I don't code. Claude (an AI by Anthropic) writes the code from my instructions, and I test it in game. Nobody reviews the code line by line ([AI Code Rating](https://aicoderating.com): E4d), so bugs can remain. To report one, type **/tessera bug** and post the report on [GitHub](https://github.com/Brainc3ll/Tessera/issues) or in the comments. Claude also translated the German, Spanish and Brazilian Portuguese texts; you can [correct them](https://github.com/Brainc3ll/Tessera/blob/main/docs/TRANSLATING.md). Free and open source (MIT).
 
 ---
 
-# Tessera : ta barre d'infos, comme tu la veux (français)
+# Tessera (français)
 
-Or, sacs, FPS, points d'Héritage... chaque info a son petit bloc. Pose-les où tu veux, colle-les les uns aux autres, et ça fait une barre. Une barre t'attend au premier lancement, tu peux partir de là.
+Tessera affiche tes infos (or, sacs, FPS, points d'Héritage et 50 autres) dans des petits blocs que tu places où tu veux sur l'écran. Des blocs posés les uns contre les autres forment une barre. Une barre toute prête s'affiche au premier lancement.
 
 Fait par un joueur qui ne sait pas coder et une IA qui ne sait pas jouer (pour le moment). Alors je teste beaucoup.
 
-## Tu règles tout
+## Personnalisation
 
-Choisis la forme : une barre en haut, deux rangées, une colonne, au pixel près. Choisis le style : il y en a 33, de Blizzard à FlareUI, ElvUI, EllesmereUI ou DaylightUI, et tu peux en essayer un sur tes blocs avant de le garder. Puis change les détails qui comptent pour toi (police, coins, lueur, séparateurs, icônes), pour tous les blocs, une barre ou un seul bloc.
+- Forme : une barre, plusieurs rangées ou une colonne, placées au pixel près avec les flèches du clavier. Un bloc peut en remplacer un autre sans bouger le reste de la barre.
+- Point fixe : choisis le point d'une barre qui reste en place quand un bloc s'élargit, par exemple son centre.
+- Style : 33 styles, dont l'allure de Blizzard, FlareUI, ElvUI, EllesmereUI et DaylightUI. Une galerie les montre sur de vrais blocs, et tu peux en essayer un en jeu avant de le garder.
+- Détails : police, taille du texte, coins, lueur, séparateurs, icônes et cadre des icônes, pour tous les blocs, une barre ou un seul bloc.
+- Contenu : chaque bloc a ses réglages pour ce qu'il affiche et pour chaque partie de son infobulle. Tu peux renommer un bloc, ou le cacher quand il est vide, en combat ou en instance.
+- Partage : exporte ton style, ta disposition ou tout ton profil en texte.
 
-Chaque bloc te laisse choisir ce qu'il affiche et ce que dit son infobulle. Renomme-le, cache-le quand il est vide ou en combat, ou échange-le contre un autre sans rien déplacer. Ta barre est centrée ? Elle le reste quand un bloc s'élargit.
+## Autres fonctions
 
-Partage ton style ou ta disposition en texte, à part ou ensemble.
+- Des blocs pour les systèmes de WoW Forever : Héritage, Compréhension, camping, compétences d'armes, familier du chasseur.
+- Guilde, Amis, Groupe et Chuchotements ouvrent une liste cliquable au survol : clique sur un nom pour chuchoter ou inviter.
+- DataBroker dans les deux sens : les plugins Data Broker deviennent des blocs, et les blocs de Tessera fonctionnent dans Titan Panel, Bazooka ou Arcana.
+- Accessibilité : six polices de lecture (dont OpenDyslexic), contraste élevé, moins d'animations.
 
-## Ce qu'on ne trouve pas partout
+**/tessera** ouvre les options, **/tessera demo** montre tous les blocs. Le [README](https://github.com/Brainc3ll/Tessera#readme) liste chaque bloc et chaque réglage.
 
-- Des blocs pour WoW Forever : Héritage, Compréhension, camping, compétences d'armes, familier du chasseur.
-- Survole Guilde, Amis, Groupe ou Chuchotements et une liste s'ouvre. Clique sur un nom pour chuchoter ou inviter.
-- DataBroker dans les deux sens, avec Titan Panel, Bazooka ou Arcana.
-- Six polices faciles à lire (dont OpenDyslexic), contraste élevé, moins d'animations.
+## Développement
 
-**/tessera** ouvre les options, **/tessera demo** montre tous les blocs d'un coup. Le reste est dans le [README](https://github.com/Brainc3ll/Tessera#readme).
-
-## Le code ? C'est Claude
-
-Je ne code pas : Claude (une IA d'Anthropic) écrit tout, je décide de ce qui entre et je teste en jeu. Personne ne relit le code ligne par ligne ([AI Code Rating](https://aicoderating.com) : E4d), donc des bugs peuvent passer. Tape **/tessera bug** et poste le rapport sur [GitHub](https://github.com/Brainc3ll/Tessera/issues) ou ici. Claude a aussi fait les traductions allemande, espagnole et portugaise : [corrige-les](https://github.com/Brainc3ll/Tessera/blob/main/docs/TRANSLATING.md) si quelque chose sonne faux. Gratuit et open source (MIT).
+Je ne code pas. Claude (une IA d'Anthropic) écrit le code à partir de mes consignes, et je le teste en jeu. Personne ne relit le code ligne par ligne ([AI Code Rating](https://aicoderating.com) : E4d), donc des bugs peuvent rester. Pour en signaler un, tape **/tessera bug** et poste le rapport sur [GitHub](https://github.com/Brainc3ll/Tessera/issues) ou dans les commentaires. Claude a aussi traduit l'allemand, l'espagnol et le portugais du Brésil ; tu peux [corriger ces traductions](https://github.com/Brainc3ll/Tessera/blob/main/docs/TRANSLATING.md). Gratuit et open source (MIT).

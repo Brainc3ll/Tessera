@@ -568,3 +568,5 @@ Décision du 27/11 (Braincell1980) : **le style de la fenêtre (Pierre et métal
 - **« Le saviez-vous ? » dans la fenêtre d'options.** Agrandir la fenêtre en haut ou en bas pour une bande d'astuces courtes sur Tessera : réglages cachés, ce que fait le clic sur tel bloc, nouveautés… À trancher : place (haut ou bas), une astuce au hasard ou à la suite, bouton « astuce suivante », lien « Montre-moi » vers le réglage, case pour la cacher ; une clé de texte par astuce (traduction facile), lisible avec le texte x2, au clavier et à la manette.
 
 - Ancrage d’un groupe (8 décembre 2026) : [Fait] 2.2.0, 9 points, bloc hors ancrage, collage centré au bord. Un bloc seul est aussi un groupe : il peut s’ancrer.
+
+- Pour la 2.3 (8 décembre 2026, demande de Braincell1980) : sauvegarder son propre style, sa disposition, etc. sous un nom choisi, pour les retrouver ou les réappliquer (à cadrer : différence avec les profils actuels, qui gardent déjà tout ; partage par export ?).

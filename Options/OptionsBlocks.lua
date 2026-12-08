@@ -756,8 +756,7 @@ local function BuildBlockPage(page)
         function(h, v)
             local key = PinKey()
             if not key then return end
-            if h == "left" and v == "top" then h, v = nil, nil end -- (the old behaviour)
-            ns:SetGroupPin(key, h, v)
+            ns:SetGroupPin(key, h, v) -- (top left too: a real fixed point, with its diamond)
         end, nil, L.TIP_GROUP_PIN))
     pinBox.Add(CreateNote(b, L.GROUP_PIN_NOTE))
     pinBox.Add(CreateCheck(b, L.PIN_IGNORE,

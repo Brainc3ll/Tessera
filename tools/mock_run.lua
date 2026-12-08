@@ -5833,6 +5833,11 @@ do
                 root.pinH, root.pinV, root.pinAt = h, v, nil
             end
             if #ns.PIN_POINTS ~= 9 then print("STEP ERROR: fixed point: nine points expected") end
+            -- top left is a real fixed point too (its diamond shows)
+            ns:SetGroupPin("gold", "left", "top")
+            local r = ns.db.blocks[ns:GetRoot("gold")]
+            if not (r.pinH == "left" and r.pinV == "top" and ns:HasGroupAnchor(r)) then print("STEP ERROR: fixed point: top left is not kept") end
+            ns:SetGroupPin("gold", nil, nil)
         end
         -- (5/12) each icon setting once in the block page: in the Frame tab, none in the Style tab
         for _, label in ipairs({ L.ICON_SET, L.ICON_SHAPE, L.ICON_BORDER_COLOR }) do

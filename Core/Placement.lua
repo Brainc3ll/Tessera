@@ -794,9 +794,7 @@ function ns:OpenQuickMenu(key)
             for i, p in ipairs(ns.PIN_POINTS) do
                 sub:CreateRadio(L[p.name], function() return Chosen() == i end, function()
                     self:PushUndo()
-                    local h, v = p.h, p.v
-                    if h == "left" and v == "top" then h, v = nil, nil end -- (the old behaviour)
-                    self:SetGroupPin(key, h, v)
+                    self:SetGroupPin(key, p.h, p.v)
                 end)
             end
             if self:IsInGroup(key) and sub.CreateCheckbox then

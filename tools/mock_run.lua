@@ -2348,8 +2348,24 @@ for _, step in ipairs({
         end
         -- stuck to the bottom, centered: placing to the pixel keeps it on the edge
         ns:SetLocked(false)
+        local pl, _, pr = Rect()
+        -- (8/12) the blocks are redrawn at their smallest size right after sticking: the anchor
+        -- must come from the bar as it was, not from that moment
+        local realRefresh = ns.RefreshAllBlocks
+        ns.RefreshAllBlocks = function(selfNs, ...)
+            realRefresh(selfNs, ...)
+            for k in pairs(ns:GetSubtree(root)) do
+                local f = ns.frames[k]
+                if f then f:SetSize(60, f:GetHeight()) end
+            end
+        end
         ns:StickToEdges(root, { BOTTOM = true }, nil, "center")
+        ns.RefreshAllBlocks = realRefresh
         ns:UpdateLayout()
+        local sl, _, sr = Rect()
+        if not Near((pl + pr) / 2, (sl + sr) / 2) then
+            print(("STEP ERROR: stick centered: the bar moved from %.1f to %.1f"):format((pl + pr) / 2, (sl + sr) / 2))
+        end
         if not (b[root].pinH == "center" and b[root].pinV == "bottom") then print("STEP ERROR: stick centered: anchor not set") end
         local _, sb0 = Rect() -- (a row hanging below the bar keeps it a little above the edge)
         local x, y = ns:GetNudgePosition(root)

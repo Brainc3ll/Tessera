@@ -376,10 +376,11 @@ function ns:SetNudgePosition(key, x, y)
     if edges and (edges.TOP or edges.BOTTOM) then dy = 0 end
     if math.abs(dx) < px / 4 and math.abs(dy) < px / 4 then return false end
     local ratio = UnitRatio(f)
+    -- an anchored group keeps its point at the new place (saved before the head is redrawn)
+    self:RecordPinMoved(rootKey, dx, dy)
     cfg.point[3] = Round3((cfg.point[3] or 0) + dx / ratio)
     cfg.point[4] = Round3((cfg.point[4] or 0) + dy / ratio)
     self:ApplyStyle(rootKey)
-    self:RecordPin(rootKey) -- (an anchored group keeps its point at the new place)
     self:RequestLayout()
     if self.nudge then self.nudge.moved = true end
     return true
@@ -1237,18 +1238,20 @@ function ns:StickToEdges(rootKey, edges, align, pin)
         AddStretchSpacers(self, rootKey, align, W - (r - l))
         edges = { TOP = edges.TOP, BOTTOM = edges.BOTTOM, LEFT = true, RIGHT = true }
     end
+    if not stretch then
+        -- the edge it is stuck to is its anchor on that side; a corner is its anchor. Saved
+        -- now, from the group as dropped and moved onto the edge: once the blocks are redrawn
+        -- below, they are briefly at their smallest size
+        cfg.pinH = (edges.LEFT and "left") or (edges.RIGHT and "right") or (pin and ns.PIN_HSET[pin] and pin) or cfg.pinH
+        cfg.pinV = (edges.TOP and "top") or (edges.BOTTOM and "bottom") or (pin and ns.PIN_VSET[pin] and pin) or cfg.pinV
+        cfg.pinAt = nil
+        self:RecordPinMoved(rootKey, dx, dy)
+    end
     cfg.point = EdgePoint(self, rl + dx, rb + dy, rr + dx, rt + dy,
         f:GetEffectiveScale() / UIParent:GetEffectiveScale(), edges)
     cfg.edges = edges
     cfg.stretch = stretch and (edges.TOP and "TOP" or "BOTTOM") or nil
     self:RefreshAllBlocks()
-    if not stretch then
-        -- the edge it is stuck to is its anchor on that side; a corner is its anchor
-        cfg.pinH = (edges.LEFT and "left") or (edges.RIGHT and "right") or (pin and ns.PIN_HSET[pin] and pin) or cfg.pinH
-        cfg.pinV = (edges.TOP and "top") or (edges.BOTTOM and "bottom") or (pin and ns.PIN_VSET[pin] and pin) or cfg.pinV
-        cfg.pinAt = nil
-        self:RecordPin(rootKey)
-    end
     self:RequestLayout()
 end
 

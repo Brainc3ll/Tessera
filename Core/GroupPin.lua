@@ -80,6 +80,18 @@ function ns:RecordPin(rootKey)
     cfg.pinAt = ToScreen(PinPoint(l, b, r, t, cfg))
 end
 
+-- The same before the group moves by (dx, dy): the point is taken from the group as it is
+-- now, moved by that much. Sticking to an edge redraws every block, and the blocks are
+-- briefly at their smallest size: an anchor saved then was off (8/12: the centered bottom
+-- bar went 124 px to the right after "Stick, stays centered").
+function ns:RecordPinMoved(rootKey, dx, dy)
+    local cfg = self.db.blocks[rootKey]
+    if not self:HasGroupAnchor(cfg) then return end
+    local l, b, r, t = self:VisibleGroupRect(rootKey)
+    if not l then return end
+    cfg.pinAt = ToScreen(PinPoint(l + dx, b + dy, r + dx, t + dy, cfg))
+end
+
 -- Sets a group's anchor (nil = as before: no correction); the point is saved where it is now
 function ns:SetGroupPin(key, pinH, pinV)
     local rootKey = self:GetRoot(key)

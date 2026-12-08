@@ -20,11 +20,6 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 ### Fixes
 
 - Place by pixel no longer unsticks a group from the screen edge: it moves it along that edge only.
-
-## 2.1.2 — 2026-12-06
-
-### Fixes
-
 - No more blocked action when you hover the Guild block in combat: Tessera keeps the guild's message of the day and no longer asks the game for it in combat, where the game blocks it.
 
 ## 2.1.1 — 2026-12-06

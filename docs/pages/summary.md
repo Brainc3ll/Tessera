@@ -2,11 +2,11 @@
 
 ## Title (CurseForge)
 
-Tessera: little info blocks you put anywhere (CurseForge and Wago, chosen by Braincell1980 on 6/11; before: "Tessera – Info Blocks That Snap Together for WoW Forever")
+Tessera: customizable info blocks and bars (CurseForge and Wago, chosen by Braincell1980 on 8/12; before: "Tessera: little info blocks you put anywhere")
 
 ## CurseForge summary (one line, English)
 
-Little info blocks you put anywhere, or stick into a panel. Accessibility fonts included. Works with Titan Panel, Bazooka, Arcana: DataBroker plugins become blocks, blocks go into your Data Broker display. Fits EllesmereUI, FlareUI. Like StatBlock Core. (max 256 characters on CurseForge)
+Info blocks for gold, bags, FPS, Legacy and 50 more. Join them into bars of any shape, then pick one of 33 styles (Blizzard, FlareUI, ElvUI, EllesmereUI, DaylightUI) and set each detail. Blocks for WoW Forever, DataBroker both ways, reading fonts. (under 250 characters, asked by Braincell1980 on 8/12)
 
 ## GitHub "About" (repository description)
 

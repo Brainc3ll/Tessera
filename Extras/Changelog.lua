@@ -101,23 +101,11 @@ ns.CHANGELOG = {
             { kind = "fixed",
               en = {
                 "Place by pixel no longer unsticks a group from the screen edge: it moves it along that edge only.",
-              },
-              fr = {
-                "Placer au pixel ne décolle plus un groupe du bord de l'écran : il le déplace le long de ce bord seulement.",
-              },
-            },
-        },
-    },
-    {
-        version = "2.1.2",
-        date = "2026-12-06",
-        sections = {
-            { kind = "fixed",
-              en = {
                 "No more blocked action when you hover the Guild block in combat: Tessera keeps the guild's message of the"
                     .. " day and no longer asks the game for it in combat, where the game blocks it.",
               },
               fr = {
+                "Placer au pixel ne décolle plus un groupe du bord de l'écran : il le déplace le long de ce bord seulement.",
                 "Plus d'action bloquée quand tu survoles le bloc Guilde en combat : Tessera garde le message du jour de la"
                     .. " guilde et ne le demande plus au jeu en combat, où le jeu le bloque.",
               },

@@ -1,4 +1,4 @@
-# Tessera
+# Tessera: customizable info blocks and bars
 
 Tessera shows your info (gold, bags, FPS, Legacy points and 50 more) in small blocks you place anywhere on the screen. Blocks dropped against each other join into a bar. A ready-made bar shows up at first launch.
 
@@ -28,7 +28,7 @@ I don't code. Claude (an AI by Anthropic) writes the code from my instructions, 
 
 ---
 
-# Tessera (français)
+# Tessera : blocs et barres d'infos personnalisables (français)
 
 Tessera affiche tes infos (or, sacs, FPS, points d'Héritage et 50 autres) dans des petits blocs que tu places où tu veux sur l'écran. Des blocs posés les uns contre les autres forment une barre. Une barre toute prête s'affiche au premier lancement.
 

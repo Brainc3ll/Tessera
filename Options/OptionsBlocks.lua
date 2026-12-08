@@ -763,7 +763,7 @@ local function BuildBlockPage(page)
     pinBox.Add(CreateCheck(b, L.PIN_IGNORE,
         function() local own = not IsGroup() and ns.db.blocks[S.selected] return own and own.pinIgnore end,
         function(v) if not IsGroup() then ns:SetPinIgnore(S.selected, v) end end,
-        function() return not IsGroup() end, L.TIP_PIN_IGNORE))
+        function() return not IsGroup() and ns:IsInGroup(S.selected) end, L.TIP_PIN_IGNORE))
 
     local whenBox = B.Box(L.SECTION_WHEN, { reset = true })
     whenBox.Add(Check(b, L.HIDE_COMBAT, "hideInCombat", L.TIP_HIDE_COMBAT), { half = true })

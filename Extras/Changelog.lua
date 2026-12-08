@@ -57,7 +57,8 @@ ns.CHANGELOG = {
         sections = {
             { kind = "new",
               en = {
-                "Fixed point of the group (Blocks and groups tab, Behaviour, or right-click a block while placing): pick one"
+                "Fixed point (Blocks and groups tab, Behaviour, or right-click a block while placing): for a block or its"
+                    .. " group, pick one"
                     .. " of nine points on a small grid, and that point stays put when a block grows or a hidden block shows up."
                     .. " A centered bar grows on both sides, a group in a corner grows away from it. A small diamond marks the"
                     .. " point while the blocks are unlocked. Groups keep their old behaviour (top left) until you pick a point.",
@@ -67,8 +68,8 @@ ns.CHANGELOG = {
                     .. " or go to the middle of that edge.",
               },
               fr = {
-                "Point fixe du groupe (onglet Blocs et groupes, Comportement, ou clic droit sur un bloc pendant le placement) :"
-                    .. " choisis un des neuf points d'une petite grille, et ce point reste en place quand un bloc grandit ou"
+                "Point fixe (onglet Blocs et groupes, Comportement, ou clic droit sur un bloc pendant le placement) : pour un"
+                    .. " bloc ou son groupe, choisis un des neuf points d'une petite grille, et ce point reste en place quand un bloc grandit ou"
                     .. " qu'un bloc masqué apparaît. Une barre centrée grandit des deux côtés, un groupe dans un coin grandit en"
                     .. " s'en écartant. Un petit losange marque le point quand les blocs sont déverrouillés. Les groupes gardent"
                     .. " leur comportement (haut gauche) tant que tu ne choisis pas de point.",

@@ -7,7 +7,7 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 ### New
 
-- Fixed point of the group (Blocks and groups tab, Behaviour, or right-click a block while placing): pick one of nine points on a small grid, and that point stays put when a block grows or a hidden block shows up. A centered bar grows on both sides, a group in a corner grows away from it. A small diamond marks the point while the blocks are unlocked. Groups keep their old behaviour (top left) until you pick a point.
+- Fixed point (Blocks and groups tab, Behaviour, or right-click a block while placing): for a block or its group, pick one of nine points on a small grid, and that point stays put when a block grows or a hidden block shows up. A centered bar grows on both sides, a group in a corner grows away from it. A small diamond marks the point while the blocks are unlocked. Groups keep their old behaviour (top left) until you pick a point.
 - "This block does not move the group", per block: when this block shows up or grows, the rest of the group stays put. A block hidden when empty at the end of a centered bar no longer moves it.
 - Dropped against a screen edge, a group can stick there and stay centered (or grow to one side) in one click, or go to the middle of that edge.
 

@@ -1464,6 +1464,7 @@ end
 
 -- Makes the active profile current (ns.db) and redraws everything
 function ns:LoadProfile()
+    self.myLookUndo = nil -- (MyLooks.lua) an Undo belongs to the profile as it was loaded
     self.profileName = self:GetActiveProfileName()
     self.db = self.sv.profiles[self.profileName]
     -- safety net: a damaged profile (e.g. a bad import) falls back to Default

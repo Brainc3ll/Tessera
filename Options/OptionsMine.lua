@@ -73,10 +73,13 @@ ns.OnLanguage(function()
         if ok then
             chosen[data.kind] = result
             ns.Print(T(data.kind, "saved"):format(result))
-        elseif data.text and result == L.MINE_NAME_TAKEN then
-            -- the received text is not lost: the name is asked again
+        elseif data.text and result then
+            -- the received text is not lost: the name is asked again, once this popup has closed
+            -- (with Enter it closes after OnAccept, and would take the new question with it)
             ns.Print(result)
-            ns:ShowDialog("TESSERA_MINE_SAVE", T(data.kind, "prompt"), nil, { kind = data.kind, text = data.text })
+            C_Timer.After(0, function()
+                ns:ShowDialog("TESSERA_MINE_SAVE", T(data.kind, "prompt"), nil, { kind = data.kind, text = data.text })
+            end)
             return
         end
         Done(ok, not ok and result or nil)

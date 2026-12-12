@@ -3679,6 +3679,14 @@ for _, step in ipairs({
         assert(ns:ApplyMyLook("layout", "Raid") and ns.db.blocks.fps.point[3] == 40, "mine: layout applied")
         assert(ns.db.blocks.gold.fontSize == 9, "mine: a layout keeps the look")
         assert(ns:UndoMyLook("layout") and ns.db.blocks.fps.point[3] == 0, "mine: undo brings the placement back")
+        -- Undo never puts back a profile that another table replaced since (demo, tour, ready-made layout)
+        assert(ns:ApplyMyLook("layout", "Raid") and ns:CanUndoMyLook("layout"))
+        ns.sv.profiles[ns.profileName] = ns.DeepCopy(ns.db)
+        assert(not ns:CanUndoMyLook("layout"), "mine: no undo onto a replaced profile table")
+        ns:LoadProfile()
+        assert(ns:ApplyMyLook("layout", "Raid"))
+        ns:LoadProfile()
+        assert(not ns:CanUndoMyLook("layout"), "mine: a profile load forgets the undo")
         -- Undo does not reach another profile
         assert(ns:ApplyMyLook("layout", "Raid"))
         assert(ns:CreateProfile("Mine test"), "mine: second profile")
@@ -3726,9 +3734,15 @@ for _, step in ipairs({
         local asked
         local realShow = ns.ShowDialog
         ns.ShowDialog = function(_, name, _, _, data) asked = name == "TESSERA_MINE_SAVE" and data and data.text end
+        local realAfter = C_Timer.After
+        C_Timer.After = function(_, fn) fn() end
         D.TESSERA_MINE_SAVE.OnAccept(Box("Dlg"), { kind = "style", text = ns:ExportStyle() })
-        ns.ShowDialog = realShow
         assert(asked, "mine popup: a received text is not lost on a taken name")
+        asked = nil
+        D.TESSERA_MINE_SAVE.OnAccept(Box(" "), { kind = "style", text = ns:ExportStyle() })
+        C_Timer.After = realAfter
+        ns.ShowDialog = realShow
+        assert(asked, "mine popup: a received text is not lost on an empty name")
         D.TESSERA_MINE_RENAME.OnAccept(Box("Dlg 2"), { kind = "style", name = "Dlg" })
         assert(ns:FindMyLook("style", "Dlg 2"), "mine popup: renamed")
         D.TESSERA_MINE_UPDATE.OnAccept(nil, { kind = "style", name = "Dlg 2" })

@@ -13,7 +13,7 @@ local L = ns.L
 -- saving; an older Tessera simply ignores these two lists, and they are still there after
 -- coming back to this version.
 -- Applying keeps a copy of the active profile in memory (not saved): "Undo" puts it back,
--- as long as the same profile is active. A /reload forgets it.
+-- as long as the same profile stays loaded (LoadProfile forgets it). A /reload forgets it too.
 
 local FIELDS = { style = "myStyles", layout = "myLayouts" }
 local MAX_NAME = 48 -- bytes; longer names are cut at a whole character
@@ -140,7 +140,9 @@ function ns:ApplyMyLook(kind, name)
         return false
     end
     if not done then return false end -- a damaged text: nothing was changed
-    self.myLookUndo = { kind = kind, profile = profile, data = copy, name = e.name }
+    -- the profile table itself is remembered: a demo, the quick tour, a ready-made layout or a
+    -- reset puts another table there, and Undo must not overwrite it
+    self.myLookUndo = { kind = kind, profile = profile, data = copy, name = e.name, table = self.sv.profiles[profile] }
     return true
 end
 
@@ -148,7 +150,7 @@ end
 function ns:CanUndoMyLook(kind)
     local u = self.myLookUndo
     return u ~= nil and u.kind == kind and u.profile == self.profileName
-        and self.sv.profiles[u.profile] ~= nil
+        and self.sv.profiles[u.profile] ~= nil and self.sv.profiles[u.profile] == u.table
 end
 
 -- Puts the active profile back as it was before the last entry was applied

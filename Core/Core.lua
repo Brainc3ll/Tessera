@@ -1282,6 +1282,7 @@ end
 --   globalProfile        profile used when useGlobal is true
 --   charProfiles[char]   per-character profile when useGlobal is false
 --   chars[char]          gold and class of each character (gold tooltip)
+--   myStyles, myLayouts  the player's own styles and layouts under a name (Core/MyLooks.lua)
 --   Account-wide options: borderReach[border] (corner join tuning), quiet (no chat
 --   output), streamerMode (names, realm, guild and gold hidden), hideMinimapButton, welcomed (welcome popup shown), demoBackup (the
 --   player's profile while the demo mode is on, see Demo.lua), tourBackup (the same while

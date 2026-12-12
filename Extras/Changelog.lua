@@ -47,6 +47,45 @@ end
 
 ns.CHANGELOG = {
     {
+        version = "2.3.0",
+        date = "2026-12-12",
+        highlights = {
+            { en = "My styles and My layouts: keep the look or the placement of your blocks under a name, for any profile.",
+              fr = "Mes styles et Mes dispositions : garde l'allure ou le placement de tes blocs sous un nom, pour tous tes profils.",
+              show = { page = "PAGE_LOOK", label = "MINE_SAVE" } },
+        },
+        sections = {
+            { kind = "new",
+              en = {
+                "My styles (Style and groups tab) and My layouts (Layouts tab): save the look or the placement of your blocks"
+                    .. " under a name you choose. All your characters share both lists.",
+                "Apply one to the active profile in one click; Undo puts the profile back as it was, until you switch"
+                    .. " profile or reload the interface.",
+                "Update, rename, copy as text or delete an entry, or keep a style or layout text someone sent you without"
+                    .. " applying it.",
+              },
+              fr = {
+                "Mes styles (onglet Style et groupes) et Mes dispositions (onglet Dispositions) : enregistre l'allure ou le"
+                    .. " placement de tes blocs sous le nom de ton choix. Tous tes personnages partagent ces deux listes.",
+                "Applique-en un au profil actif en un clic ; Annuler remet le profil comme avant, jusqu'à ce que tu changes"
+                    .. " de profil ou recharges l'interface.",
+                "Mets à jour, renomme, copie en texte ou supprime un enregistrement, ou garde un texte de style ou de"
+                    .. " disposition reçu sans l'appliquer.",
+              },
+            },
+            { kind = "improved",
+              en = {
+                "Your profiles, styles and layouts stay as they were: saving under a name adds two new lists and changes"
+                    .. " nothing else.",
+              },
+              fr = {
+                "Tes profils, styles et dispositions restent tels quels : l'enregistrement sous un nom ajoute deux"
+                    .. " nouvelles listes et ne change rien d'autre.",
+              },
+            },
+        },
+    },
+    {
         version = "2.2.0",
         date = "2026-12-08",
         highlights = {

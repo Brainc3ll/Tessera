@@ -1644,7 +1644,7 @@ for _, step in ipairs({
         local n170 = #ns.ChangelogHighlights(e170, "en") + (e171 and #ns.ChangelogHighlights(e171, "en") or 0)
             + (e180 and #ns.ChangelogHighlights(e180, "en") or 0)
             + (e200 and #ns.ChangelogHighlights(e200, "en") or 0)
-        for _, e in ipairs(ns.CHANGELOG) do if e.version == "2.1.0" or e.version == "2.1.1" or e.version == "2.2.0" then n170 = n170 + #ns.ChangelogHighlights(e, "en") end end
+        for _, e in ipairs(ns.CHANGELOG) do if e.version == "2.1.0" or e.version == "2.1.1" or e.version == "2.2.0" or e.version == "2.3.0" then n170 = n170 + #ns.ChangelogHighlights(e, "en") end end
         assert(#ns.WhatsNewItems("1.6.0") == n161 + n170, "1.6.0 -> now: the 1.6.1, 1.7.0, 1.7.1, 1.8.0, 2.0.0, 2.1.0 and 2.1.1 news")
         assert(#ns.WhatsNewItems("1.6.1-test184") > 0 and #ns.WhatsNewItems("1.6.1-test184") <= n161 + n170 + 7, "a test build counts as its version")
         assert(#ns.WhatsNewItems("1.5.1") > n161 + n170, "1.5.1 -> 1.6.1: the 1.6.0 news too")
@@ -3646,6 +3646,97 @@ for _, step in ipairs({
         ns:OpenImportWindow(style)
         ns:FinishImport(layoutText, "layout")
         ns:FinishImport(style, "style")
+        ns:ResetProfile("top")
+    end,
+    -- (2.3) my styles and my layouts: saved under a name, account-wide, applied with Undo
+    function()
+        ns:ResetProfile("top")
+        local sv, before = ns.sv, ns.sv.myStyles
+        sv.myStyles, sv.myLayouts = nil, nil
+        assert(#ns:GetMyLooks("style") == 0 and #ns:GetMyLooks("layout") == 0, "mine: empty lists")
+        -- names: trimmed, never empty, never twice, cut at a whole character
+        assert(not ns:SaveMyLook("style", "   "), "mine: empty name refused")
+        ns.db.blocks.gold.fontSize = 17
+        assert(ns:SaveMyLook("style", "  Big gold  "), "mine: style saved")
+        assert(ns:FindMyLook("style", "Big gold"), "mine: name trimmed")
+        assert(not ns:SaveMyLook("style", "Big gold"), "mine: same name refused")
+        local long = string.rep("a", 46) .. "é" .. "é" -- 46 + 2 + 2 bytes
+        local cut = ns.CleanMyLookName(long)
+        assert(#cut == 48 and cut:sub(-2) == "é", "mine: long name cut on a whole character")
+        assert(ns.CleanMyLookName(string.rep("a", 47) .. "é") == string.rep("a", 47), "mine: half a character dropped")
+        -- applying a style changes the look, Undo puts the profile back, the place stays
+        ns.db.blocks.gold.fontSize = 9
+        ns.db.blocks.fps.point = { "CENTER", "CENTER", 5, 6 }
+        assert(ns:ApplyMyLook("style", "Big gold") and ns.db.blocks.gold.fontSize == 17, "mine: style applied")
+        assert(ns.db.blocks.fps.point[3] == 5, "mine: a style keeps the placement")
+        assert(ns:CanUndoMyLook("style") and not ns:CanUndoMyLook("layout"), "mine: undo of the right kind")
+        assert(ns:UndoMyLook("style") and ns.db.blocks.gold.fontSize == 9, "mine: undo brings the look back")
+        assert(not ns:CanUndoMyLook("style"), "mine: undo only once")
+        -- layouts the same way
+        ns.db.blocks.fps.point = { "CENTER", "CENTER", 40, 50 }
+        assert(ns:SaveMyLook("layout", "Raid"), "mine: layout saved")
+        ns.db.blocks.fps.point = { "CENTER", "CENTER", 0, 0 }
+        assert(ns:ApplyMyLook("layout", "Raid") and ns.db.blocks.fps.point[3] == 40, "mine: layout applied")
+        assert(ns.db.blocks.gold.fontSize == 9, "mine: a layout keeps the look")
+        assert(ns:UndoMyLook("layout") and ns.db.blocks.fps.point[3] == 0, "mine: undo brings the placement back")
+        -- Undo does not reach another profile
+        assert(ns:ApplyMyLook("layout", "Raid"))
+        assert(ns:CreateProfile("Mine test"), "mine: second profile")
+        assert(not ns:CanUndoMyLook("layout"), "mine: no undo on another profile")
+        assert(#ns:GetMyLooks("layout") == 1, "mine: lists shared by every profile")
+        ns:SetProfile(ns.DEFAULT_PROFILE)
+        ns:DeleteProfile("Mine test")
+        -- update, rename, delete
+        ns.db.blocks.gold.fontSize = 21
+        assert(ns:UpdateMyLook("style", "Big gold"))
+        ns.db.blocks.gold.fontSize = 9
+        assert(ns:ApplyMyLook("style", "Big gold") and ns.db.blocks.gold.fontSize == 21, "mine: update kept the new look")
+        assert(ns:SaveMyLook("style", "Other"))
+        assert(not ns:RenameMyLook("style", "Big gold", "Other"), "mine: rename onto a taken name refused")
+        assert(ns:RenameMyLook("style", "Big gold", "Huge gold") and ns:FindMyLook("style", "Huge gold"), "mine: renamed")
+        assert(ns:DeleteMyLook("style", "Other") and #ns:GetMyLooks("style") == 1, "mine: deleted")
+        -- received texts: the right kind only, old texts too
+        assert(not ns:SaveMyLook("style", "P", ns:ExportProfile()), "mine: a profile text is not a style")
+        assert(not ns:SaveMyLook("layout", "S", ns:ExportStyle()), "mine: a style text is not a layout")
+        local f = io.open(addonDir .. "/tools/fixtures/rc9-style.txt")
+        local old = f:read("*a")
+        f:close()
+        assert(ns:SaveMyLook("style", "From rc9", "  " .. old .. "\n"), "mine: a 1.0.0-rc9 style text kept")
+        assert(ns:ApplyMyLook("style", "From rc9") and ns.db.blocks.gold.font == "morpheus", "mine: old text applied")
+        -- damaged saved data is skipped, never deleted, and never breaks anything
+        table.insert(sv.myStyles, 1, "junk")
+        table.insert(sv.myStyles, { name = 5, text = {} })
+        table.insert(sv.myStyles, { name = "Broken", text = "TESSERA2:@@@" })
+        assert(#ns:GetMyLooks("style") == 3 and #sv.myStyles == 5, "mine: damaged entries skipped, kept")
+        local size = ns.db.blocks.gold.fontSize
+        assert(not ns:ApplyMyLook("style", "Broken") and ns.db.blocks.gold.fontSize == size, "mine: a damaged text changes nothing")
+        sv.myLayouts = "not a table"
+        assert(#ns:GetMyLooks("layout") == 0, "mine: a list that is not a table")
+        -- a Lua error half-way puts the profile back
+        local real = ns.ImportStyle
+        ns.ImportStyle = function(self, text) real(self, text); error("half-way") end
+        ns.db.blocks.gold.fontSize = 11
+        assert(not ns:ApplyMyLook("style", "Huge gold") and ns.db.blocks.gold.fontSize == 11, "mine: error half-way rolled back")
+        ns.ImportStyle = real
+        -- the popups: save, a received text under a taken name asks again, rename, update, delete
+        local function Box(text) return { editBox = { GetText = function() return text end } } end
+        local D = ns.Dialogs
+        D.TESSERA_MINE_SAVE.OnAccept(Box("Dlg"), { kind = "style" })
+        assert(ns:FindMyLook("style", "Dlg"), "mine popup: saved")
+        local asked
+        local realShow = ns.ShowDialog
+        ns.ShowDialog = function(_, name, _, _, data) asked = name == "TESSERA_MINE_SAVE" and data and data.text end
+        D.TESSERA_MINE_SAVE.OnAccept(Box("Dlg"), { kind = "style", text = ns:ExportStyle() })
+        ns.ShowDialog = realShow
+        assert(asked, "mine popup: a received text is not lost on a taken name")
+        D.TESSERA_MINE_RENAME.OnAccept(Box("Dlg 2"), { kind = "style", name = "Dlg" })
+        assert(ns:FindMyLook("style", "Dlg 2"), "mine popup: renamed")
+        D.TESSERA_MINE_UPDATE.OnAccept(nil, { kind = "style", name = "Dlg 2" })
+        D.TESSERA_MINE_DELETE.OnAccept(nil, { kind = "style", name = "Dlg 2" })
+        assert(not ns:FindMyLook("style", "Dlg 2"), "mine popup: deleted")
+        D.TESSERA_MINE_RENAME.OnShow({ editBox = { SetText = function() end, HighlightText = function() end } }, { name = "x" })
+        -- the options boxes build and their buttons run (dialogs are mocked)
+        sv.myStyles, sv.myLayouts = before, nil
         ns:ResetProfile("top")
     end,
     -- round minimap button: shown, dragged, hidden, shown again
@@ -6016,7 +6107,7 @@ do
         if shown ~= key or (f.text:GetText() or "") == "" then print("STEP ERROR: dialog " .. key .. " does not open") end
         ns:HideDialog(key)
     end
-    if count ~= 22 then print("STEP ERROR: dialogs: " .. count .. " instead of 22") end
+    if count ~= 26 then print("STEP ERROR: dialogs: " .. count .. " instead of 26") end
     -- "Try in game" (28/11): Go back puts the old look back, keeps the blocks where they are;
     -- Keep keeps the new style; a try left open (a /reload) goes back at the next profile load
     do
@@ -6048,7 +6139,8 @@ do
         if db.theme ~= other or db.styleTrial then print("STEP ERROR: a try left open does not go back at load") end
         ns:PickStyleChoice(before or "auto")
     end
-    for _, k in ipairs({ "TESSERA_RESET_PROFILE", "TESSERA_REMOVE_BLOCKS", "TESSERA_FORGET_CHARACTER", "TESSERA_REPLACE_BLOCK" }) do
+    for _, k in ipairs({ "TESSERA_RESET_PROFILE", "TESSERA_REMOVE_BLOCKS", "TESSERA_FORGET_CHARACTER", "TESSERA_REPLACE_BLOCK",
+        "TESSERA_MINE_UPDATE", "TESSERA_MINE_DELETE" }) do
         if ns.Dialogs[k].defaultButton ~= 2 then print("STEP ERROR: " .. k .. " must select Cancel first") end
     end
     -- Cancel of the three-button windows (locked blocks) closes them and does nothing

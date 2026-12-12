@@ -758,6 +758,9 @@ local function BuildLookPage(page)
     theme.Add(CreateButton(page, L.LOOK_ALL_TEXT, function() ns:OpenAllBlocks(2) end,
         HasBlocks, nil, L.TIP_LOOK_ALL_TEXT), { half = true })
 
+    -- (2.3) the player's own styles, saved under a name (OptionsMine.lua)
+    Tools.AddMineBox(F, page, "style")
+
     -- how groups look
     local groups = F.Box(L.SECTION_GROUP_LOOK, { reset = true })
     groups.Add(CreateDropdown(page, L.GROUP_LOOK, {
@@ -817,6 +820,9 @@ local function BuildLayoutsPage(page)
     presets.Add(CreateButton(page, L.PRESET_APPLY, function()
         ns:ShowDialog("TESSERA_APPLY_PRESET", nil, nil, chosenPreset)
     end, nil, nil, L.TIP_PRESET_APPLY))
+
+    -- (2.3) the player's own layouts, saved under a name (OptionsMine.lua)
+    Tools.AddMineBox(F, page, "layout")
 
 end
 

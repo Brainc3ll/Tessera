@@ -11,6 +11,7 @@ Made by a player who can't code and an AI that can't play (yet). So I test it a 
 - Style: 33 styles, including Blizzard, FlareUI, ElvUI, EllesmereUI and DaylightUI looks. A gallery shows them on real blocks, and you can try one in game before you keep it.
 - Details: font, text size, corners, glow, separators, icons and icon frame, for all blocks, one bar or one block.
 - Content: each block has its own settings for what it shows and for each part of its tooltip. You can rename a block, or hide it when it is empty, in combat or in an instance.
+- My styles and My layouts: keep your look or your placement under a name and apply it to any profile.
 - Sharing: export your style, your layout or your whole profile as text.
 
 ## Other features
@@ -41,6 +42,7 @@ Fait par un joueur qui ne sait pas coder et une IA qui ne sait pas jouer (pour l
 - Style : 33 styles, dont l'allure de Blizzard, FlareUI, ElvUI, EllesmereUI et DaylightUI. Une galerie les montre sur de vrais blocs, et tu peux en essayer un en jeu avant de le garder.
 - Détails : police, taille du texte, coins, lueur, séparateurs, icônes et cadre des icônes, pour tous les blocs, une barre ou un seul bloc.
 - Contenu : chaque bloc a ses réglages pour ce qu'il affiche et pour chaque partie de son infobulle. Tu peux renommer un bloc, ou le cacher quand il est vide, en combat ou en instance.
+- Mes styles et Mes dispositions : garde ton allure ou ton placement sous un nom et applique-le à n'importe quel profil.
 - Partage : exporte ton style, ta disposition ou tout ton profil en texte.
 
 ## Autres fonctions

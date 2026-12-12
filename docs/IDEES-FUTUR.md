@@ -569,4 +569,4 @@ Décision du 27/11 (Braincell1980) : **le style de la fenêtre (Pierre et métal
 
 - Ancrage d’un groupe (8 décembre 2026) : [Fait] 2.2.0, 9 points, bloc hors ancrage, collage centré au bord. Un bloc seul est aussi un groupe : il peut s’ancrer.
 
-- Pour la 2.3 (8 décembre 2026, demande de Braincell1980) : sauvegarder son propre style, sa disposition, etc. sous un nom choisi, pour les retrouver ou les réappliquer (à cadrer : différence avec les profils actuels, qui gardent déjà tout ; partage par export ?).
+- [En cours, 12/12, Opus 5.5, sur `next`] Cadré le 12/12 : style et disposition enregistrés séparément, communs à tous les personnages, cadre « Mes styles » dans l'onglet Style et groupes (pas dans la galerie, choix de Braincell1980) et « Mes dispositions » dans l'onglet Dispositions ; appliquer avec Annuler ; renommer, mettre à jour, copier en texte, garder un texte reçu. - Pour la 2.3 (8 décembre 2026, demande de Braincell1980) : sauvegarder son propre style, sa disposition, etc. sous un nom choisi, pour les retrouver ou les réappliquer (à cadrer : différence avec les profils actuels, qui gardent déjà tout ; partage par export ?).

@@ -3,6 +3,18 @@
 All notable changes to Tessera. The in-game **About** tab (Changelog topic) shows the same list
 (from `Extras/Changelog.lua`), in English or French depending on the game language.
 
+## 2.3.0 — 2026-12-12
+
+### New
+
+- My styles (Style and groups tab) and My layouts (Layouts tab): save the look or the placement of your blocks under a name you choose. All your characters share both lists.
+- Apply one to the active profile in one click; Undo puts the profile back as it was, until you switch profile or reload the interface.
+- Update, rename, copy as text or delete an entry, or keep a style or layout text someone sent you without applying it.
+
+### Improvements
+
+- Your profiles, styles and layouts stay as they were: saving under a name adds two new lists and changes nothing else.
+
 ## 2.2.0 — 2026-12-08
 
 ### New

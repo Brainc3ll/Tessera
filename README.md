@@ -131,6 +131,9 @@ Help tab inside the game explains everything.
 
 **Highlights**
 
+- **My styles and My layouts (2.3):** save the look or the placement of your blocks under a name,
+  shared by all your characters, and apply it to any profile. Undo puts the profile back; you can
+  also update, rename, copy as text, delete, or keep a text someone sent you.
 - **Stone and metal windows (2.0):** the options window, the placement banner and Tessera's other
   windows (confirmations too: one at a time, keyboard and gamepad) use the game's rock and the metal frame of its dialogs, in the colors of your style;
   high contrast draws them plain black with a thick white edge.
@@ -402,6 +405,7 @@ The Lua files sit in folders: `Core/` (engine, styles, placement, profiles), `Bl
 | `Core/GroupPin.lua` | Fixed point of a group (`ns.PIN_POINTS`, `cfg.pinH`, `cfg.pinV`, saved point `cfg.pinAt` on the group's root; `cfg.pinIgnore` per block): `ns:PinGroups` after each layout pass, `ns:RecordPin` after a drop, a nudge or a stick, the diamond markers while unlocked |
 | `Core/Layers.lua` | Blocks in front of or behind Blizzard's frames: which frames the blocks cover, the question when locking, the temporary switch of placement mode; Edit Mode copies left by older test versions (back to the player's layout, cleanup). |
 | `Core/Profiles.lua` | Profile export / import (compact text; older texts still read), style and layout sharing with the check of what is missing, duplicate, automatic dungeon / raid profile. |
+| `Core/MyLooks.lua` | My styles and My layouts (2.3): the player's own style and layout texts kept under a name, account-wide (`myStyles`, `myLayouts`), applied through the style / layout import with an Undo kept in memory. |
 | `Core/SecureClicks.lua` | Invisible secure buttons over blocks, so clicks open Blizzard windows without tainting them. |
 | `Extras/Changelog.lua` | Version history for the in-game About tab (What's new topic: each entry's `highlights`, one short line per new thing with an optional `show` target, and `demo = "styles"` for the demo of the new styles in the update window; Changelog topic), sorted by kind since 1.0.0 (new, improvements, fixes), in English and French only (`lua5.1 tools/changelog_md.lua > CHANGELOG.md` regenerates `CHANGELOG.md`). |
 | `Blocks/Modules.lua` | Tools shared by the data blocks (thresholds, durations, money, item counts; `ns.BlockTools`), the order of the blocks (`ns.MODULE_ORDER`) and the guide to adding a block. |
@@ -439,6 +443,7 @@ The Lua files sit in folders: `Core/` (engine, styles, placement, profiles), `Bl
 | `Options/OptionsStyleWorkshop.lua` | The workshop of the style gallery (`ns.StyleWorkshop`): a column on the right with the rows of `ns.LOOK_ROWS`. It starts from the blocks' settings, shows what the marked style offers except what the player changed, draws every thumbnail (two merged blocks, the separator between them) with those values and writes only through the gallery's buttons (`W.Changes`, `ns:ApplyLookToBlocks`). Its last box, Animate the thumbnails (`W.Animating`), lights the blocks in turn and changes their numbers; Fewer animations keeps them still. Keyboard and gamepad: Right at the end of a row, Enter or A takes a row, Left / Right change it. |
 | `Options/OptionsNewsDemo.lua` | The demo of the new styles in the update window (`ns.NewsDemo`, 2.0.0): six animated samples, a click marks one, See opens the gallery on it. Also the window's keyboard and gamepad (Tab or the d-pad first). |
 | `Options/OptionsPages.lua` | The General, Placement, Tooltips, Layouts, Style and groups, Accessibility, Launchers and DataBroker and Profiles and sharing tabs, with their popups (new profile, import, preset, reset). |
+| `Options/OptionsMine.lua` | The My styles box (Style and groups tab) and the My layouts box (Layouts tab), with their popups (name, rename, update, delete). |
 | `Options/OptionsHelp.lua` | Themed windows (`ns:SkinWindow`), the help text (`ns.HelpText`) and the Help and About tabs. |
 | `Options/OptionsWindow.lua` | Side windows, folding and zoom, the search box, the main window (`BuildPanel`), open / toggle functions and the Blizzard settings page. |
 | `Options/OptionsPlacement.lua` | The placement banner shown while blocks are unlocked and the nudge pad (move a block by the pixel). |
@@ -602,7 +607,8 @@ WoWUIDev Discord. What Tessera found, with those sources and the development pro
 
 `TesseraDB` holds the profiles (`profiles[name]`, see `PROFILE_DEFAULTS` in `Core/Core.lua`), the
 profile mode (`useGlobal`, `globalProfile`, `charProfiles`), each character's gold (`chars`),
-and a few account-wide options. Each profile stores its general settings and one table per
+the player's own styles and layouts (`myStyles`, `myLayouts`: `{ name, text }` entries, see
+`Core/MyLooks.lua`) and a few account-wide options. Each profile stores its general settings and one table per
 block in `blocks[key]` (see `BLOCK_DEFAULTS` in `Core/Core.lua`).
 
 ### Translations

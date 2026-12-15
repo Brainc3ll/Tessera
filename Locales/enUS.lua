@@ -1713,7 +1713,7 @@ return {
     TIP_MINE_UNDO = "Puts the active profile back as it was before you clicked Apply, along with any change you made since. You can undo until you switch profile or reload the interface.",
     MINE_SAVE = "Save under a name",
     TIP_MINE_SAVE_STYLE = "Keeps the current look of your blocks (fonts, colors, frames, icons, group look) under a name you choose.",
-    TIP_MINE_SAVE_LAYOUT = "Keeps the current placement of your blocks (which blocks, where, groups, screen edges, stretched bars) under a name you choose.",
+    TIP_MINE_SAVE_LAYOUT = "Keeps the current placement of your blocks (which blocks, where, groups with their size and fixed point, screen edges, stretched bars) under a name you choose.",
     MINE_ADD_TEXT = "Add a received text",
     TIP_MINE_ADD_TEXT = "Paste a text exported by Tessera to keep it in your list under a name. Your blocks do not change until you apply it.",
     MINE_KEEP = "Keep",

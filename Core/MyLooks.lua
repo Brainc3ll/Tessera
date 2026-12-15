@@ -18,12 +18,38 @@ local L = ns.L
 local FIELDS = { style = "myStyles", layout = "myLayouts" }
 local MAX_NAME = 48 -- bytes; longer names are cut at a whole character
 
+-- A list with holes (a damaged saved file: [1], [3]...) is packed again in the same order, so
+-- ipairs sees every entry; nothing is dropped, other keys stay as they are
+local function Pack(list)
+    local n, max = 0, 0
+    for k in pairs(list) do
+        if type(k) == "number" then
+            n = n + 1
+            if k > max then max = k end
+        end
+    end
+    if max == n then
+        local hole = false
+        for i = 1, n do if list[i] == nil then hole = true break end end
+        if not hole then return end -- 1..n, no hole
+    end
+    local idx = {}
+    for k in pairs(list) do
+        if type(k) == "number" then idx[#idx + 1] = k end
+    end
+    table.sort(idx)
+    local values = {}
+    for i, k in ipairs(idx) do values[i] = list[k]; list[k] = nil end
+    for i, v in ipairs(values) do list[i] = v end
+end
+
 -- The saved list of a kind ("style" or "layout"), created when first needed
 local function List(kind)
     local field = FIELDS[kind]
     local sv = ns.sv
     if not (field and sv) then return {} end
     if type(sv[field]) ~= "table" then sv[field] = {} end
+    Pack(sv[field])
     return sv[field]
 end
 
@@ -122,6 +148,15 @@ function ns:DeleteMyLook(kind, name)
     return false
 end
 
+-- Loads the profile given back. A style tried in game ("Try in game") that was open when the
+-- copy was taken stays open: Keep or Cancel still work (LoadProfile would end it).
+function ns:ReloadKeepingTrial()
+    self.myLookKeepsTrial = true
+    local ok, err = pcall(self.LoadProfile, self)
+    self.myLookKeepsTrial = nil
+    if not ok then error(err, 0) end
+end
+
 ---------------------------------------------------------------------------
 -- Applying, and going back
 ---------------------------------------------------------------------------
@@ -135,8 +170,9 @@ function ns:ApplyMyLook(kind, name)
     local apply = kind == "style" and self.ImportStyle or self.ImportLayout
     local ok, done = pcall(apply, self, e.text)
     if not ok then -- a Lua error half-way: the profile as it was
+        copy.styleTrial = self.db.styleTrial -- a style tried in game stays as it is now
         self.sv.profiles[profile] = copy
-        self:LoadProfile()
+        self:ReloadKeepingTrial()
         return false
     end
     if not done then return false end -- a damaged text: nothing was changed
@@ -158,7 +194,9 @@ function ns:UndoMyLook(kind)
     if not self:CanUndoMyLook(kind) then return false end
     local u = self.myLookUndo
     self.myLookUndo = nil
+    -- a style tried in game ("Try in game") stays as it is now: open, kept or given up since
+    u.data.styleTrial = self.db.styleTrial
     self.sv.profiles[u.profile] = u.data
-    self:LoadProfile()
+    self:ReloadKeepingTrial()
     return true
 end

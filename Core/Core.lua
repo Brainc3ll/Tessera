@@ -693,7 +693,9 @@ end
 -- What makes the place of a block: its position (free point, dock, anchor) and, for
 -- the first block of a group, the group's own settings (scale, frozen state, screen
 -- edges, stretch, group look).
-local PLACE_FIELDS = { "point", "dock", "anchor", "scale", "frozen", "edges", "stretch", "look" }
+-- (2.3) with the group's fixed point (GroupPin.lua): the block that takes the head's seat
+-- takes its fixed point too; "does not move the group" (pinIgnore) stays with its block
+local PLACE_FIELDS = { "point", "dock", "anchor", "scale", "frozen", "edges", "stretch", "look", "pinH", "pinV", "pinAt" }
 
 -- Takes a block out of its group, in the saved data only (no frame is touched):
 --   * one of the blocks docked to it (its heir) takes its seat: the same dock, or the
@@ -1481,7 +1483,8 @@ function ns:LoadProfile()
         error(err)
     end
     -- a style tried in game and never kept (a /reload or logout during the try): the old look
-    if self.EndStyleTrial then pcall(self.EndStyleTrial, self, false, true) end
+    -- (not when My styles / My layouts gives the profile back: a try that was open then goes on)
+    if self.EndStyleTrial and not self.myLookKeepsTrial then pcall(self.EndStyleTrial, self, false, true) end
     -- the automatic style follows the installed UI (e.g. FlareUI 1.x updated to 2.x)
     if self.SyncAutoTheme then pcall(self.SyncAutoTheme, self) end
     if self.FollowFlareFont then pcall(self.FollowFlareFont, self) end

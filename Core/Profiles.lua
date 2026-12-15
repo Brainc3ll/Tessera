@@ -293,7 +293,8 @@ end
 ---------------------------------------------------------------------------
 local MAX_NUMBER = 100000
 local SIDES = { LEFT = true, RIGHT = true, TOP = true, BOTTOM = true }
-local LAUNCHER_KINDS = { libdbicon = true, frame = true, compartment = true }
+-- (2.3) "tessera": Tessera's own launcher (Blocks/Launchers.lua), dropped by texts before 2.3
+local LAUNCHER_KINDS = { libdbicon = true, frame = true, compartment = true, tessera = true }
 
 local function IsNumber(v)
     return type(v) == "number" and v == v and v > -MAX_NUMBER and v < MAX_NUMBER
@@ -312,8 +313,11 @@ local function SameShape(value, default)
     return type(value) == type(default)
 end
 
+-- (2.3) the nine point names SetPoint knows; a received text with another name is refused
+local POINT_NAMES = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true, RIGHT = true,
+    BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true }
 local function CleanPoint(p)
-    if type(p) ~= "table" or type(p[1]) ~= "string" or type(p[2]) ~= "string"
+    if type(p) ~= "table" or not POINT_NAMES[p[1]] or not POINT_NAMES[p[2]]
         or not IsNumber(p[3]) or not IsNumber(p[4]) then return nil end
     return { p[1], p[2], p[3], p[4] }
 end
@@ -395,6 +399,11 @@ local function CleanBlock(self, key, block, keys)
             clean.pinAt = { h = value.h, v = value.v, x = value.x, y = value.y }
         elseif field == "pinIgnore" and value == true then
             clean.pinIgnore = true
+        -- (2.3) "Lock this block's style" and the block's own name, dropped by texts before 2.3
+        elseif field == "styleLocked" and value == true then
+            clean.styleLocked = true
+        elseif field == "customName" and type(value) == "string" and value ~= "" and #value <= 200 then
+            clean.customName = value
         end
     end
     -- sizes that could hide the block or break the layout
@@ -422,8 +431,33 @@ local function BreakLoops(blocks)
     end
 end
 
--- Returns a safe copy of a decoded profile
-function ns:SanitizeProfile(profile)
+-- Blocks that cannot exist here (unknown key, a launcher or DataBroker block whose source is
+-- missing) leave the text: the blocks after them in their row move up, as when a block is
+-- turned off (LeaveGroupData), so a row never splits in two (2.3). blocks: the cleaned
+-- blocks; raw: the text's blocks; missing: list of keys. Leaves no reference to them.
+local function CloseGaps(self, blocks, raw, missing, keys)
+    if #missing == 0 then return end
+    table.sort(missing)
+    for _, key in ipairs(missing) do
+        local ok, block = pcall(CleanBlock, self, key, raw[key], keys)
+        blocks[key] = ok and block or {}
+    end
+    for _, key in ipairs(missing) do
+        pcall(self.LeaveGroupData, blocks, key)
+        blocks[key] = nil
+    end
+    for _, cfg in pairs(blocks) do
+        if cfg.dock and not blocks[cfg.dock.to] then cfg.dock = nil end
+        if cfg.anchor then
+            if cfg.anchor.below and not blocks[cfg.anchor.below] then cfg.anchor.below = nil end
+            if cfg.anchor.above and not blocks[cfg.anchor.above] then cfg.anchor.above = nil end
+        end
+    end
+end
+
+-- Returns a safe copy of a decoded profile. unusable(key, block): optional, true for a block
+-- that cannot be shown here (ImportLayout: a launcher or DataBroker block whose source is missing)
+function ns:SanitizeProfile(profile, unusable)
     local clean = { blocks = {} }
     for field, default in pairs(self.PROFILE_DEFAULTS) do
         local value = profile[field]
@@ -454,21 +488,31 @@ function ns:SanitizeProfile(profile)
         clean.jointGap = profile.jointGap
     end
 
-    -- which block keys can exist: game modules, launchers, spacers
-    local keys = {}
-    for key, block in pairs(type(profile.blocks) == "table" and profile.blocks or {}) do
-        if type(key) == "string" and type(block) == "table"
-            and (self.modules[key] or self.IsLauncherKey(key) or self.IsBrokerKey(key) or self.IsSpacerKey(key)) then
-            keys[key] = true
+    -- which block keys can exist: game modules, launchers, spacers; every key of the text
+    -- (allKeys) while the blocks are cleaned, so the rows of a missing block can close up
+    local raw = type(profile.blocks) == "table" and profile.blocks or {}
+    local keys, allKeys, missing = {}, {}, {}
+    for key, block in pairs(raw) do
+        if type(key) == "string" and type(block) == "table" then
+            allKeys[key] = true
+            if (self.modules[key] or self.IsLauncherKey(key) or self.IsBrokerKey(key) or self.IsSpacerKey(key))
+                and not (unusable and unusable(key, block)) then
+                keys[key] = true
+            else
+                missing[#missing + 1] = key
+            end
         end
     end
     for key in pairs(keys) do
-        local block = CleanBlock(self, key, profile.blocks[key], keys)
+        local block = CleanBlock(self, key, raw[key], allKeys)
         -- a launcher or DataBroker block without its source description is useless
         if (not self.IsLauncherKey(key) or block.launcher) and (not self.IsBrokerKey(key) or block.broker) then
             clean.blocks[key] = block
+        else
+            missing[#missing + 1] = key
         end
     end
+    CloseGaps(self, clean.blocks, raw, missing, allKeys)
     BreakLoops(clean.blocks)
     -- texts exported before 1.3: a block that is turned off still had a place
     self.TidyRemovedBlocks(clean.blocks)
@@ -512,7 +556,7 @@ end
 -- import window reads all three kinds. Before anything is applied, the import
 -- lists what the text needs and this computer lacks (see FindMissing).
 local LAYOUT_FIELDS = { "point", "dock", "anchor", "enabled", "edges", "stretch", "look",
-    "width", "autoWidth", "height", "frozen", "pinH", "pinV", "pinAt", "pinIgnore" }
+    "width", "autoWidth", "height", "frozen", "pinH", "pinV", "pinAt", "pinIgnore", "scale", "hideEmpty" }
 
 local function Pick(src, fields)
     local t = {}
@@ -533,11 +577,16 @@ end
 -- The look of all blocks. Blocks the other player does not have take the look
 -- of a reference block ("base": the first shown data block).
 function ns:ExportStyle()
-    local data = { kind = "style", theme = self.db.theme, groupLook = self.db.groupLook,
-        jointGap = self.db.jointGap, blocks = {} }
+    -- (2.3) "auto": the profile follows the installed UI (older versions ignore the name)
+    -- styleBars: the text says which progress bars the style turned on (2.3)
+    local data = { kind = "style", theme = self.db.theme or "auto", groupLook = self.db.groupLook,
+        jointGap = self.db.jointGap, styleBars = true, blocks = {} }
     local keys = {}
     for key, cfg in pairs(self.db.blocks) do
-        data.blocks[key] = Pick(cfg, self.STYLE_KEYS)
+        local b = Pick(cfg, self.STYLE_KEYS)
+        -- (2.3) a progress bar the style turned on (thin bars of the HD styles) comes back with it
+        if cfg.progressByStyle and cfg.progressBar then b.progressBar, b.progressByStyle = true, true end
+        data.blocks[key] = b
         table.insert(keys, key)
     end
     table.sort(keys)
@@ -554,7 +603,8 @@ end
 -- The placement of all blocks (launchers, DataBroker blocks and spacers carry
 -- what is needed to create them on the other side)
 function ns:ExportLayout()
-    local data = { kind = "layout", blocks = {} }
+    -- (2.3) the scale of all blocks (the offsets are in it) and a mark for the fields added in 2.3
+    local data = { kind = "layout", blocks = {}, globalScale = self.db.scale or 1, layoutFields = 2 }
     for key, cfg in pairs(self.db.blocks) do
         local b = self.IsSpacerKey(key) and self.DeepCopy(cfg) or Pick(cfg, LAYOUT_FIELDS)
         b.enabled = cfg.enabled ~= false
@@ -578,13 +628,15 @@ function ns:FindMissing(text)
     local LSM, prefix = self:GetLSM(), self.LSM_PREFIX
     for key, cfg in pairs(data.blocks) do
         if type(key) == "string" and type(cfg) == "table" and cfg.enabled ~= false then
-            if self.IsBrokerKey(key) then
+            -- (2.3) a style only styles the blocks you have: no launcher or DataBroker block is missing
+            local styleOnly = data.kind == "style"
+            if self.IsBrokerKey(key) and not styleOnly then
                 if not self:IsBrokerAvailable(cfg) then
                     local b = type(cfg.broker) == "table" and cfg.broker or {}
                     local who = tostring(b.addon or b.name or key)
                     brokers[who] = (brokers[who] or 0) + 1
                 end
-            elseif self.IsLauncherKey(key) then
+            elseif self.IsLauncherKey(key) and not styleOnly then
                 if not self:IsLauncherAvailable(cfg) then
                     local l = type(cfg.launcher) == "table" and cfg.launcher or {}
                     launchers[tostring(l.label or l.source or key)] = true
@@ -622,10 +674,25 @@ end
 function ns:ImportStyle(text)
     local data = DecodeRaw(text)
     if not data or data.kind ~= "style" then return false end
-    local clean = self:SanitizeProfile({ blocks = data.blocks, groupLook = data.groupLook, jointGap = data.jointGap })
+    -- (2.3) launchers and DataBroker blocks keep their own look: the text has their look only,
+    -- and the check would drop them without their source description (only blocks this
+    -- profile has are styled, so theirs is taken)
+    local blocks = {}
+    for key, b in pairs(type(data.blocks) == "table" and data.blocks or {}) do
+        if type(b) == "table" then
+            local cfg = self.db.blocks[key]
+            if cfg and (cfg.launcher or cfg.broker) then
+                b.launcher, b.broker = self.DeepCopy(cfg.launcher), self.DeepCopy(cfg.broker)
+            end
+        end
+        blocks[key] = b
+    end
+    local clean = self:SanitizeProfile({ blocks = blocks, groupLook = data.groupLook, jointGap = data.jointGap })
     local base = type(data.base) == "string" and clean.blocks[data.base] or nil
     for key, cfg in pairs(self.db.blocks) do
         local src = clean.blocks[key] or base
+        -- (2.3) "Lock this block's style": the block keeps its look, as with the style list
+        if cfg.styleLocked then src = nil end
         if src then
             for _, field in ipairs(self.STYLE_KEYS) do
                 if src[field] ~= nil then cfg[field] = self.DeepCopy(src[field]) end
@@ -641,10 +708,24 @@ function ns:ImportStyle(text)
             if src.glowShape == nil then cfg.glowShape = "halo" end
             if src.glowColorMode == nil then cfg.glowColorMode = "style" end
             if src.progressLook == nil then cfg.progressLook = "fill" end
-            if cfg.progressByStyle and src.progressLook ~= "thin" then cfg.progressBar, cfg.progressByStyle = false, false end
+            -- (2.3) a text that says which bars its style turned on: those, and only those
+            local styleBar = src.progressByStyle and src.progressBar
+            if data.styleBars == true then
+                if cfg.progressByStyle and not styleBar then
+                    cfg.progressBar, cfg.progressByStyle = false, false
+                elseif styleBar and not cfg.progressBar then
+                    cfg.progressBar, cfg.progressByStyle = true, true
+                end
+            elseif cfg.progressByStyle and src.progressLook ~= "thin" then
+                cfg.progressBar, cfg.progressByStyle = false, false
+            end
         end
     end
-    if type(data.theme) == "string" and self:GetThemeInfo(data.theme) then self.db.theme = data.theme end
+    if data.theme == "auto" then
+        self.db.theme = nil -- (2.3) the style follows the installed UI again
+    elseif type(data.theme) == "string" and self:GetThemeInfo(data.theme) then
+        self.db.theme = data.theme
+    end
     if clean.groupLook then self:SetGroupLook(clean.groupLook) end
     self.db.jointGap = clean.jointGap
     self:RefreshAllBlocks()
@@ -657,24 +738,25 @@ end
 function ns:ImportLayout(text)
     local data = DecodeRaw(text)
     if not data or data.kind ~= "layout" then return false end
-    -- leave out what cannot be shown here, so nothing stays docked to it
-    local usable = {}
-    for key, cfg in pairs(data.blocks) do
-        if type(key) == "string" and type(cfg) == "table" then
-            local ok = true
-            if self.IsBrokerKey(key) then ok = self:IsBrokerAvailable(cfg)
-            elseif self.IsLauncherKey(key) then ok = self:IsLauncherAvailable(cfg) end
-            if ok then usable[key] = cfg end
-        end
-    end
-    local clean = self:SanitizeProfile({ blocks = usable })
+    -- leave out what cannot be shown here: the rest of its row closes up (SanitizeProfile)
+    local clean = self:SanitizeProfile({ blocks = data.blocks }, function(key, cfg)
+        if self.IsBrokerKey(key) then return not self:IsBrokerAvailable(cfg) end
+        if self.IsLauncherKey(key) then return not self:IsLauncherAvailable(cfg) end
+        return false
+    end)
     if self.PushUndo then self:PushUndo() end
+    local newText = data.layoutFields == 2
+    local nowScale = self.db.scale or 1
+    local textScale = data.globalScale
+    if not (IsNumber(textScale) and textScale >= 0.5 and textScale <= 3) or math.abs(textScale - nowScale) < 0.001 then
+        textScale = nil
+    end
     for key, cfg in pairs(self.db.blocks) do
         if not clean.blocks[key] then
             if cfg.enabled then cfg.keepLook = true end
             cfg.enabled = false
             cfg.point, cfg.dock, cfg.anchor, cfg.edges, cfg.stretch, cfg.look = nil, nil, nil, nil, nil, nil
-            cfg.pinH, cfg.pinV, cfg.pinAt, cfg.pinIgnore = nil, nil, nil, nil
+            cfg.pinH, cfg.pinV, cfg.pinAt, cfg.pinIgnore, cfg.scale = nil, nil, nil, nil, nil
         end
     end
     for key, src in pairs(clean.blocks) do
@@ -690,12 +772,26 @@ function ns:ImportLayout(text)
         -- position fields follow the layout (absent = not set); sizes only if given
         -- (2.3) the group anchor too: a text without one (before 2.3) takes it away, so the
         -- group is not moved back to a point saved since
+        -- (2.3) frozen too: absent = not frozen
         for _, field in ipairs({ "point", "dock", "anchor", "edges", "stretch", "look",
-            "pinH", "pinV", "pinAt", "pinIgnore" }) do
+            "pinH", "pinV", "pinAt", "pinIgnore", "frozen" }) do
             cfg[field] = self.DeepCopy(src[field])
         end
-        for _, field in ipairs({ "enabled", "width", "autoWidth", "height", "frozen" }) do
+        -- (2.3) the group's scale, from texts that carry it (an older text leaves it as it is)
+        if newText then cfg.scale = src.scale end
+        -- offsets saved at another scale of all blocks (Placement.lua, SetGlobalScale)
+        if textScale and cfg.point and cfg.point[3] and not cfg.dock then
+            cfg.point[3] = math.floor(cfg.point[3] * textScale / nowScale + 0.5)
+            cfg.point[4] = math.floor(cfg.point[4] * textScale / nowScale + 0.5)
+        end
+        for _, field in ipairs({ "enabled", "width", "autoWidth", "height", "hideEmpty" }) do
             if src[field] ~= nil then cfg[field] = src[field] end
+        end
+        -- (2.3) a spacer of the layout is the layout's: its line, text and size
+        if self.IsSpacerKey(key) then
+            for field in pairs(self.spacerModule and self.spacerModule.defaults or {}) do
+                if src[field] ~= nil then cfg[field] = self.DeepCopy(src[field]) end
+            end
         end
     end
     self:RefreshAllBlocks()

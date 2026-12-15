@@ -85,14 +85,31 @@ ns.CHANGELOG = {
             },
             { kind = "fixed",
               en = {
-                "Layout and profile texts keep a group's fixed point and the \"This block does not move the group\""
-                    .. " setting: applying a layout puts the group back in its place. Ctrl + Z restores the fixed point"
-                    .. " as well.",
+                "Layout texts keep each group's fixed point, size and frozen state, and \"Hide when empty\": applying"
+                    .. " a layout puts every group back in its place. Ctrl + Z restores the fixed point as well.",
+                "Profile and layout texts keep Tessera's own launcher, a block's custom name, \"Lock this block's"
+                    .. " style\" and \"This block does not move the group\".",
+                "A block you do not have (an addon turned off, a missing minimap button) no longer splits its row when"
+                    .. " you apply a layout or import a profile: the blocks after it move up.",
+                "Style texts keep the look of launchers and DataBroker blocks, the thin bars of the HD styles and the"
+                    .. " Automatic style. A block with a locked style keeps its look.",
+                "A layout saved with one \"Scale of all blocks\" keeps its place with another.",
+                "A layout gives its spacers their own line or text.",
+                "Hiding the first block of a group with a fixed point no longer loses the fixed point.",
               },
               fr = {
-                "Les textes de disposition et de profil gardent le point fixe d'un groupe et le réglage « Ce bloc ne"
-                    .. " déplace pas le groupe » : appliquer une disposition remet le groupe à sa place. Ctrl + Z remet"
+                "Les textes de disposition gardent le point fixe, la taille et l'état figé de chaque groupe, ainsi que"
+                    .. " « Masquer si vide » : appliquer une disposition remet chaque groupe à sa place. Ctrl + Z remet"
                     .. " aussi le point fixe.",
+                "Les textes de profil et de disposition gardent le lanceur de Tessera, le nom personnalisé d'un bloc,"
+                    .. " « Verrouiller le style de ce bloc » et « Ce bloc ne déplace pas le groupe ».",
+                "Un bloc que tu n'as pas (addon coupé, bouton de minicarte absent) ne coupe plus sa rangée quand tu"
+                    .. " appliques une disposition ou importes un profil : les blocs suivants se rapprochent.",
+                "Les textes de style gardent l'allure des lanceurs et des blocs DataBroker, les barres fines des styles"
+                    .. " HD et le style Automatique. Un bloc au style verrouillé garde son allure.",
+                "Une disposition enregistrée avec une « Échelle de tous les blocs » garde sa place avec une autre.",
+                "Une disposition donne à ses espaces leur propre ligne ou texte.",
+                "Masquer le premier bloc d'un groupe à point fixe ne fait plus perdre le point fixe.",
               },
             },
         },

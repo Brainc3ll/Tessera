@@ -17,7 +17,13 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 ### Fixes
 
-- Layout and profile texts keep a group's fixed point and the "This block does not move the group" setting: applying a layout puts the group back in its place. Ctrl + Z restores the fixed point as well.
+- Layout texts keep each group's fixed point, size and frozen state, and "Hide when empty": applying a layout puts every group back in its place. Ctrl + Z restores the fixed point as well.
+- Profile and layout texts keep Tessera's own launcher, a block's custom name, "Lock this block's style" and "This block does not move the group".
+- A block you do not have (an addon turned off, a missing minimap button) no longer splits its row when you apply a layout or import a profile: the blocks after it move up.
+- Style texts keep the look of launchers and DataBroker blocks, the thin bars of the HD styles and the Automatic style. A block with a locked style keeps its look.
+- A layout saved with one "Scale of all blocks" keeps its place with another.
+- A layout gives its spacers their own line or text.
+- Hiding the first block of a group with a fixed point no longer loses the fixed point.
 
 ## 2.2.0 — 2026-12-08
 

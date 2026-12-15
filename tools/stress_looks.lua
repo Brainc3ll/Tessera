@@ -5,6 +5,7 @@
 -- Run from the addon folder:   lua5.1 tools/stress_looks.lua . [seed]
 local dir = arg[1] or "."
 local seed = tonumber(arg[2]) or 2300
+local rawArgs = { arg[1], arg[2], arg[3] }
 arg = { [0] = "tools/mock_run.lua", dir, "enUS" }
 local realPrint = print
 print = function() end
@@ -344,6 +345,87 @@ for step = 1, 1500 do
     if problems > 40 then break end
 end
 realPrint(("5. random series (seed %d)"):format(seed))
+
+---------------------------------------------------------------------------
+-- 6. cases that went wrong once (tools/looks_cases.lua)
+---------------------------------------------------------------------------
+do
+    local verbose = false
+    for _, v in ipairs(rawArgs) do if v == "verbose" then verbose = true end end
+    local function Upvalue(fn, wanted)
+        for i = 1, 40 do
+            local name, v = debug.getupvalue(fn, i)
+            if not name then break end
+            if name == wanted then return v end
+        end
+    end
+    local DecodeRaw = assert(Upvalue(ns.GetExportKind, "DecodeRaw"), "DecodeRaw not found")
+    local Encode = assert(Upvalue(ns.ExportLayout, "Encode"), "Encode not found")
+    local function Ser(v)
+        if type(v) ~= "table" then return tostring(v) end
+        local keys = {}
+        for k in pairs(v) do keys[#keys + 1] = k end
+        table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+        local out = {}
+        for _, k in ipairs(keys) do out[#out + 1] = tostring(k) .. "=" .. Ser(v[k]) end
+        return "{" .. table.concat(out, ",") .. "}"
+    end
+    local function DiffList(a, b, path, out, skip)
+        out = out or {}
+        if type(a) == "table" and type(b) == "table" then
+            local seen = {}
+            for k, v in pairs(a) do
+                seen[k] = true
+                if not (skip and skip[k]) then DiffList(v, b[k], path .. "." .. tostring(k), out, nil) end
+            end
+            for k, v in pairs(b) do
+                if not seen[k] and not (skip and skip[k]) then DiffList(nil, v, path .. "." .. tostring(k), out, nil) end
+            end
+        elseif a ~= b and not (type(a) == "number" and type(b) == "number" and math.abs(a - b) < 1e-6) then
+            out[#out + 1] = path .. ": " .. Ser(a) .. " ~= " .. Ser(b)
+        end
+        return out
+    end
+    local function T(name, fn)
+        local ok, err = xpcall(fn, debug.traceback)
+        if not ok then Problem("case %s: Lua error %s", name, tostring(err)) end
+    end
+    local function Report(tag, name, lines)
+        if tag == "BUG" then
+            Problem("case %s%s", name, lines and lines[1] and (": " .. tostring(lines[1])) or "")
+        elseif verbose and tag ~= "ok" then
+            realPrint(("[%s] %s"):format(tag, name))
+            for i, l in ipairs(lines or {}) do if i <= 25 then realPrint("    " .. l) end end
+        end
+    end
+    local function Fresh(preset)
+        if ns:IsDemoActive() then ns:StopDemo() end
+        ns.sv.useGlobal = true
+        ns:SetProfile(ns.DEFAULT_PROFILE)
+        for _, name in ipairs(ns:GetProfileNames()) do
+            if name ~= ns.DEFAULT_PROFILE then ns:DeleteProfile(name) end
+        end
+        ns:ResetProfile(preset or "top")
+        RunTimers()
+        ns:UpdateLayout()
+        RunTimers()
+    end
+    local function Rects()
+        local r = {}
+        for key, f in pairs(ns.frames) do
+            if f:IsShown() and ns.db.blocks[key] then
+                local l, b, rr, t = ns:GetRectUI(f)
+                if l then r[key] = { math.floor(l + 0.5), math.floor(b + 0.5), math.floor(rr + 0.5), math.floor(t + 0.5) } end
+            end
+        end
+        return r
+    end
+    TesseraDB = ns.sv
+    local cases = dofile(dir .. "/tools/looks_cases.lua")
+    cases(ns, { Flush = RunTimers, DecodeRaw = DecodeRaw, Encode = Encode, Diff = DiffList, Ser = Ser, T = T, Report = Report,
+        Fresh = Fresh, Rects = Rects })
+end
+realPrint("6. cases that went wrong once")
 
 sv.myStyles, sv.myLayouts = savedStyles, savedLayouts
 realPrint(("Styles and layouts stress: %d problem(s)"):format(problems))

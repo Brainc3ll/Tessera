@@ -461,7 +461,8 @@ versions, kept in `tools/fixtures/`, must still import); lint with `luacheck .`;
 `lua5.1 tools/fuzz_blocks.lua .` checks that the blocks built on WoW Forever's own systems survive
 missing or changed game functions; `lua5.1 tools/stress_looks.lua . [seed]` applies, undoes and
 shares styles and layouts in many combinations (every ready-made layout with every style, damaged
-lists, random series of actions); `lua5.1 tools/check_docs.lua .` checks that the documentation
+lists, random series of actions, and the cases of `tools/looks_cases.lua` that went wrong once);
+`lua5.1 tools/check_docs.lua .` checks that the documentation
 follows the code; `tools/api_audit.py` audits the code against the WoW API like addon reviewers
 do. All of them run on every push (`.github/workflows/checks.yml`).
 

@@ -83,6 +83,18 @@ ns.CHANGELOG = {
                     .. " nouvelles listes et ne change rien d'autre.",
               },
             },
+            { kind = "fixed",
+              en = {
+                "Layout and profile texts keep a group's fixed point and the \"This block does not move the group\""
+                    .. " setting: applying a layout puts the group back in its place. Ctrl + Z restores the fixed point"
+                    .. " as well.",
+              },
+              fr = {
+                "Les textes de disposition et de profil gardent le point fixe d'un groupe et le réglage « Ce bloc ne"
+                    .. " déplace pas le groupe » : appliquer une disposition remet le groupe à sa place. Ctrl + Z remet"
+                    .. " aussi le point fixe.",
+              },
+            },
         },
     },
     {

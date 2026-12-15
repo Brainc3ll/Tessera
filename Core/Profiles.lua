@@ -384,6 +384,17 @@ local function CleanBlock(self, key, block, keys)
             clean.look = value
         elseif field == "stretch" and (value == "TOP" or value == "BOTTOM") then
             clean.stretch = value
+        -- (2.3) group anchor (Core/GroupPin.lua), dropped by texts before 2.3
+        elseif field == "pinH" and ns.PIN_HSET[value] then
+            clean.pinH = value
+        elseif field == "pinV" and (value == "top" or value == "middle" or value == "bottom") then
+            clean.pinV = value
+        elseif field == "pinAt" and type(value) == "table" and IsNumber(value.x) and IsNumber(value.y)
+            and (value.h == "LEFT" or value.h == "CENTER" or value.h == "RIGHT")
+            and (value.v == "TOP" or value.v == "MIDDLE" or value.v == "BOTTOM") then
+            clean.pinAt = { h = value.h, v = value.v, x = value.x, y = value.y }
+        elseif field == "pinIgnore" and value == true then
+            clean.pinIgnore = true
         end
     end
     -- sizes that could hide the block or break the layout
@@ -501,7 +512,7 @@ end
 -- import window reads all three kinds. Before anything is applied, the import
 -- lists what the text needs and this computer lacks (see FindMissing).
 local LAYOUT_FIELDS = { "point", "dock", "anchor", "enabled", "edges", "stretch", "look",
-    "width", "autoWidth", "height", "frozen" }
+    "width", "autoWidth", "height", "frozen", "pinH", "pinV", "pinAt", "pinIgnore" }
 
 local function Pick(src, fields)
     local t = {}
@@ -663,6 +674,7 @@ function ns:ImportLayout(text)
             if cfg.enabled then cfg.keepLook = true end
             cfg.enabled = false
             cfg.point, cfg.dock, cfg.anchor, cfg.edges, cfg.stretch, cfg.look = nil, nil, nil, nil, nil, nil
+            cfg.pinH, cfg.pinV, cfg.pinAt, cfg.pinIgnore = nil, nil, nil, nil
         end
     end
     for key, src in pairs(clean.blocks) do
@@ -676,7 +688,10 @@ function ns:ImportLayout(text)
             self.db.blocks[key] = cfg
         end
         -- position fields follow the layout (absent = not set); sizes only if given
-        for _, field in ipairs({ "point", "dock", "anchor", "edges", "stretch", "look" }) do
+        -- (2.3) the group anchor too: a text without one (before 2.3) takes it away, so the
+        -- group is not moved back to a point saved since
+        for _, field in ipairs({ "point", "dock", "anchor", "edges", "stretch", "look",
+            "pinH", "pinV", "pinAt", "pinIgnore" }) do
             cfg[field] = self.DeepCopy(src[field])
         end
         for _, field in ipairs({ "enabled", "width", "autoWidth", "height", "frozen" }) do

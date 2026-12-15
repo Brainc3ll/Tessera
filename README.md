@@ -459,7 +459,9 @@ Automatic tests: `lua5.1 tools/mock_run.lua . enUS` (or `frFR`, `frFR broker`) l
 with a small imitation of the game API and runs every page and feature (texts exported by earlier
 versions, kept in `tools/fixtures/`, must still import); lint with `luacheck .`;
 `lua5.1 tools/fuzz_blocks.lua .` checks that the blocks built on WoW Forever's own systems survive
-missing or changed game functions; `lua5.1 tools/check_docs.lua .` checks that the documentation
+missing or changed game functions; `lua5.1 tools/stress_looks.lua . [seed]` applies, undoes and
+shares styles and layouts in many combinations (every ready-made layout with every style, damaged
+lists, random series of actions); `lua5.1 tools/check_docs.lua .` checks that the documentation
 follows the code; `tools/api_audit.py` audits the code against the WoW API like addon reviewers
 do. All of them run on every push (`.github/workflows/checks.yml`).
 
@@ -650,6 +652,7 @@ uploads it to GitHub, CurseForge and Wago. Details (in French) in `docs/RELEASE.
 luacheck .                       # static checks (uses the provided .luacheckrc)
 lua5.1 tools/mock_run.lua .      # loads the addon in a rough WoW API mock, prints Lua errors
 lua5.1 tools/fuzz_blocks.lua .   # WoW Forever's blocks survive missing or changed game functions
+lua5.1 tools/stress_looks.lua .  # styles and layouts: apply, undo, share, damaged data (about 2 min)
 lua5.1 tools/check_docs.lua .    # README, help, descriptions, changelog, strings: up to date?
 python3 tools/api_audit.py <lua-language-server> <vscode-wow-api folder>
 python3 tools/forever_api_check.py <BlizzardInterfaceResources folder, branch forever>

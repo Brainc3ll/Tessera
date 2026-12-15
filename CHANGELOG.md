@@ -15,6 +15,10 @@ All notable changes to Tessera. The in-game **About** tab (Changelog topic) show
 
 - Your profiles, styles and layouts stay as they were: saving under a name adds two new lists and changes nothing else.
 
+### Fixes
+
+- Layout and profile texts keep a group's fixed point and the "This block does not move the group" setting: applying a layout puts the group back in its place. Ctrl + Z restores the fixed point as well.
+
 ## 2.2.0 — 2026-12-08
 
 ### New

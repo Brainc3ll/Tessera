@@ -3679,6 +3679,40 @@ for _, step in ipairs({
         assert(ns:ApplyMyLook("layout", "Raid") and ns.db.blocks.fps.point[3] == 40, "mine: layout applied")
         assert(ns.db.blocks.gold.fontSize == 9, "mine: a layout keeps the look")
         assert(ns:UndoMyLook("layout") and ns.db.blocks.fps.point[3] == 0, "mine: undo brings the placement back")
+        -- (2.3, test295) a group's anchor follows the layout: saved, moved, applied -> back in place
+        do
+            local c = ns.db.blocks.fps
+            c.pinH, c.pinV, c.pinAt, c.pinIgnore = "center", "bottom", { h = "CENTER", v = "BOTTOM", x = 12, y = 34 }, nil
+            ns.db.blocks.gold.pinIgnore = true
+            assert(ns:SaveMyLook("layout", "Pinned"), "pin: layout saved")
+            c.pinAt = { h = "LEFT", v = "TOP", x = 300, y = -200 }
+            c.pinH = "left"
+            ns.db.blocks.gold.pinIgnore = nil
+            assert(ns:ApplyMyLook("layout", "Pinned"), "pin: layout applied")
+            c = ns.db.blocks.fps
+            assert(c.pinH == "center" and c.pinV == "bottom" and c.pinAt and c.pinAt.h == "CENTER"
+                and c.pinAt.x == 12 and c.pinAt.y == 34, "pin: the group anchor comes back with the layout")
+            assert(ns.db.blocks.gold.pinIgnore == true, "pin: 'does not move the group' comes back")
+            assert(ns:UndoMyLook("layout") and ns.db.blocks.fps.pinAt.x == 300, "pin: undo brings the moved anchor back")
+            -- a whole profile keeps it too
+            local text = ns:ExportProfile()
+            assert(ns:ImportProfile(text, "Pin test"), "pin: profile imported")
+            assert(ns.db.blocks.fps.pinH == "left" and ns.db.blocks.fps.pinAt.x == 300, "pin: a profile text keeps the anchor")
+            ns:SetProfile(ns.DEFAULT_PROFILE)
+            ns:DeleteProfile("Pin test")
+            -- damaged anchor values are dropped
+            local clean = ns:SanitizeProfile({ blocks = { fps = { pinH = "up", pinV = 3, pinAt = { h = "X", v = "TOP", x = 1, y = 2 }, pinIgnore = "yes" } } })
+            local f = clean.blocks.fps
+            assert(f.pinH == nil and f.pinV == nil and f.pinAt == nil and f.pinIgnore == nil, "pin: damaged anchor dropped")
+            -- a layout text from before 2.3 (no anchor) takes the anchor away
+            local fh = io.open(addonDir .. "/tools/fixtures/rc9-layout.txt")
+            local oldLayout = fh:read("*a")
+            fh:close()
+            ns.db.blocks.fps.pinH, ns.db.blocks.fps.pinAt = "center", { h = "CENTER", v = "TOP", x = 0, y = 0 }
+            assert(ns:ImportLayout(oldLayout), "pin: old layout imported")
+            assert(ns.db.blocks.fps.pinH == nil and ns.db.blocks.fps.pinAt == nil, "pin: an old layout takes the anchor away")
+            ns:ResetProfile("top")
+        end
         -- Undo never puts back a profile that another table replaced since (demo, tour, ready-made layout)
         assert(ns:ApplyMyLook("layout", "Raid") and ns:CanUndoMyLook("layout"))
         ns.sv.profiles[ns.profileName] = ns.DeepCopy(ns.db)
@@ -3691,7 +3725,7 @@ for _, step in ipairs({
         assert(ns:ApplyMyLook("layout", "Raid"))
         assert(ns:CreateProfile("Mine test"), "mine: second profile")
         assert(not ns:CanUndoMyLook("layout"), "mine: no undo on another profile")
-        assert(#ns:GetMyLooks("layout") == 1, "mine: lists shared by every profile")
+        assert(#ns:GetMyLooks("layout") == 2, "mine: lists shared by every profile")
         ns:SetProfile(ns.DEFAULT_PROFILE)
         ns:DeleteProfile("Mine test")
         -- update, rename, delete

@@ -2,7 +2,7 @@
 
 ## Title (CurseForge)
 
-Tessera: customizable info blocks and bars (CurseForge and Wago, chosen by Braincell1980 on 8/12; before: "Tessera: little info blocks you put anywhere")
+Tessera: customizable data blocks and bars (CurseForge and Wago, chosen by Braincell1980 on 15/12; before: "Tessera: customizable info blocks and bars" on 8/12, and "Tessera: little info blocks you put anywhere")
 
 ## CurseForge summary (one line, English)
 

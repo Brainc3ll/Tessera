@@ -1,4 +1,4 @@
-# Tessera: customizable info blocks and bars
+# Tessera: customizable data blocks and bars
 
 Tessera shows your info (gold, bags, FPS, Legacy points and 50 more) in small blocks you place anywhere on the screen. Blocks dropped against each other join into a bar. A ready-made bar shows up at first launch.
 

@@ -1,4 +1,4 @@
-# Tessera: customizable info blocks and bars
+# Tessera: customizable data blocks and bars
 
 ![Tessera: info blocks that snap together, for WoW Forever](docs/media/banner.png)
 

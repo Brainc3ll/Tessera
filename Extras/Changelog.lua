@@ -48,7 +48,7 @@ end
 ns.CHANGELOG = {
     {
         version = "2.3.0",
-        date = "2026-12-12",
+        date = "2026-12-15",
         highlights = {
             { en = "My styles and My layouts: keep the look or the placement of your blocks under a name, for any profile.",
               fr = "Mes styles et Mes dispositions : garde l'allure ou le placement de tes blocs sous un nom, pour tous tes profils.",

@@ -414,6 +414,7 @@ The Lua files sit in folders: `Core/` (engine, styles, placement, profiles), `Bl
 | `Blocks/GoldTooltip.lua` | The Gold block's tooltip (`ns.GoldTooltip`, rewritten for 2.1.1): title-line gold, session, pace, last days with bars drawn on a frame of the tooltip, characters; amount formats; coins and digits placed by Tessera in columns (the game draws a coin picture inside a text wider than it measures it) |
 | `Blocks/ModulesSocial.lua` | Data blocks about other players: friends, guild, group, whispers, mail, loot. |
 | `Lists/WhisperList.lua` | The Whispers block's history, shown under the mouse in place of the tooltip: the last players who whispered you, a click replies. |
+| `Lists/PlayerList.lua` | The window shared by the Friends, Group and Guild lists: search, rows reused, scrolling, clicks, menu, row tooltip, closing. Each list file gives only its players and columns. |
 | `Lists/FriendsList.lua` | The Friends block's list (WoW and Battle.net friends online), shown under the mouse in place of the tooltip: search, scrolling, whisper and invite. |
 | `Lists/GroupList.lua` | The Group block's list (party or raid members), shown under the mouse in place of the tooltip: search, scrolling, whisper. |
 | `Lists/GuildList.lua` | The Guild block's member list, shown under the mouse in place of the tooltip: search, scrolling, whisper and invite. |

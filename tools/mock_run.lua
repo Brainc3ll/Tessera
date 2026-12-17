@@ -3158,6 +3158,40 @@ for _, step in ipairs({
         assert(glist:IsShown(), "a list stays while its own block is hovered")
         ns:HideHoverLists(CreateFrame("Frame", nil, UIParent))
         assert(not glist:IsShown(), "hovering another block closes the list")
+        -- (2.3.1) blocks stacked in a column: the way to a list crosses the neighbour block, which
+        -- waits before it closes the list and shows its own tooltip
+        do
+            local near, gmod = ns.frames.gold, ns:GetModule("gold")
+            local enter, leave = near:GetScript("OnEnter"), near:GetScript("OnLeave")
+            local oldTip, oldOver, oldTimers, oldCfg = gmod.customTooltip, near.IsMouseOver, __timers, ns.db.blocks.gold.tooltip
+            local shown, onList, onNear, onOwner = 0, false, false, false
+            gmod.customTooltip = function() shown = shown + 1 end
+            ns.db.blocks.gold.tooltip = true
+            near.IsMouseOver = function() return onNear end
+            gblock.IsMouseOver = function() return onOwner end
+            glist.IsMouseOver = function() return onList end
+            local function Open() ns.modules.group.hoverList(gblock, { groupShow = "list" }) end
+            local function Wait() local queued = __timers; __timers = {}; for _, fn in ipairs(queued) do fn() end end
+            __timers = {}
+            assert(ns:IsLocked(), "test: the bars are locked")
+            Open()
+            onNear = true; enter(near)
+            assert(glist:IsShown() and shown == 0, "a neighbour crossed on the way does not close the list")
+            onNear, onList = false, true; leave(near); Wait()
+            assert(glist:IsShown() and shown == 0, "the list stays once the mouse reached it")
+            onList, onNear = false, true; enter(near); Wait()
+            assert(not glist:IsShown() and shown == 1, "resting on another block closes the list and shows its tooltip")
+            Open(); enter(near); onNear = false; leave(near); Wait()
+            assert(not glist:IsShown() and shown == 1, "gone elsewhere: the list closes, no tooltip")
+            Open(); onNear = true; enter(near); onNear, onOwner = false, true; leave(near); Wait()
+            assert(glist:IsShown(), "back on its own block: the list stays")
+            glist:Hide()
+            onOwner, onNear = false, true; enter(near)
+            assert(shown == 2, "no list open: the tooltip shows at once")
+            leave(near)
+            gmod.customTooltip, near.IsMouseOver, __timers, ns.db.blocks.gold.tooltip = oldTip, oldOver, oldTimers, oldCfg
+            gblock.IsMouseOver, glist.IsMouseOver = nil, nil
+        end
         IsInGroup = function() return false end
         assert(not ns.modules.group.hoverList(gblock, { groupShow = "list" }), "no list outside a group")
         IsInGroup = function() return true end

@@ -1841,10 +1841,18 @@ end
 -- Module callbacks run in pcall so a broken module cannot break the addon.
 -- The lists that open under the mouse in place of a tooltip (guild, friends, group, whispers) each
 -- register a function here; hovering another block closes the others, so two lists or a list and a
--- tooltip never overlap.
+-- tooltip never overlap. Asked with onlyAsk, the function closes nothing and returns its list and
+-- that list's block when it is open for another block than except.
 ns.hoverListHiders = {}
 function ns:HideHoverLists(except)
     for _, hide in ipairs(ns.hoverListHiders) do hide(except) end
+end
+
+local function OtherHoverList(except)
+    for _, hide in ipairs(ns.hoverListHiders) do
+        local list, owner = hide(except, true)
+        if list then return list, owner end
+    end
 end
 
 -- Gives a list the look of the game's tooltip: the same backdrop and colors as GameTooltip when it
@@ -1992,21 +2000,11 @@ function ns:ListHintText(rowLines, key, cfg)
     return table.concat(out, "\n")
 end
 
-local function OnEnter(self)
+-- what the block shows under the mouse: its tooltip, or its clickable list
+local function ShowHover(self)
     local key = self.key
-    -- hover glow (Core/Looks.lua); here, not hooked: the click overlay of locked blocks
-    -- forwards only this handler
-    ns.GlowTo(self, 1)
     local cfg, mod = ns.db.blocks[key], ns:GetModule(key)
-    if not cfg or not mod then return end
-    ns.hoveredBlock = self -- for "tooltips only while Alt is held" (watcher below)
-    ns:HideHoverLists(self) -- a list of another block closes: no overlap
-    if not ns:IsLocked() then
-        ShowPlacementHelp(self)
-        ns:ShowBlockControls(self)
-        return
-    end
-    if not cfg.tooltip then return end
+    if not cfg or not mod or not cfg.tooltip then return end
     if ns.db.tooltipAltOnly and not IsAltKeyDown() then return end
     if ns.state.inCombat and not ns.db.tooltipInCombat then return end
     if mod.customTooltip then
@@ -2035,6 +2033,41 @@ local function OnEnter(self)
         for _, line in ipairs(hints) do GameTooltip:AddLine(line, 0.5, 0.8, 1) end
     end
     GameTooltip:Show()
+end
+
+-- With blocks stacked in a column, the way from a block to its list crosses its neighbour: an open
+-- list waits this long (seconds) for the mouse to reach it before the neighbour takes over.
+local HOVER_GRACE = 0.2
+local hoverTurn = 0 -- a later hover cancels the wait of an earlier one
+
+local function OnEnter(self)
+    local key = self.key
+    -- hover glow (Core/Looks.lua); here, not hooked: the click overlay of locked blocks
+    -- forwards only this handler
+    ns.GlowTo(self, 1)
+    local cfg, mod = ns.db.blocks[key], ns:GetModule(key)
+    if not cfg or not mod then return end
+    ns.hoveredBlock = self -- for "tooltips only while Alt is held" (watcher below)
+    hoverTurn = hoverTurn + 1
+    if ns:IsLocked() and OtherHoverList(self) then
+        local turn = hoverTurn
+        C_Timer.After(HOVER_GRACE, function()
+            if turn ~= hoverTurn then return end
+            local list, owner = OtherHoverList(self)
+            -- reached the list, or went back to its block: it stays
+            if list and (list:IsMouseOver() or (owner and owner:IsMouseOver())) then return end
+            ns:HideHoverLists(self)
+            if self:IsShown() and self:IsMouseOver() then ShowHover(self) end
+        end)
+        return
+    end
+    ns:HideHoverLists(self) -- a list of another block closes: no overlap
+    if not ns:IsLocked() then
+        ShowPlacementHelp(self)
+        ns:ShowBlockControls(self)
+        return
+    end
+    ShowHover(self)
 end
 
 local function OnLeave(self)

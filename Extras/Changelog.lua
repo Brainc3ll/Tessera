@@ -47,6 +47,22 @@ end
 
 ns.CHANGELOG = {
     {
+        version = "2.3.1",
+        date = "2026-12-17",
+        sections = {
+            { kind = "fixed",
+              en = {
+                "Friends, Group, Guild, Whispers and Volume lists: they no longer close when your mouse crosses a neighbouring"
+                    .. " block on the way to them.",
+              },
+              fr = {
+                "Listes Amis, Groupe, Guilde, Chuchotements et Volume : elles ne se ferment plus quand ta souris traverse un"
+                    .. " bloc voisin pour les rejoindre.",
+              },
+            },
+        },
+    },
+    {
         version = "2.3.0",
         date = "2026-12-15",
         highlights = {

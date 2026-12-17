@@ -39,6 +39,7 @@ Blocks\TraitsData.lua
 Blocks\ModulesCharacter.lua
 Blocks\GoldTooltip.lua
 Blocks\ModulesSocial.lua
+Lists\PlayerList.lua
 Lists\GuildList.lua
 Lists\FriendsList.lua
 Lists\GroupList.lua

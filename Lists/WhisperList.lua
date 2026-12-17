@@ -299,6 +299,9 @@ function ns:HideWhisperList()
 end
 
 -- another block is hovered: this list closes, unless it belongs to that block
-table.insert(ns.hoverListHiders, function(except)
-    if list and list:IsShown() and owner ~= except then list:Hide() end
+table.insert(ns.hoverListHiders, function(except, onlyAsk)
+    if list and list:IsShown() and owner ~= except then
+        if onlyAsk then return list, owner end
+        list:Hide()
+    end
 end)

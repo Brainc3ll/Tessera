@@ -11,6 +11,11 @@ Périmètre : `Core/`, `Blocks/`, `Lists/`, `Options/`, `Extras/` (51 fichiers, 
 - Le premier indice se confirme en partie : `MakeRow`, `RowClick` et `RowMenu` se répètent bien (dans les listes). `Build` ×11 est en majorité légitime : chaque fenêtre construit la sienne.
 - Aucune couche lourde empilée : un seul alias encore appelé par les tests, un seul jamais appelé, et deux commentaires d'en-tête périmés.
 
+## Gain réel (mesuré le 17/12)
+- Mémoire : le périmètre pèse 1,25 Mo une fois compilé (`luac5.1 -s`, fichier par fichier) ; les trois listes du point 1 en pèsent 49 Ko. Le point 1 ferait gagner environ 15 à 20 Ko, soit 1,5 % du code. Les données, fenêtres et textes en mémoire ne changent pas.
+- Calcul : aucun gain, le jeu fait le même travail.
+- Le gain est l'entretien : un correctif au lieu de trois dans les listes, et des listes futures (Quêtes, Réputations, Monnaies, Instances) qui ne coûtent que leur source et leurs colonnes.
+
 ## Méthode
 1. `luaparse` (npm) découpe les 51 fichiers et liste 2 588 fonctions (dont 934 fonctions sans nom passées à `SetScript`, `pcall`, `table.sort`…). Pour chacune : fichier, lignes, et trois empreintes du corps (texte exact ; noms de variables effacés ; noms et valeurs effacés).
 2. `jscpd` (npm) cherche le code copié, fonction ou non (seuils : 60 jetons, puis 35 jetons et 4 lignes).

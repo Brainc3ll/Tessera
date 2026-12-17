@@ -21,6 +21,7 @@ Vérifié le 20/11/2026 (Sonnet 5.5). Une session neuve n'a rien : ni dépôts, 
 Version en jeu : 2.3.0, publiée le 15/12 (Mes styles et Mes dispositions, 20 correctifs d'export). Avant : 2.2.0, publiée le 08/12 (point fixe d'un groupe, grille centrée, aide rangée par tâche).
 
 ## Journal court
+- 17/12 : audit d'optimisation rendu (Opus 5.5, `docs/etudes/AUDIT-optimisation.md`, rien changé, gain joueur quasi nul) ; prochain sujet décidé : listes Quêtes et Réputations, squelette commun des listes d'abord (nouvelle conversation).
 - 15/12 : titre CurseForge/Wago « Tessera: customizable data blocks and bars » (Sonnet 5.5) ; prochain sujet décidé : audit d'optimisation du code (rapport d'abord, nouvelle conversation, Opus 5.5 effort élevé), voir A-REPRENDRE.
 - 15/12 : **2.3.0 publiée** (Opus 5.5 pour le code, Sonnet 5.5 pour les traductions et la publication), test296 validé : Mes styles / Mes dispositions, 20 correctifs d'export trouvés par `tools/stress_looks.lua` ; traductions de/es/mx/pt faites, prepush full vert.
 - 08/12 : **2.2.0 publiée** (Opus 5.5) : point fixe d'un groupe, grille centrée, aide rangée par tâche en 16 sujets, réglages sans sens masqués sur Tous les blocs / groupes / lanceurs, correctif Guilde en combat (ex-2.1.2), page CurseForge raccourcie et titre « Tessera: customizable info blocks and bars » ; dossier `docs/` rangé.

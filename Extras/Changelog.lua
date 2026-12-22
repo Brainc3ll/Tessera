@@ -48,7 +48,7 @@ end
 ns.CHANGELOG = {
     {
         version = "2.3.1",
-        date = "2026-12-17",
+        date = "2026-12-22",
         sections = {
             { kind = "fixed",
               en = {

@@ -274,12 +274,12 @@ Blocks and groups tab, then turn on "Enabled".
 
 | Block | What it shows | Click |
 |---|---|---|
-| Time | Local time | Calendar |
-| Server time | The realm's time | Calendar |
+| Time | Local time, saved instances in the tooltip (option) | Calendar |
+| Server time | The realm's time, saved instances in the tooltip (option) | Calendar |
 | Date | Today's date | Calendar |
 | Coordinates | Your position on the map | World map |
 | Zone, Subzone | Where you are | World map |
-| Hearthstone | Its bind location and cooldown | Use the Hearthstone |
+| Hearthstone | Its bind location and cooldown; your teleports and portals in a list on hover (option) | Use the Hearthstone |
 | Instances | Your saved instances, nearest reset first, with an alert | |
 | Daily and weekly reset | Time to the next resets | |
 
@@ -287,7 +287,7 @@ Blocks and groups tab, then turn on "Enabled".
 
 | Block | What it shows | Click |
 |---|---|---|
-| Reputation | Your watched reputation, points left, session gain | Open reputations |
+| Reputation | Your watched reputation, points left, session gain; every faction in a list on hover (option), a click tracks one | Open reputations |
 | Currencies | Any currency you own, its cap and session gain | Open currencies |
 | Quests | Quests in your log, sorted by level or finished first, with a free-slot alert | Open the quest log |
 | Goal | Gold, a level, a currency, or up to 3 items to collect; "Reached" and the time left at your pace | Add, change or remove an item (or drop an item from your bags on it) |
@@ -419,6 +419,8 @@ The Lua files sit in folders: `Core/` (engine, styles, placement, profiles), `Bl
 | `Lists/GroupList.lua` | The Group block's list (party or raid members), shown under the mouse in place of the tooltip: search, scrolling, whisper. |
 | `Lists/GuildList.lua` | The Guild block's member list, shown under the mouse in place of the tooltip: search, scrolling, whisper and invite. |
 | `Lists/VolumeList.lua` | The Volume block's list, shown under the mouse in place of the tooltip: every sound channel, mute, and up to four named presets. |
+| `Lists/ReputationList.lua` | The Reputation block's list, shown under the mouse in place of the tooltip: every faction by group, a click tracks one. Built on `PlayerList.lua`. |
+| `Lists/TravelList.lua` | The Hearthstone block's list, out of combat: the teleports and portals you know, as secure buttons. |
 | `Blocks/ModulesWorld.lua` | Data blocks about the world: zone, subzone, coordinates, clocks, date, hearthstone, instances, reset. |
 | `Blocks/ModulesProgress.lua` | Data blocks about progress: reputation, currencies, quests, goal, professions, ammo, reagents, experience rate, gold gained. |
 | `Blocks/ModulesSystem.lua` | Data blocks about the computer and the game: FPS, latency, memory, volume, time played, streamer mode. |

@@ -21,6 +21,7 @@ Vérifié le 20/11/2026 (Sonnet 5.5). Une session neuve n'a rien : ni dépôts, 
 Version en jeu : 2.3.1, publiée le 22/12 (correctif des listes au survol). Avant : 2.3.0, publiée le 15/12 (Mes styles et Mes dispositions, 20 correctifs d'export). Avant : 2.2.0, publiée le 08/12 (point fixe d'un groupe, grille centrée, aide rangée par tâche).
 
 ## Journal court
+- 24/12 : 2.4.0 codée sur `next` (Opus 5.6), test299 envoyé : listes Réputations et Téléportations, toutes les armes tenues, instances dans l'infobulle des horloges.
 - 22/12 : **2.3.1 publiée** (Sonnet 5.6 ; code Sonnet 5.5), test298 validé : les listes au survol ne se ferment plus au passage sur un bloc voisin.
 - 17/12 : squelette commun des listes Amis, Groupe, Guilde (`Lists/PlayerList.lua`, Opus 5.5, sur `next`), relevé `tools/lists_snapshot.lua` identique avant / après, test297 validé ; défaut ancien trouvé (liste fermée en traversant un bloc voisin) : correctif sur `main` décidé, nouvelle conversation, puis Quêtes et Réputations.
 - 17/12 : audit d'optimisation rendu (Opus 5.5, `docs/etudes/AUDIT-optimisation.md`, rien changé, gain joueur quasi nul) ; prochain sujet décidé : listes Quêtes et Réputations, squelette commun des listes d'abord (nouvelle conversation).

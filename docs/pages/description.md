@@ -18,6 +18,7 @@ Made by a player who can't code and an AI that can't play (yet). So I test it a 
 
 - Blocks for WoW Forever systems: Legacy, Comprehension, camping, weapon skills, hunter pet.
 - Guild, Friends, Group and Whispers open a clickable list on hover: click a name to whisper or invite.
+- Reputation and Hearthstone can open one too: click a faction to track it, or a teleport to cast it.
 - DataBroker both ways: Data Broker plugins become blocks, and Tessera's blocks work in Titan Panel, Bazooka or Arcana.
 - Accessibility: six reading fonts (OpenDyslexic among them), high contrast, fewer animations.
 

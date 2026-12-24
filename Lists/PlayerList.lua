@@ -28,6 +28,10 @@ local L = ns.L
 --   title(self)   the title line; emptyText(self) when no row matches
 --   hints         the blue click hints kept under the list
 --   events        refresh the list while it is shown
+-- A list of something else than players (ReputationList.lua) replaces what is about players:
+--   icon(row, p)  the row's icon, in place of the class icon; widths.level: the level column's width
+--   click(self, p, button)  every click on a row, in place of whisper, invite and menu
+--   rowHints(p)   the click lines of the row tooltip; noTooltip(p): this row has no tooltip
 --   build(list)   extra parts of the window; head(self, m, width) the height above the search field
 --   request()     asks the game for fresh data when the list opens; canOpen() may refuse to open
 
@@ -88,7 +92,7 @@ function PlayerList.New(spec)
         local k = math.max(1, (height or 12) / 12)
         local m = {
             row = math.max(22, math.floor((height or 12) * 1.7)),
-            icon = math.floor(16 * k), level = math.floor(26 * k),
+            icon = math.floor(16 * k), level = math.floor((spec.widths.level or 26) * k),
             name = math.floor(spec.widths.name * k), zone = math.floor(spec.widths.zone * k),
         }
         for _, c in ipairs(columns) do m[c.field] = math.floor(c.width * k) end
@@ -128,6 +132,7 @@ function PlayerList.New(spec)
     local function RowClick(row, button)
         local p = row[field]
         if not p then return end
+        if spec.click then spec.click(self, p, button) return end
         if IsShiftKeyDown() then RowMenu(row) return end
         -- you cannot invite or whisper yourself
         if spec.isMe(p) then return end
@@ -141,7 +146,7 @@ function PlayerList.New(spec)
 
     local function RowTooltip(row)
         local p = row[field]
-        if not p then return end
+        if not p or (spec.noTooltip and spec.noTooltip(p)) then return end
         -- beside the list, not over its scroll bar: the row stops a few pixels before the list's edge
         GameTooltip:SetOwner(row, "ANCHOR_NONE")
         local listRight, rowRight = list:GetRight(), row:GetRight()
@@ -152,7 +157,10 @@ function PlayerList.New(spec)
         GameTooltip:ClearAllPoints()
         GameTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", gap, 0)
         spec.tooltip(self, p)
-        if not spec.isMe(p) then
+        if spec.rowHints then
+            GameTooltip:AddLine(" ")
+            for _, line in ipairs(spec.rowHints(p)) do GameTooltip:AddLine(line, 0.5, 0.8, 1) end
+        elseif not spec.isMe(p) then
             GameTooltip:AddLine(" ")
             GameTooltip:AddLine(L.GUILDLIST_ROW_WHISPER, 0.5, 0.8, 1)
             if CanInvite(p) then GameTooltip:AddLine(L.GUILDLIST_ROW_INVITE, 0.5, 0.8, 1) end
@@ -165,7 +173,9 @@ function PlayerList.New(spec)
         row[field] = p
         if not p then row:Hide() return end
         local coords = p.class and _G.CLASS_ICON_TCOORDS and _G.CLASS_ICON_TCOORDS[p.class]
-        if coords then
+        if spec.icon then
+            spec.icon(row, p)
+        elseif coords then
             row.icon:SetTexture(CLASS_ICONS)
             row.icon:SetTexCoord(unpack(coords))
         else
@@ -201,6 +211,7 @@ function PlayerList.New(spec)
         Filter()
         Draw()
     end
+    self.Reload = Reload
 
     -- The game's events come in bursts: one reload every half second at most
     local reloadQueued = false

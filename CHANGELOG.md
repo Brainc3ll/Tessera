@@ -3,6 +3,20 @@
 All notable changes to Tessera. The in-game **About** tab (Changelog topic) shows the same list
 (from `Extras/Changelog.lua`), in English or French depending on the game language.
 
+## 2.4.0 — 2026-12-24
+
+### New
+
+- Reputation block: set "On hover" to "Faction list" to see every faction you know, with its standing and progress. A click tracks one.
+- Hearthstone block: set "On hover" to "Teleport list" to see the teleports and portals you know (mage, druid, shaman). A click casts one, out of combat.
+- Weapon skills block: "Every weapon held" shows the skills of your main hand, off hand and ranged weapon.
+- Time and Server time blocks: "Saved instances" adds your saves to the tooltip.
+- These settings are off: your blocks stay as they were until you turn them on.
+
+### Fixes
+
+- Weapon skills block: with a fist weapon in hand, it shows the skill the game uses for that weapon.
+
 ## 2.3.1 — 2026-12-22
 
 ### Fixes

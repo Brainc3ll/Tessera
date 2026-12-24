@@ -47,6 +47,46 @@ end
 
 ns.CHANGELOG = {
     {
+        version = "2.4.0",
+        date = "2026-12-24",
+        highlights = {
+            { en = "Reputation block: pick the faction to track in a list under the mouse.",
+              fr = "Bloc Réputation : choisis la faction à suivre dans une liste sous la souris.",
+              show = { block = "reputation", label = "GUILD_SHOW" } },
+            { en = "Hearthstone block: your teleports and portals in a list, one click to cast.",
+              fr = "Bloc Pierre de foyer : tes téléportations et portails dans une liste, un clic pour les lancer.",
+              show = { block = "hearthstone", label = "GUILD_SHOW" } },
+        },
+        sections = {
+            { kind = "new",
+              en = {
+                "Reputation block: set \"On hover\" to \"Faction list\" to see every faction you know, with its standing and"
+                    .. " progress. A click tracks one.",
+                "Hearthstone block: set \"On hover\" to \"Teleport list\" to see the teleports and portals you know (mage,"
+                    .. " druid, shaman). A click casts one, out of combat.",
+                "Weapon skills block: \"Every weapon held\" shows the skills of your main hand, off hand and ranged weapon.",
+                "Time and Server time blocks: \"Saved instances\" adds your saves to the tooltip.",
+                "These settings are off: your blocks stay as they were until you turn them on.",
+              },
+              fr = {
+                "Bloc Réputation : mets « Au survol » sur « Liste des factions » pour voir toutes les factions que tu connais,"
+                    .. " avec leur niveau et leur progression. Un clic en suit une.",
+                "Bloc Pierre de foyer : mets « Au survol » sur « Liste des téléportations » pour voir les téléportations et"
+                    .. " portails que tu connais (mage, druide, chaman). Un clic en lance un, hors combat.",
+                "Bloc Compétences d'armes : « Toutes les armes tenues » montre les compétences de ta main droite, de ta main"
+                    .. " gauche et de ton arme à distance.",
+                "Blocs Heure et Heure du serveur : « Instances sauvegardées » ajoute tes sauvegardes à l'infobulle.",
+                "Ces réglages sont coupés : tes blocs restent comme avant tant que tu ne les actives pas.",
+              },
+            },
+            { kind = "fixed",
+              en = { "Weapon skills block: with a fist weapon in hand, it shows the skill the game uses for that weapon." },
+              fr = { "Bloc Compétences d'armes : avec une arme de pugilat en main, il montre la compétence que le jeu utilise"
+                    .. " pour cette arme." },
+            },
+        },
+    },
+    {
         version = "2.3.1",
         date = "2026-12-22",
         sections = {

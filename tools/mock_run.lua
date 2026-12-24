@@ -1644,7 +1644,7 @@ for _, step in ipairs({
         local n170 = #ns.ChangelogHighlights(e170, "en") + (e171 and #ns.ChangelogHighlights(e171, "en") or 0)
             + (e180 and #ns.ChangelogHighlights(e180, "en") or 0)
             + (e200 and #ns.ChangelogHighlights(e200, "en") or 0)
-        for _, e in ipairs(ns.CHANGELOG) do if e.version == "2.1.0" or e.version == "2.1.1" or e.version == "2.2.0" or e.version == "2.3.0" then n170 = n170 + #ns.ChangelogHighlights(e, "en") end end
+        for _, e in ipairs(ns.CHANGELOG) do if e.version == "2.1.0" or e.version == "2.1.1" or e.version == "2.2.0" or e.version == "2.3.0" or e.version == "2.4.0" then n170 = n170 + #ns.ChangelogHighlights(e, "en") end end
         assert(#ns.WhatsNewItems("1.6.0") == n161 + n170, "1.6.0 -> now: the 1.6.1, 1.7.0, 1.7.1, 1.8.0, 2.0.0, 2.1.0 and 2.1.1 news")
         assert(#ns.WhatsNewItems("1.6.1-test184") > 0 and #ns.WhatsNewItems("1.6.1-test184") <= n161 + n170 + 7, "a test build counts as its version")
         assert(#ns.WhatsNewItems("1.5.1") > n161 + n170, "1.5.1 -> 1.6.1: the 1.6.0 news too")
@@ -2665,6 +2665,20 @@ for _, step in ipairs({
         assert(ns.modules.weaponSkills.update(cfg):find("^Épées 12"), "picked skill: " .. ns.modules.weaponSkills.update(cfg))
         local picks = ns.modules.weaponSkills.options[2].values()
         assert(#picks == 3 and picks[3].key == 228, "skill list for the picker")
+        -- (2.4.0) "Every weapon held": main hand and ranged, each skill once; bare hands use skill 162
+        cfg = { skillShown = "held" }
+        value = ns.modules.weaponSkills.update(cfg)
+        assert(value == "Épées à deux mains 60/60 · Baguettes 30/60", "every weapon held: " .. value)
+        C_SkillInfo.GetSkillLineInfo = function(i)
+            if i == 3 then return { name = "Mains nues", rank = 5, maxRank = 60, skillLineCategoryID = 6, skillID = 162 } end
+            return lines(i)
+        end
+        GetInventoryItemLink = function() return nil end
+        assert(ns.modules.weaponSkills.update(cfg) == "Mains nues 5/60", "bare hands: " .. ns.modules.weaponSkills.update(cfg))
+        -- fist weapons (subclass 13) use the same skill, in the usual display too
+        GetInventoryItemLink = function(_, slot) return slot == 16 and "item:fist" or nil end
+        C_Item = setmetatable({ GetItemInfoInstant = function() return 1, "", "", "", "", 2, 13 end }, { __index = oldItem })
+        assert(ns.modules.weaponSkills.update({ skillShown = "weapon" }):find("^Mains nues"), "fist weapon: unarmed skill")
         C_SkillInfo, GetInventoryItemLink, C_Item = oldS, oldLink, oldItem
     end,
     -- unspent talent points on WoW Forever: modern talent trees, no UnitCharacterPoints
@@ -3220,7 +3234,129 @@ for _, step in ipairs({
         assert(not got():find("Keep", 1, true), "saves hidden")
         local _, level = m.instances.update({})
         assert(level == 3, "red when a reset is under an hour: " .. tostring(level))
+        -- (2.4.0) the clocks' tooltip: saves only with the option, asked from the server only then
+        tt, got = FakeTip()
+        m.time.tooltip(tt, {})
+        assert(not got():find("Keep", 1, true), "clock tooltip: no saves by default")
+        tt, got = FakeTip()
+        m.serverTime.tooltip(tt, { timeTipSaves = true })
+        assert(got():find("Near Keep", 1, true) and got():find("1/3", 1, true), "clock tooltip: saves " .. got())
+        do
+            local oldAsk, asked, tcfg = RequestRaidInfo, 0, ns.db.blocks.time
+            RequestRaidInfo = function() asked = asked + 1 end
+            local was = tcfg.timeTipSaves
+            tcfg.timeTipSaves = false; m.time.request()
+            assert(asked == 0, "no request without the option")
+            tcfg.timeTipSaves = true; m.time.request()
+            assert(asked == 1, "saves asked with the option")
+            tcfg.timeTipSaves, RequestRaidInfo = was, oldAsk
+        end
         GetNumSavedInstances, GetSavedInstanceInfo = oldN, oldInfo
+    end,
+    -- (2.4.0) Reputation block: the clickable faction list
+    function()
+        local m = ns.modules.reputation
+        assert(m.defaults.reputationShow == "tooltip", "the tooltip stays the default")
+        local old, closed, opened, watched = C_Reputation, true, 0, 0
+        local function Faction(id, name, value, extra)
+            local d = { factionID = id, name = name, reaction = 5, currentReactionThreshold = 3000,
+                nextReactionThreshold = 9000, currentStanding = value }
+            for k, v in pairs(extra or {}) do d[k] = v end
+            return d
+        end
+        local function List()
+            local out = { { name = "Alliance", isHeader = true, factionID = 0 }, Faction(72, "Stormwind", 6000),
+                { name = "Classic", isHeader = true, isCollapsed = closed, factionID = 0 } }
+            if not closed then out[#out + 1] = Faction(529, "Argent Dawn", 3600) end
+            out[#out + 1] = { name = "Empty", isHeader = true, factionID = 0 }
+            return out
+        end
+        C_Reputation = {
+            GetNumFactions = function() return #List() end,
+            GetFactionDataByIndex = function(i) return List()[i] end,
+            GetFactionDataByID = function(id) return id == 72 and Faction(72, "Stormwind", 6000) or Faction(529, "Argent Dawn", 3600) end,
+            ExpandFactionHeader = function(i) assert(i == 3); closed = false; opened = opened + 1 end,
+            CollapseFactionHeader = function(i) assert(i == 3); closed = true end,
+            IsFactionActive = function() return true end,
+            GetWatchedFactionData = function() return watched ~= 0 and Faction(watched, "W", 6000) or nil end,
+            SetWatchedFactionByID = function(id) watched = id end,
+        }
+        assert(m.isEmpty({}) and not m.isEmpty({ reputationShow = "list" }), "with the list, the block stays when no faction is tracked")
+        local block = CreateFrame("Frame", nil, UIParent)
+        assert(not m.hoverList(block, { reputationShow = "tooltip" }), "tooltip setting: the normal tooltip")
+        assert(m.hoverList(block, { reputationShow = "list" }), "list setting: the list")
+        local list = _G.TesseraReputationList
+        local function Rows()
+            local out = {}
+            for _, row in ipairs(list.rows) do if row:IsShown() then out[#out + 1] = row end end
+            return out
+        end
+        local rows = Rows()
+        assert(list:IsShown() and #rows == 4, "two groups with their factions, no empty group: " .. #rows)
+        assert(rows[4].faction.name == "Argent Dawn" and closed and opened == 1, "a closed group is read, then closed again")
+        assert(rows[4].zone:GetText():find("10%", 1, true), "progress in the standing: " .. tostring(rows[4].zone:GetText()))
+        rows[1]:GetScript("OnClick")(rows[1], "LeftButton")
+        assert(watched == 0, "a click on a group does nothing")
+        rows[2]:GetScript("OnClick")(rows[2], "LeftButton")
+        assert(watched == 72 and list:IsShown(), "a click tracks the faction, the list stays")
+        rows[2]:GetScript("OnEnter")(rows[2])
+        rows[2]:GetScript("OnClick")(rows[2], "LeftButton")
+        assert(watched == 0, "a click on the tracked faction stops tracking")
+        -- the game's event reads the values again without opening the groups (it would loop)
+        local queued = __timers
+        __timers = {}
+        list:GetScript("OnEvent")(list, "UPDATE_FACTION")
+        for _, fn in ipairs(__timers) do fn() end
+        __timers = queued
+        assert(opened == 1, "UPDATE_FACTION never opens a group")
+        list.box:SetText("argent"); list.box:GetScript("OnTextChanged")(list.box)
+        rows = Rows()
+        assert(#rows == 2 and rows[1].faction.header and rows[2].faction.id == 529, "search keeps the group's title")
+        ns:HideReputationList()
+        assert(not list:IsShown(), "the options window closes the list")
+        C_Reputation = old
+    end,
+    -- (2.4.0) Hearthstone block: the teleport list, secure buttons
+    function()
+        local m = ns.modules.hearthstone
+        assert(m.defaults.hearthShow == "tooltip", "the tooltip stays the default")
+        local oldBook, oldSpell, oldLock = C_SpellBook, C_Spell, InCombatLockdown
+        local known, fight = {}, false
+        C_SpellBook = setmetatable({ IsSpellKnown = function(id) return known[id] == true end }, { __index = oldBook })
+        C_Spell = setmetatable({ GetSpellName = function(id) return "Spell " .. id end, GetSpellTexture = function() return 1 end,
+            GetSpellCooldown = function() return { startTime = 0, duration = 0 } end }, { __index = oldSpell })
+        InCombatLockdown = function() return fight end
+        local block = CreateFrame("Frame", nil, UIParent)
+        block:SetSize(100, 20); block:SetPoint("CENTER")
+        local cfg = { hearthShow = "list" }
+        assert(not m.hoverList(block, { hearthShow = "tooltip" }), "tooltip setting")
+        assert(not m.hoverList(block, cfg), "no spell known: the normal tooltip")
+        known[3567], known[3563], known[11417] = true, true, true
+        fight = true
+        assert(not m.hoverList(block, cfg), "in combat: the normal tooltip")
+        fight = false
+        assert(m.hoverList(block, cfg), "the list takes the tooltip's place")
+        local list = _G.TesseraTravelList
+        local n = 0
+        for _, row in ipairs(list.rows) do if row:IsShown() then n = n + 1 end end
+        assert(list:IsShown() and n == 3, "one row per known spell: " .. n)
+        assert(list.rows[1]:GetAttribute("type") == "spell" and list.rows[1]:GetAttribute("spell") == 3567, "the game casts the spell")
+        assert(list.titles[1]:GetText() == ns.L.TRAVEL_TELEPORTS and list.titles[2]:GetText() == ns.L.TRAVEL_PORTALS, "titles")
+        local _, to = list:GetPoint()
+        assert(to == UIParent, "never anchored to the block: it would lock it in combat")
+        list:GetScript("OnEvent")(list, "PLAYER_REGEN_DISABLED")
+        assert(not list:IsShown(), "a fight closes the list")
+        assert(m.hoverList(block, cfg))
+        list.rows[1]:GetScript("PostClick")(list.rows[1])
+        assert(not list:IsShown(), "a cast closes the list")
+        assert(m.hoverList(block, cfg))
+        fight = true
+        ns:HideHoverLists(CreateFrame("Frame", nil, UIParent))
+        assert(list:IsShown(), "never hidden by addon code in combat")
+        fight = false
+        ns:HideHoverLists(CreateFrame("Frame", nil, UIParent))
+        assert(not list:IsShown(), "another block closes it")
+        C_SpellBook, C_Spell, InCombatLockdown = oldBook, oldSpell, oldLock
     end,
     -- 1.1.0: pinned tooltips, custom names, item goal, DPS, corpse, game mode, weather,
     -- worn items in the bags, profession bags apart in the bags tooltip

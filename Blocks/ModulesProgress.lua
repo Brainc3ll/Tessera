@@ -176,9 +176,11 @@ ns:RegisterModule("reputation", {
     label = "REPUTATION",
     icon = "Interface\\Icons\\Achievement_reputation_04",
     events = { "UPDATE_FACTION" },
-    isEmpty = function() return WatchedFaction() == nil end,
+    -- with the faction list, the block stays on screen: the list is where a faction is picked
+    isEmpty = function(cfg) return WatchedFaction() == nil and not (cfg and cfg.reputationShow == "list") end,
     defaults = { progressBar = true, repFormat = "standingPercent", repLeft = false, repTipName = true,
-                 repTipStanding = true, repTipLeft = false, repTipSession = false },
+                 repTipStanding = true, repTipLeft = false, repTipSession = false,
+                 reputationShow = "tooltip", reputationListRows = 14, reputationListScale = 100, reputationListLook = "tooltip" },
     -- extra click action (Shift / middle click list): gains start again from now
     extraAction = { key = "resetSession", label = "ACTION_RESET_SESSION", run = Tools.ResetSession },
     progress = function()
@@ -214,6 +216,15 @@ ns:RegisterModule("reputation", {
                      { key = "namePercent", label = "REP_NAME_PERCENT" },
                      { key = "percent", label = "REP_PERCENT" }, { key = "standing", label = "REP_STANDING" } } },
         { kind = "check", field = "repLeft", tab = "text", label = "REP_LEFT", tip = "TIP_REP_LEFT" },
+        { kind = "dropdown", field = "reputationShow", tab = "text", label = "GUILD_SHOW", tip = "TIP_REP_SHOW",
+          values = { { key = "tooltip", label = "GUILD_SHOW_TOOLTIP" }, { key = "list", label = "REP_SHOW_LIST" } } },
+        { kind = "slider", field = "reputationListRows", tab = "text", label = "GUILD_LIST_ROWS", tip = "TIP_REP_LIST_ROWS",
+          min = 5, max = 100, step = 1, default = 14, shown = function(cfg) return cfg.reputationShow == "list" end },
+        { kind = "slider", field = "reputationListScale", tab = "text", label = "GUILD_LIST_SCALE", tip = "TIP_GUILD_LIST_SCALE",
+          min = 80, max = 150, step = 5, default = 100, shown = function(cfg) return cfg.reputationShow == "list" end },
+        { kind = "dropdown", field = "reputationListLook", tab = "text", label = "GUILD_LIST_LOOK", tip = "TIP_GUILD_LIST_LOOK",
+          shown = function(cfg) return cfg.reputationShow == "list" end,
+          values = { { key = "tooltip", label = "GUILD_LOOK_TOOLTIP" }, { key = "window", label = "GUILD_LOOK_WINDOW" } } },
         { kind = "check", field = "repTipName", section = "tooltip", tab = "text", label = "REP_TIP_NAME", tip = "TIP_REP_TIP_NAME" },
         { kind = "check", field = "repTipStanding", section = "tooltip", tab = "text", label = "REP_TIP_STANDING", tip = "TIP_REP_TIP_STANDING" },
         { kind = "check", field = "repTipLeft", section = "tooltip", tab = "text", label = "REP_TIP_LEFT", tip = "TIP_REP_TIP_LEFT" },
@@ -235,6 +246,13 @@ ns:RegisterModule("reputation", {
         if cfg and cfg.repTipSession then
             local gain = RepGain()
             if gain and gain ~= 0 then WHITE(tt, L.TT_XP_SESSION, (gain > 0 and "+" or "-") .. fmt(math.abs(gain))) end
+        end
+    end,
+    -- "Faction list": a clickable list under the mouse in place of the tooltip (ReputationList.lua)
+    hoverList = function(frame, cfg)
+        if cfg and cfg.reputationShow == "list" and ns.ShowReputationList then
+            ns:ShowReputationList(frame, cfg)
+            return true
         end
     end,
     secureMacro = "/run if ToggleCharacter then ToggleCharacter('ReputationFrame') end",

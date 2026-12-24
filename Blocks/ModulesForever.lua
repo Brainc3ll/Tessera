@@ -12,10 +12,12 @@ local WHITE = Tools.WHITE
 -- Weapon skill matching the main-hand weapon (its type name contains the skill name,
 -- e.g. "One-Handed Swords" / "Swords"), else the weapon skill furthest from its max
 -- Weapon item subclass (GetItemInfoInstant) -> weapon skill line ID: exact in every language
--- (by name, "Two-Handed Swords" also contains "Swords" and took the one-handed skill)
+-- (by name, "Two-Handed Swords" also contains "Swords" and took the one-handed skill). Fist weapons
+-- use the unarmed skill (162) on WoW Forever, as in the game's own PaperDollFrameStats.lua.
+local UNARMED = 162
 local WEAPON_SUBCLASS_SKILL = {
     [0] = 44, [1] = 172, [2] = 45, [3] = 46, [4] = 54, [5] = 160, [6] = 229, [7] = 43,
-    [8] = 55, [10] = 136, [13] = 473, [15] = 173, [16] = 176, [18] = 226, [19] = 228,
+    [8] = 55, [10] = 136, [13] = 162, [15] = 173, [16] = 176, [18] = 226, [19] = 228,
 }
 local function CurrentWeaponSkill(weapons, slot)
     local link = Try(GetInventoryItemLink, "player", slot or 16)
@@ -39,6 +41,7 @@ end
 -- The skill the block shows (option "skillShown"):
 --   weapon  the main-hand weapon's (the old display)
 --   combat  the ranged weapon's while you shoot (wand, bow, thrown: auto-repeat), else the main hand's
+--   held    every weapon you hold: main hand (or bare hands), off hand, ranged (see HeldSkills)
 --   chosen  the one picked in "This block" (cfg.skillChosen, a skill line ID)
 local function ShownSkill(cfg)
     local weapons = SkillLines().weapons
@@ -52,6 +55,25 @@ local function ShownSkill(cfg)
         if ranged then return ranged end
     end
     return CurrentWeaponSkill(weapons)
+end
+
+-- The skills of the weapons you hold, each once: main hand (bare hands: unarmed), off hand, ranged
+local function HeldSkills()
+    local byID, out, seen = {}, {}, {}
+    for _, w in ipairs(SkillLines().weapons) do byID[w.id] = w end
+    for slot = 16, 18 do
+        local link = Try(GetInventoryItemLink, "player", slot)
+        local id = slot == 16 and UNARMED or nil
+        if link then
+            local _, _, _, _, _, classID, subClassID = Try(C_Item and C_Item.GetItemInfoInstant, link)
+            id = classID == 2 and WEAPON_SUBCLASS_SKILL[subClassID] or nil
+        end
+        if id and byID[id] and not seen[id] then
+            seen[id] = true
+            out[#out + 1] = byID[id]
+        end
+    end
+    return out
 end
 
 -- auto-repeat (shooting) starts and stops: followed for the "combat" display
@@ -78,6 +100,7 @@ ns:RegisterModule("weaponSkills", {
     options = {
         { kind = "dropdown", field = "skillShown", tab = "text", label = "SKILL_SHOWN", tip = "TIP_SKILL_SHOWN",
           values = { { key = "weapon", label = "SKILL_WEAPON" }, { key = "combat", label = "SKILL_COMBAT" },
+                      { key = "held", label = "SKILL_HELD" },
                      { key = "chosen", label = "SKILL_CHOSEN" } } },
         { kind = "dropdown", field = "skillChosen", tab = "text", label = "SKILL_PICK", tip = "TIP_SKILL_PICK",
           values = function()
@@ -91,6 +114,15 @@ ns:RegisterModule("weaponSkills", {
     },
     isEmpty = function() return #SkillLines().weapons == 0 end,
     update = function(cfg)
+        local held = cfg and cfg.skillShown == "held" and HeldSkills() or {}
+        if #held > 0 then
+            local parts, level = {}, GOOD
+            for i, s in ipairs(held) do
+                parts[i] = ("%s %d/%d"):format(s.name, s.rank, s.max)
+                if s.rank < s.max then level = WARN end
+            end
+            return table.concat(parts, " · "), level
+        end
         local w = ShownSkill(cfg)
         if not w then return L.NONE end
         return ("%s %d/%d"):format(w.name, w.rank, w.max), w.rank >= w.max and GOOD or WARN

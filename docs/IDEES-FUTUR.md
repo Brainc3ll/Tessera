@@ -571,9 +571,9 @@ Décision du 27/11 (Braincell1980) : **le style de la fenêtre (Pierre et métal
 
 - [Fait le 15/12 sur `next`, à publier en 2.3.0, Opus 5.5] Cadré le 12/12 : style et disposition enregistrés séparément, communs à tous les personnages, cadre « Mes styles » dans l'onglet Style et groupes (pas dans la galerie, choix de Braincell1980) et « Mes dispositions » dans l'onglet Dispositions ; appliquer avec Annuler ; renommer, mettre à jour, copier en texte, garder un texte reçu. - Pour la 2.3 (8 décembre 2026, demande de Braincell1980) : sauvegarder son propre style, sa disposition, etc. sous un nom choisi, pour les retrouver ou les réappliquer (à cadrer : différence avec les profils actuels, qui gardent déjà tout ; partage par export ?).
 
-## Idées tirées de la Data Bar de FlareUI 7.4.2 (24 décembre 2026, rien décidé)
+## Idées tirées de la Data Bar de FlareUI 7.4.2 (24 décembre 2026, faites dans la 2.4.0)
 
-- Bloc Pierre de foyer : clic droit pour les autres téléportations connues (mage, chaman, druide), boutons sécurisés, hors combat.
-- Liste Réputations (déjà prévue) : choisir la faction suivie ; lire les groupes fermés (voir `docs/etudes/SOURCES.md`).
-- Bloc Compétences d'armes : montrer toutes les armes tenues (main droite, main gauche, distance).
-- Infobulle de l'heure : instances sauvegardées, en option (aujourd'hui dans le bloc Instances).
+- [Fait, 2.4.0] Bloc Pierre de foyer : clic droit pour les autres téléportations connues (mage, chaman, druide), boutons sécurisés, hors combat.
+- [Fait, 2.4.0] Liste Réputations (déjà prévue) : choisir la faction suivie ; lire les groupes fermés (voir `docs/etudes/SOURCES.md`).
+- [Fait, 2.4.0] Bloc Compétences d'armes : montrer toutes les armes tenues (main droite, main gauche, distance).
+- [Fait, 2.4.0] Infobulle de l'heure : instances sauvegardées, en option (aujourd'hui dans le bloc Instances).

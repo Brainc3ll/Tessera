@@ -43,12 +43,34 @@ end
 local CLOCK_OPTION = { kind = "check", field = "clock24", tab = "text", label = "CLOCK_24", tip = "TIP_CLOCK_24" }
 local SECONDS_OPTION = { kind = "check", field = "showSeconds", tab = "text", label = "SHOW_SECONDS", tip = "TIP_SHOW_SECONDS" }
 
+-- "Saved instances in the tooltip" (off by default): the list of the Instances block, on the clocks
+local SAVES_OPTION = { kind = "check", field = "timeTipSaves", section = "tooltip", tab = "text", label = "TIME_TIP_SAVES",
+    tip = "TIP_TIME_TIP_SAVES" }
+local SavedInstances -- (defined with the Instances block, below)
+-- asks the server for the saves, only for a clock that shows them
+local function SavesRequest(key)
+    return function()
+        local cfg = ns.db and ns.db.blocks[key]
+        if cfg and cfg.timeTipSaves and RequestRaidInfo then RequestRaidInfo() end
+    end
+end
+
 -- Tooltip shared by both time blocks
 local function TimeTooltip(tt, cfg)
     tt:AddDoubleLine(L.TT_LOCAL_TIME, LocalTime(cfg), 1, 1, 1, 1, 1, 1)
     tt:AddDoubleLine(L.TT_SERVER_TIME, ServerTime(cfg), 1, 1, 1, 1, 1, 1)
     tt:AddDoubleLine(L.TT_SESSION_TIME, FormatDuration(GetTime() - session.start), 1, 1, 1, 1, 1, 1)
     tt:AddLine(date("%d/%m/%Y"), 0.8, 0.8, 0.8)
+    if not (cfg and cfg.timeTipSaves) then return end
+    local saves = SavedInstances()
+    ns.TooltipGap(tt)
+    tt:AddLine(L.INSTANCES_TIP_SAVED, 1, 0.82, 0)
+    if #saves == 0 then tt:AddLine(L.TT_NO_SAVES, 0.8, 0.8, 0.8) end
+    for _, s in ipairs(saves) do
+        local left = s.difficulty and s.difficulty ~= "" and ("%s (%s)"):format(s.name, s.difficulty) or s.name
+        if s.total and s.total > 0 then left = ("%s %d/%d"):format(left, s.done or 0, s.total) end
+        tt:AddDoubleLine(left, s.reset and FormatDuration(s.reset) or "", 1, 1, 1, 0.8, 0.8, 0.8)
+    end
 end
 
 -- Does WoW's own clock show local time? (otherwise it shows server time)
@@ -83,8 +105,11 @@ ns:RegisterModule("time", {
                      { key = "server", label = "TT_SERVER_TIME" } } },
         CLOCK_OPTION,
         SECONDS_OPTION,
+        SAVES_OPTION,
     },
-    defaults = { showSeconds = false },
+    defaults = { showSeconds = false, timeTipSaves = false },
+    request = SavesRequest("time"),
+    requestInterval = 60,
     tooltip = TimeTooltip,
     secureMacro = "/run if ToggleCalendar then ToggleCalendar() end",
     clickHintKey = "HINT_CALENDAR",
@@ -96,8 +121,10 @@ ns:RegisterModule("serverTime", {
     interval = 1,
     defaultEnabled = false,
     update = ServerTime,
-    options = { CLOCK_OPTION, SECONDS_OPTION },
-    defaults = { showSeconds = false },
+    options = { CLOCK_OPTION, SECONDS_OPTION, SAVES_OPTION },
+    defaults = { showSeconds = false, timeTipSaves = false },
+    request = SavesRequest("serverTime"),
+    requestInterval = 60,
     tooltip = TimeTooltip,
     secureMacro = "/run if ToggleCalendar then ToggleCalendar() end",
     clickHintKey = "HINT_CALENDAR",
@@ -339,6 +366,24 @@ ns:RegisterModule("hearthstone", {
             tt:AddDoubleLine(L.TT_COOLDOWN, L.TT_READY, 1, 1, 1, 0.3, 1, 0.3)
         end
     end,
+    defaults = { hearthShow = "tooltip", hearthListScale = 100, hearthListLook = "tooltip" },
+    options = {
+        { kind = "dropdown", field = "hearthShow", tab = "text", label = "GUILD_SHOW", tip = "TIP_HEARTH_SHOW",
+          values = { { key = "tooltip", label = "GUILD_SHOW_TOOLTIP" }, { key = "list", label = "HEARTH_SHOW_LIST" } } },
+        { kind = "slider", field = "hearthListScale", tab = "text", label = "GUILD_LIST_SCALE", tip = "TIP_GUILD_LIST_SCALE",
+          min = 80, max = 150, step = 5, default = 100, shown = function(cfg) return cfg.hearthShow == "list" end },
+        { kind = "dropdown", field = "hearthListLook", tab = "text", label = "GUILD_LIST_LOOK", tip = "TIP_GUILD_LIST_LOOK",
+          shown = function(cfg) return cfg.hearthShow == "list" end,
+          values = { { key = "tooltip", label = "GUILD_LOOK_TOOLTIP" }, { key = "window", label = "GUILD_LOOK_WINDOW" } } },
+    },
+    -- "Teleport list": the spells you know, clickable, in place of the tooltip (TravelList.lua); the
+    -- tooltip stays in combat and for a character with none
+    hoverList = function(frame, cfg)
+        if cfg and cfg.hearthShow == "list" and ns.ShowTravelList then
+            local cd = HearthCooldown()
+            return ns:ShowTravelList(frame, cfg, Try(GetBindLocation) or "?", cd > 0 and ShortTime(cd) or L.TT_READY)
+        end
+    end,
     secureMacro = "/use item:" .. HEARTHSTONE,
     clickHintKey = "HINT_HEARTH",
 })
@@ -347,7 +392,7 @@ ns:RegisterModule("hearthstone", {
 -- Instances: the current one, and the instances you are saved to
 ---------------------------------------------------------------------------
 -- Instance lockouts as { name, reset (seconds), difficulty, total, done }
-local function SavedInstances()
+function SavedInstances()
     local list = {}
     local n = Try(GetNumSavedInstances) or 0
     for i = 1, n do

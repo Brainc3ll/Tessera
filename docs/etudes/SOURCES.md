@@ -38,6 +38,10 @@ compliqué ; Braincell1980 choisit la version de chaque idée.
 - Recherche dans les options, avec sous chaque résultat l'endroit du réglage (« Blocs › Tous les blocs › Cadre »), comme la fenêtre de réglages de FlareUI. Plutôt en 1.1.
 - Style « Forever » fait de l'anneau bronze et de la plaque des cadres d'unité du jeu (atlas `UI-HUD-UnitFrame-*-PortraitOn`), avec les icônes en médaillon. FlareUI découpe déjà une image en rond sur Forever (masque) : la question des masques (voir « Formes de blocs ») a sa réponse. Avec la version « look ».
 
+### FlareUI 7.4.2, module Data Bar (24 décembre 2026, lu par Sonnet 5.6)
+
+`Modules/DataBar.lua` (MIT), désactivé par défaut : une barre, trois sections (gauche, centre, droite) remplies par cases à cocher, horloge au centre exact, réordre à la souris, mode Édition. Clics : boutons sécurisés posés sur `UIParent` qui pressent les boutons de Blizzard. Factions : `DB.Factions()` ouvre les groupes fermés le temps de la lecture puis les referme.
+
 ### FlareUI 4.0 (7 novembre 2026)
 - Charge sur Forever (Interface 16001). **Licence MIT** désormais (fichier LICENSE.txt, Malkkav) : code et données réutilisables en le créditant.
 - Réglages dans `FlareUI2_DB` (l'ancien `FlareUI_DB` est importé une fois) : Tessera lisait déjà les deux.
